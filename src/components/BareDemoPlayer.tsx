@@ -117,7 +117,7 @@ export function BareDemoPlayer({
     let landscapeUsed = getDeviceEnv().orientation === "landscape";
     let pauseCount = 0;
     let replayCount = 0;
-    let nextHeartbeatThreshold = 15;
+    let nextHeartbeatThreshold = 30;
     let pendingPause: PendingPause | null = null;
     let endedSent = false;
     let lastHiddenSentUnique = -1;
@@ -272,7 +272,7 @@ export function BareDemoPlayer({
 
         if (uniqueSeconds.size >= nextHeartbeatThreshold) {
           while (uniqueSeconds.size >= nextHeartbeatThreshold) {
-            nextHeartbeatThreshold += 15;
+            nextHeartbeatThreshold += 30;
           }
           emitHeartbeat("interval");
         }

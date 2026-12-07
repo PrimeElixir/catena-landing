@@ -28,13 +28,37 @@ export function initDemoPostHog(recipientTag?: string): boolean {
       capture_pageview: false,
       capture_pageleave: false,
       autocapture: false,
+      capture_performance: false,
+      capture_dead_clicks: false,
+      capture_exceptions: false,
+      enable_heatmaps: false,
+      disable_session_recording: true,
+      disable_surveys: true,
+      disable_product_tours: true,
+      disable_conversations: true,
+      disable_external_dependency_loading: true,
+      advanced_disable_flags: true,
+      advanced_disable_feature_flags: true,
+      advanced_disable_feature_flags_on_first_load: true,
+      advanced_disable_toolbar_metrics: true,
+      request_batching: true,
+      request_queue_config: { flush_interval_ms: 10000 },
       persistence: "localStorage+cookie",
     });
     initialized = true;
   }
 
   if (recipientTag) {
-    posthog.identify(`recipient:${recipientTag}`, {
+    const targetId = `recipient:${recipientTag}`;
+    const currentId = posthog.get_distinct_id();
+    if (
+      currentId &&
+      currentId.startsWith("recipient:") &&
+      currentId !== targetId
+    ) {
+      posthog.reset();
+    }
+    posthog.identify(targetId, {
       recipient_tag: recipientTag,
     });
     posthog.register({ recipient_tag: recipientTag });
