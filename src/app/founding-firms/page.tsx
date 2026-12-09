@@ -46,7 +46,7 @@ export default function FoundingFirmsPage() {
               <h1>Start with five backlogged or stalled matters.</h1>
               <p className="hero-subcopy">
                 Cohort 1 carries five pre-suit files from treatment
-                follow-through through evidence-backed demand readiness to a
+                follow-through to evidence-backed demand readiness and a
                 complete Attorney-Ready Demand Package at{" "}
                 <span className="data-mono">$1,000</span> fixed per matter.
               </p>
@@ -103,7 +103,8 @@ export default function FoundingFirmsPage() {
                     <td>Base fee</td>
                     <td className="data-mono">
                       {COMMERCIAL.fixedBaseFeeFormatted} / matter (
-                      {COMMERCIAL.postCohort1FeeFormatted} post-Cohort 1)
+                      {COMMERCIAL.postCohort1FeeFormatted}
+                      {"\u00A0"}post{"\u2011"}Cohort{"\u00A0"}1)
                       <br />
                       <span
                         style={{
@@ -170,6 +171,11 @@ export default function FoundingFirmsPage() {
                 {COMMERCIAL.buyerOffset.summary}
               </p>
               <table className="editorial-table">
+                <colgroup>
+                  <col style={{ width: "38%" }} />
+                  <col style={{ width: "31%" }} />
+                  <col style={{ width: "31%" }} />
+                </colgroup>
                 <thead>
                   <tr>
                     <th>Comparison term</th>
@@ -186,7 +192,7 @@ export default function FoundingFirmsPage() {
                   <tr>
                     <td>Records &amp; itemized bill chasing</td>
                     <td>Left to firm paralegals</td>
-                    <td>Included end-to-end</td>
+                    <td>Included end{"\u2011"}to{"\u2011"}end</td>
                   </tr>
                   <tr>
                     <td>Unverified balance summary audit</td>
@@ -194,9 +200,9 @@ export default function FoundingFirmsPage() {
                     <td>Rejected before counting</td>
                   </tr>
                   <tr>
-                    <td>Client treatment check-ins</td>
+                    <td>Client treatment check{"\u2011"}ins</td>
                     <td>None</td>
-                    <td>Zero-PHI dynamic capture</td>
+                    <td>Zero{"\u2011"}PHI dynamic capture</td>
                   </tr>
                 </tbody>
               </table>
@@ -264,11 +270,16 @@ export default function FoundingFirmsPage() {
               </div>
               <div className="three-col-cell" style={{ borderRight: 0 }}>
                 <h3>{d.attorneyStoppingLineHeadline}</h3>
-                <p
-                  style={{ marginTop: "0.75rem", color: "var(--ink-on-dark)" }}
-                >
-                  {d.attorneyStoppingLine}
-                </p>
+                <ul className="deliverable-component-list">
+                  {d.attorneyStoppingPoints.map((p) => (
+                    <li key={p.title}>
+                      <strong style={{ color: "var(--ink-on-dark)" }}>
+                        {p.title}:
+                      </strong>{" "}
+                      <span className="muted">{p.detail}</span>
+                    </li>
+                  ))}
+                </ul>
               </div>
             </div>
 
@@ -340,7 +351,29 @@ export default function FoundingFirmsPage() {
 
             <div
               style={{
-                marginTop: "2.5rem",
+                marginTop: "2rem",
+                paddingTop: "1.5rem",
+                borderTop: "1px solid var(--border-obsidian)",
+              }}
+            >
+              <h3 style={{ color: "var(--ink-on-dark)" }}>
+                Founder-led Cohort 1
+              </h3>
+              <p
+                className="muted"
+                style={{ marginTop: "0.5rem", maxWidth: "74ch" }}
+              >
+                Every Cohort 1 engagement is led directly by Brian McLeod,
+                former Director of Engineering in Payments at Disney Streaming
+                with prior engineering leadership at Payspan healthcare payment
+                networks, bringing payment-grade auditability to pre-litigation
+                case readiness.
+              </p>
+            </div>
+
+            <div
+              style={{
+                marginTop: "2.25rem",
                 display: "flex",
                 flexWrap: "wrap",
                 gap: "1.25rem",

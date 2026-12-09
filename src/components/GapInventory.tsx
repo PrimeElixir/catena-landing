@@ -11,7 +11,7 @@ export function GapInventory() {
         </div>
         <span className="glance-sample-note">{SAMPLE_TAG}</span>
       </div>
-      <div style={{ padding: "0 1.4rem 1.4rem" }}>
+      <div className="glance-body">
         <table className="editorial-table" style={{ marginTop: 0 }}>
           <thead>
             <tr>

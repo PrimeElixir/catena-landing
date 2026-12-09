@@ -176,12 +176,12 @@ export default function HomePage() {
 
             <div className="progression-grid">
               <div className="progression-step">
-                <span className="data-mono">01 · One delegated file</span>
+                <span className="data-mono">01 · Five backlogged or stalled files</span>
                 <h3 style={{ marginTop: "0.45rem" }}>
-                  Prove the workflow on a stalled matter
+                  Start with a bounded 5-matter founding batch
                 </h3>
                 <p>
-                  Send a single delayed or turnover-impacted file to inspect how
+                  Send five delayed or turnover-impacted files to inspect how
                   itemized bill audits, Morning Glance decisions, and page-cited
                   demand drafting land in your office.
                 </p>

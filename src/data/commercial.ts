@@ -92,6 +92,23 @@ export const COMMERCIAL = {
       "Where Catena deliberately stops (attorney-owned advocacy)",
     attorneyStoppingLine:
       "All client phone calls, medical/treatment judgment, legal/clinical evaluation, demand figure, edits, sending, negotiation, settlement.",
+    attorneyStoppingPoints: [
+      {
+        title: "No client phone calls",
+        detail:
+          "No one from Catena ever calls your clients; direct attorney-client communication stays strictly inside your office.",
+      },
+      {
+        title: "Medical, clinical, and legal judgment",
+        detail:
+          "Treatment decisions, clinical interpretation, coverage opinions, and legal evaluation remain attorney-owned.",
+      },
+      {
+        title: "Demand valuation and settlement authority",
+        detail:
+          "Your firm sets the demand figure, makes final edits, decides when to send, negotiates, and settles.",
+      },
+    ],
   },
   scopeBounds: {
     claimants: "1 claimant",
@@ -107,7 +124,7 @@ export const COMMERCIAL = {
   },
   optionalUpstreamIntake: {
     name: "Optional upstream add-on: Intake and Case Assessment",
-    fee: "+$350 per assessed matter ($1,350 founding / $1,600 standard full stack)",
+    fee: "+$350/matter · $1,350 founding / $1,600 standard full stack",
     note: "Crash report retrieval, coverage verification, draft limitation deadlines, firm accept/decline screen, LORs, and claim-opening packets.",
   },
 } as const;
