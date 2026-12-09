@@ -42,13 +42,13 @@ export function BookingCalendar() {
           layout: "month_view" as const,
           cssVarsPerTheme: {
             light: {
-              "cal-brand": "#165f52",
-              "cal-brand-emphasis": "#124d43",
+              "cal-brand": "#0E1116",
+              "cal-brand-emphasis": "#272A30",
               "cal-brand-text": "#ffffff",
             },
             dark: {
-              "cal-brand": "#165f52",
-              "cal-brand-emphasis": "#124d43",
+              "cal-brand": "#0E1116",
+              "cal-brand-emphasis": "#272A30",
               "cal-brand-text": "#ffffff",
             },
           },

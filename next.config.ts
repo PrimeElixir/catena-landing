@@ -30,6 +30,8 @@ const nextConfig: NextConfig = {
     return [
       { source: "/contact", destination: "/conversation", permanent: false },
       { source: "/about", destination: "/#founder", permanent: false },
+      { source: "/founding-cohort", destination: "/founding-firms", permanent: false },
+      { source: "/pricing", destination: "/founding-firms", permanent: false },
     ];
   },
   async headers() {

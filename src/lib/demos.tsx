@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { BareDemoPlayer } from "@/components/BareDemoPlayer";
+import { TrackedLink } from "@/components/RouteTelemetry";
 
 export interface DemoScene {
   num: number;
@@ -32,8 +33,7 @@ export const DEMO_CATALOG: Record<string, DemoSpec> = {
     videoSrc: "/media/catenamonday.mp4?v=3",
     posterSrc: "/media/catenamonday-poster.png?v=3",
     metaTitle: "Ninety Seconds on Monday",
-    metaDescription:
-      "Ninety Seconds on Monday — Catena Pre-Lit Operations Demo.",
+    metaDescription: "Ninety Seconds on Monday. Catena Pre-Lit Operations Demo.",
     scenes: [
       { num: 1, id: "scene_1_monday_memo", startSec: 0 },
       { num: 2, id: "scene_2_paralegal_380_65", startSec: 26.3 },
@@ -57,7 +57,10 @@ export function resolveDemoSpec(slug?: string): DemoSpec | null {
   return null;
 }
 
-export function buildDemoMetadata(spec: DemoSpec, canonicalPath: string): Metadata {
+export function buildDemoMetadata(
+  spec: DemoSpec,
+  canonicalPath: string,
+): Metadata {
   return {
     title: spec.metaTitle,
     description: spec.metaDescription,
@@ -79,57 +82,62 @@ export function buildDemoMetadata(spec: DemoSpec, canonicalPath: string): Metada
 
 export function DemoWatchPage({ spec }: { spec: DemoSpec }) {
   return (
-    <main id="main-content" tabIndex={-1} data-bare-demo="true" className="bare-demo-shell">
+    <main
+      id="main-content"
+      tabIndex={-1}
+      data-bare-demo="true"
+      className="bare-demo-shell"
+    >
       <style>{`
         .site-header, .site-footer, .skip-link {
           display: none !important;
         }
         html, body {
           background-color: #090D16 !important;
+          color: #F8F9FA;
           margin: 0;
           padding: 0;
         }
         .bare-demo-shell {
-          --chrome-reserve: 104px;
+          --chrome-reserve: 240px;
           min-height: 100dvh;
-          height: 100dvh;
-          max-height: 100dvh;
-          overflow: hidden;
           box-sizing: border-box;
           background-color: #090D16;
-          color: #F8FAFC;
+          color: #F8F9FA;
           display: flex;
           flex-direction: column;
           align-items: center;
           justify-content: center;
-          padding: 20px 32px 24px;
+          padding: clamp(18px, 2.5vw, 32px) clamp(16px, 3vw, 36px);
         }
         .bare-demo-container {
-          /* Constrain 16:9 width by BOTH 1240px max and available viewport height (100dvh)
-             so rotating a phone to landscape never makes the video taller than the screen */
-          width: min(100%, 1240px, calc((100dvh - var(--chrome-reserve)) * 16 / 9));
+          width: min(100%, 1120px, calc((100dvh - var(--chrome-reserve)) * 16 / 9));
           margin: 0 auto;
         }
         .bare-demo-title {
           font-family: var(--font-serif), Georgia, serif;
-          font-size: clamp(22px, 2.4vw, 34px);
+          font-size: clamp(2rem, 3.4vw, 2.85rem);
           font-weight: 400;
-          letter-spacing: -0.02em;
-          line-height: 1.2;
-          color: #F8FAFC;
-          margin: 0 0 14px 0;
+          letter-spacing: -0.025em;
+          line-height: 1.08;
+          color: #F8F9FA;
+          margin: 0;
           text-align: left;
+        }
+        .bare-demo-subtitle {
+          margin: 0.45rem 0 1.05rem;
+          font-size: var(--text-sm);
+          color: #C4C9D2;
         }
         .bare-demo-video-frame {
           position: relative;
           width: 100%;
           aspect-ratio: 16 / 9;
-          max-height: calc(100dvh - var(--chrome-reserve));
           background-color: #090D16;
-          border-radius: 10px;
+          border-radius: 3px;
           overflow: hidden;
           box-shadow: 0 28px 80px rgba(0, 0, 0, 0.72);
-          border: 1px solid rgba(255, 255, 255, 0.14);
+          border: 1px solid #1E293B;
         }
         .bare-demo-video-frame video {
           display: block;
@@ -139,20 +147,46 @@ export function DemoWatchPage({ spec }: { spec: DemoSpec }) {
           aspect-ratio: 16 / 9;
           background-color: #090D16;
         }
-        /* Mobile Portrait: edge-to-edge full width */
+        .bare-demo-meta-footer {
+          margin-top: 1.05rem;
+          display: grid;
+          gap: 0.4rem;
+        }
+        .bare-demo-meta-footer p {
+          margin: 0;
+          font-size: var(--text-sm);
+          color: #C4C9D2;
+          max-width: 72ch;
+        }
+        .bare-demo-meta-link {
+          margin-top: 0.35rem;
+        }
+        .bare-demo-meta-link a {
+          color: #F8F9FA;
+          font-size: var(--text-sm);
+          font-weight: 600;
+          text-decoration: underline;
+          text-underline-offset: 4px;
+        }
+        .bare-demo-meta-link a:hover {
+          opacity: 0.78;
+        }
         @media (max-width: 767px) and (orientation: portrait) {
           .bare-demo-shell {
-            --chrome-reserve: 84px;
-            padding: 16px 0 24px;
+            --chrome-reserve: 260px;
+            padding: 18px 0 28px;
           }
           .bare-demo-container {
             width: 100vw;
             max-width: 100vw;
           }
+          .bare-demo-title,
+          .bare-demo-subtitle,
+          .bare-demo-meta-footer {
+            padding-inline: 16px;
+          }
           .bare-demo-title {
-            font-size: 22px;
-            padding: 0 16px;
-            margin-bottom: 12px;
+            font-size: 1.85rem;
           }
           .bare-demo-video-frame {
             border-radius: 0;
@@ -161,29 +195,28 @@ export function DemoWatchPage({ spec }: { spec: DemoSpec }) {
             box-shadow: 0 18px 48px rgba(0, 0, 0, 0.72);
           }
         }
-        /* Mobile Landscape (Auto-Rotate on Android/iPhone): fit 100% inside short landscape viewport */
         @media (max-height: 540px) and (orientation: landscape) {
           .bare-demo-shell {
-            --chrome-reserve: 38px;
-            padding: 4px 12px 6px;
-            justify-content: center;
+            padding: 8px 16px 14px;
+            justify-content: flex-start;
           }
           .bare-demo-container {
-            width: min(100%, calc((100dvh - 38px) * 16 / 9));
+            width: min(100%, calc((100dvh - 88px) * 16 / 9));
           }
           .bare-demo-title {
-            font-size: 15px;
-            margin: 0 0 4px 0;
-            line-height: 1.15;
+            font-size: 1.35rem;
           }
-          .bare-demo-video-frame {
-            max-height: calc(100dvh - 38px);
-            border-radius: 6px;
+          .bare-demo-subtitle {
+            margin: 0.2rem 0 0.5rem;
           }
         }
       `}</style>
       <div className="bare-demo-container">
         <h1 className="bare-demo-title">{spec.title}</h1>
+        <p className="bare-demo-subtitle">
+          Three-minute walkthrough of a managing partner&apos;s ninety-second
+          Monday morning routine.
+        </p>
         <BareDemoPlayer
           demoSlug={spec.slug}
           title={spec.title}
@@ -191,6 +224,21 @@ export function DemoWatchPage({ spec }: { spec: DemoSpec }) {
           posterSrc={spec.posterSrc}
           scenes={spec.scenes}
         />
+        <div className="bare-demo-meta-footer">
+          <p>Simulated firm and matters. No real patient or client data.</p>
+          <p>
+            Brian McLeod, Founder of Catena. Former Director of Engineering in
+            Payments at Disney Streaming; prior engineering leadership at Payspan.
+          </p>
+          <div className="bare-demo-meta-link">
+            <TrackedLink
+              href="/conversation?intent=walkthrough"
+              ctaName="demo_walkthrough"
+            >
+              Book a 15-minute matter walkthrough
+            </TrackedLink>
+          </div>
+        </div>
       </div>
     </main>
   );

@@ -1,45 +1,54 @@
 import type { Metadata } from "next";
-import localFont from "next/font/local";
+import { Newsreader, IBM_Plex_Sans, JetBrains_Mono } from "next/font/google";
 import { SiteHeader, SiteFooter } from "@/components/Site";
 import "./globals.css";
 
-const inter = localFont({
-  src: "../../public/fonts/inter-latin-variable.woff2",
-  variable: "--font-inter",
-  display: "swap",
-  weight: "400 600",
-});
-const serif = localFont({
-  src: "../../public/fonts/source-serif-4-latin-variable.woff2",
+const newsreader = Newsreader({
+  subsets: ["latin"],
+  weight: ["400", "500"],
   variable: "--font-serif",
   display: "swap",
-  weight: "400 600",
 });
+
+const ibmPlexSans = IBM_Plex_Sans({
+  subsets: ["latin"],
+  weight: ["400", "600"],
+  variable: "--font-sans",
+  display: "swap",
+});
+
+const jetbrainsMono = JetBrains_Mono({
+  subsets: ["latin"],
+  weight: ["400", "500"],
+  variable: "--font-mono",
+  display: "swap",
+});
+
 const isPublicRelease = process.env.VERCEL_ENV === "production";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://www.catenaos.com"),
   title: {
-    default: "Catena | Managed Pre-Lit Operations Platform for Plaintiff PI",
+    default: "Catena | Pre-Litigation Operations for Plaintiff Personal Injury Firms",
     template: "%s | Catena",
   },
   description:
-    "Catena runs the pre-lit work. You choose the matters. From intake and case assessment through treatment and records follow-through to demand preparation, your firm keeps legal judgment and final authority.",
+    "Catena runs the pre-lit work. You choose the matters. From treatment continuity through itemized billing verification to an attorney-ready demand package in your firm's format.",
   alternates: { canonical: "/" },
   openGraph: {
     type: "website",
     siteName: "Catena",
     locale: "en_US",
     url: "https://www.catenaos.com",
-    title: "Catena | Managed Pre-Lit Operations Platform",
+    title: "Catena | Pre-Litigation Operations for Plaintiff Personal Injury Firms",
     description:
-      "Catena runs the pre-lit work you entrust to us—from intake and case assessment through treatment and records follow-through to qualified demand preparation.",
+      "Catena runs the pre-lit work you entrust to us: treatment continuity, itemized bill reconciliation, and attorney-ready demand preparation alongside your existing stack.",
     images: [
       {
         url: "/catena-social.png",
         width: 1200,
         height: 630,
-        alt: "Catena — Managed Pre-Lit Operations Platform for Plaintiff PI Firms",
+        alt: "Catena Pre-Litigation Operations Platform for Plaintiff PI Firms",
       },
     ],
   },
@@ -57,7 +66,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${inter.variable} ${serif.variable}`}
+      className={`${newsreader.variable} ${ibmPlexSans.variable} ${jetbrainsMono.variable}`}
       suppressHydrationWarning
     >
       <body suppressHydrationWarning>

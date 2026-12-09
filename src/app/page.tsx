@@ -1,295 +1,283 @@
 import Link from "next/link";
-import {
-  Arrow,
-  OperatingModelFilm,
-  OperatingModelLedger,
-} from "@/components/Site";
-import {
-  AssignmentExplorer,
-  ContinuityHandoverCard,
-  HeroPillarStrip,
-  ResponsibilityExplorer,
-} from "@/components/InteractivePlatformShowcase";
+import { CaseLifecycle } from "@/components/CaseLifecycle";
+import { ClientContactFlow } from "@/components/ClientContactFlow";
+import { DemandBinder } from "@/components/DemandBinder";
+import { MorningGlance } from "@/components/MorningGlance";
+import { RouteTelemetry, TrackedLink } from "@/components/RouteTelemetry";
 
-export default function Home() {
+export default function HomePage() {
   return (
-    <main id="main-content" tabIndex={-1} className="page-shell">
-      {/* SECTION 1: HERO (Economy + Live Matter Demo + 3-Column Strip) */}
-      <section className="hero-surface" aria-labelledby="hero-title">
-        <div className="hero wrap">
-          <div className="hero-copy">
-            <p className="eyebrow">
-              Managed Pre-Lit Operations · Plaintiff PI
-            </p>
-            <h1 id="hero-title">
-              We carry pre-lit.{" "}
-              <em>You keep your firm.</em>
-            </h1>
-            <p className="hero-description">
-              Catena is accountable for intake, treatment and records, and
-              demand preparation on the matters you assign — alongside the
-              paralegals and systems you already have.
-            </p>
+    <>
+      <RouteTelemetry route="home" />
+      <main id="main-content" tabIndex={-1}>
+        {/* Hero + Interactive Owner's Morning Glance */}
+        <section className="hero-section hero-has-horizon">
+          <div className="container">
+            <div className="hero-editorial-split">
+              <h1>Catena runs the pre-lit work. You choose the matters.</h1>
+              <div className="hero-editorial-right">
+                <p className="hero-subcopy">
+                  AI-native operations carrying records, billing audits, and
+                  demand prep inside your existing tools. No one from Catena ever
+                  calls your clients.
+                </p>
+                <div className="hero-editorial-actions">
+                  <TrackedLink
+                    href="/conversation?intent=walkthrough"
+                    className="btn-primary"
+                    ctaName="hero_walkthrough"
+                  >
+                    Book a matter walkthrough
+                  </TrackedLink>
+                  <TrackedLink
+                    href="/demo/catenamonday"
+                    className="text-link-quiet"
+                    ctaName="hero_watch_monday"
+                  >
+                    Watch: Ninety seconds on Monday
+                  </TrackedLink>
+                </div>
+                <span className="cta-friction-note">
+                  15 minutes. Live Morning Glance and one completed sample demand
+                  package.
+                </span>
+              </div>
+            </div>
 
-            <p className="hero-scarcity">
-              <span className="cp-live-indicator" aria-hidden="true" />
-              <span>Now taking five founding plaintiff PI firms.</span>
-            </p>
-
-            <div className="actions">
-              <Link className="button" href="/conversation">
-                Book 15 minutes <Arrow />
-              </Link>
-              <a className="button-secondary" href="#assignment">
-                How assignment works
-              </a>
+            <div aria-label="Interactive Owner Morning Glance">
+              <MorningGlance />
             </div>
           </div>
+        </section>
 
-          <div className="hero-media" id="live-matter-demo">
-            <OperatingModelLedger />
-          </div>
-        </div>
-
-        {/* THREE-COLUMN OPEN STRIP DIRECTLY UNDER HERO */}
-        <HeroPillarStrip />
-      </section>
-
-      {/* SECTION 2: THREE RESPONSIBILITIES (What we carry, what you keep — the product) */}
-      <section
-        className="page-section wrap"
-        id="ownership"
-        aria-labelledby="ownership-title"
-      >
-        <span id="how-it-works" className="anchor-alias" />
-        <span id="responsibilities" className="anchor-alias" />
-        <div className="section-header-compact">
-          <div>
-            <p className="eyebrow">What Catena carries. What your firm keeps.</p>
-            <h2 id="ownership-title">
-              One system. Three pre-lit responsibilities.
-            </h2>
-          </div>
-          <p className="section-lead">
-            Entrust one lane or all three. Each has an agreed result Catena
-            carries it to, and decisions that stay with your firm.
-          </p>
-        </div>
-
-        <ResponsibilityExplorer />
-      </section>
-
-      {/* SECTION 3: HOW YOU ASSIGN WORK (The on-ramp) */}
-      <section
-        className="page-section wrap"
-        id="assignment"
-        aria-labelledby="assignment-title"
-      >
-        <div className="section-header-compact">
-          <div>
-            <p className="eyebrow">How you assign work</p>
-            <h2 id="assignment-title">
-              Start with a defined set, an overflow rule, or a caseload.
-            </h2>
-          </div>
-          <p className="section-lead">
-            Your paralegals keep matter ownership while Catena takes
-            accountable execution off their plate—using your existing
-            retrieval vendor or a Catena-managed supplier.
-          </p>
-        </div>
-
-        <AssignmentExplorer />
-      </section>
-
-      {/* SECTION 4: THE VIDEO — PROOF OF MECHANISM */}
-      <section
-        className="page-section wrap"
-        id="proof"
-        aria-labelledby="mechanism-title"
-      >
-        <span id="document-readiness" className="anchor-alias" />
-        <div className="section-header-compact">
-          <div>
-            <p className="eyebrow">How follow-through works</p>
-            <h2 id="mechanism-title">
-              A returned record isn’t a ready file. We work through the gaps.
-            </h2>
-          </div>
-          <p className="section-lead">
-            Pre-lit files rarely move in a straight line—providers return bare
-            balance summaries instead of CPT line items, and new treatment
-            appears mid-stream. Watch how Catena carries Matter #2048 to
-            completion, or{" "}
-            <Link className="text-link" href="/records-to-demand">
-              inspect the full Records-to-Demand proof brief <Arrow />
-            </Link>
-          </p>
-        </div>
-
-        <div className="mechanism-stage">
-          <OperatingModelFilm />
-        </div>
-      </section>
-
-      {/* SECTION 5: CONTINUITY & HANDOVER */}
-      <section
-        className="page-section wrap"
-        id="continuity"
-        aria-labelledby="continuity-title"
-      >
-        <span id="fit" className="anchor-alias" />
-        <span id="integrations" className="anchor-alias" />
-        <div className="continuity-split">
-          <div className="continuity-copy">
-            <p className="eyebrow">When staff or caseloads shift</p>
-            <h2 id="continuity-title">
-              A case manager leaves. The chase doesn’t.
-            </h2>
-            <p className="continuity-lead">
-              Your practice software keeps the notes. It doesn’t call the
-              provider on Monday. On matters Catena carries, the follow-through
-              was never sitting on one person’s desk—so it keeps moving when
-              that person doesn’t.
-            </p>
-            <ul className="continuity-cases">
-              <li>
-                <strong>Files Catena is carrying keep moving.</strong> Name a
-                new owner; they open the file to current state and the one
-                question waiting on the firm.
-              </li>
-              <li>
-                <strong>Files she was carrying herself — assign them.</strong> A
-                departure is overflow. Name an owner on your side, route the
-                open segment under the rule you already set, and Catena picks up
-                the follow-through instead of your team absorbing it on top of
-                their own caseload.
-              </li>
-            </ul>
-          </div>
-
-          <div className="continuity-media">
-            <ContinuityHandoverCard />
-          </div>
-        </div>
-      </section>
-
-      {/* SECTION 6: FOUNDING PARTNER PROGRAM & BEHIND CATENA */}
-      <section
-        className="page-section wrap"
-        id="founding-partners"
-        aria-labelledby="founding-title"
-      >
-        <span id="founder" className="anchor-alias" />
-        <span id="start" className="anchor-alias" />
-        <div className="founder-layout">
-          <div className="founding-offer-box">
-            <div className="founding-top-badge">
-              <span className="cp-live-indicator" aria-hidden="true" />
-              Founding Partner Program · Five Plaintiff PI Firms
-            </div>
-            <h2 id="founding-title">
-              Five founding firms. Built with you, not sold to you.
-            </h2>
-            <p className="founding-description">
-              We’re taking a small number on purpose. Each one starts with a
-              defined set of matters, a named counterpart on your side, and a
-              working arrangement we shape together — not a seat in a queue.
-            </p>
-            <ul className="founding-quick-list">
-              <li>
-                <span className="qp-icon" aria-hidden="true">✓</span>
-                <span>
-                  <strong>Bounded.</strong> 10–25 files, or one routing rule.
-                  Expand only if we earn it.
-                </span>
-              </li>
-              <li>
-                <span className="qp-icon" aria-hidden="true">✓</span>
-                <span>
-                  <strong>Checked first.</strong> We run side-by-side on your
-                  candidate files before you rely on the result.
-                </span>
-              </li>
-              <li>
-                <span className="qp-icon" aria-hidden="true">✓</span>
-                <span>
-                  <strong>Reversible.</strong> Any file comes back to your team
-                  at any point, with its history and open items intact.
-                </span>
-              </li>
-              <li>
-                <span className="qp-icon" aria-hidden="true">✓</span>
-                <span>
-                  <strong>Direct.</strong> You work with the founder. Terms in
-                  writing before you decide; no platform fee during the founding
-                  period.
-                </span>
-              </li>
-            </ul>
-            <div className="actions">
-              <Link className="button" href="/conversation">
-                Book 15 minutes <Arrow />
-              </Link>
-              <Link className="text-link" href="/records-to-demand">
-                Inspect Records-to-Demand brief <Arrow />
-              </Link>
-            </div>
-          </div>
-
-          <div className="founder-profile-box">
+        {/* Architectural Contrast & Client Boundary */}
+        <section className="band-paper-alt">
+          <div className="container split-grid">
             <div>
-              <p className="eyebrow">Behind Catena</p>
-              <h3>Brian McLeod</h3>
-              <p className="founder-role">
-                Founder of Prime Elixir &amp; Creator of CatenaOS
+              <h2>
+                Neither another tool to prompt nor outside staff on your phones
+              </h2>
+              <p style={{ marginTop: "1.25rem" }}>
+                Drafting tools still leave your paralegals chasing providers
+                through incomplete folders. Outsourced staffing agencies put
+                third-party workers on your client phone lines.
               </p>
-              <p className="founder-pitch">
-                Built by an engineering leader specializing in high-accountability
-                operating systems across streaming, healthcare reimbursement, and
-                supply chain networks.
+              <p style={{ marginTop: "1rem" }}>
+                Catena operates between those two compromises. Specialized AI
+                agents and internal operators clear tedious provider chases,
+                bill audits, and missing-record loops while your head paralegal
+                keeps client relationships, your case management system, and
+                final sign-off.
               </p>
+              <div
+                style={{
+                  marginTop: "1.75rem",
+                  display: "flex",
+                  flexWrap: "wrap",
+                  gap: "1.25rem",
+                  alignItems: "center",
+                }}
+              >
+                <Link href="/coexistence" className="text-link-quiet">
+                  Read how Catena works alongside your stack
+                </Link>
+                <TrackedLink
+                  href="/conversation?intent=sample"
+                  className="text-link-quiet"
+                  ctaName="mid_sample"
+                >
+                  Request Sample Deliverable
+                </TrackedLink>
+              </div>
+            </div>
+            <ClientContactFlow />
+          </div>
+        </section>
 
-              <div className="credential-chips">
-                <span>Disney Streaming</span>
-                <span>Payspan Healthcare Networks</span>
-                <span>Logility Supply Chain</span>
+        {/* Compact 5-Stage Case Transition Lifecycle */}
+        <section id="ownership" className="band-paper">
+          <div className="container">
+            <h2>How a matter moves from intake to attorney-ready demand</h2>
+            <p className="muted" style={{ marginTop: "1rem" }}>
+              Select each stage on the right to see how Catena carries
+              operational transitions behind the scenes on Sample Matter #2048
+              while legal advocacy stays with your office.
+            </p>
+            <CaseLifecycle defaultIndex={2} />
+            <div style={{ marginTop: "2rem" }}>
+              <Link href="/security" className="text-link-quiet">
+                Review HIPAA, BAA, tenant isolation, and ABA Op. 512 governance
+              </Link>
+            </div>
+          </div>
+        </section>
+
+        {/* Dark Anchor Band 1: Attorney-Ready Demand Package Binder */}
+        <section className="band-obsidian">
+          <div className="container">
+            <div
+              style={{
+                display: "flex",
+                flexWrap: "wrap",
+                justifyContent: "space-between",
+                gap: "1.5rem",
+                alignItems: "flex-end",
+              }}
+            >
+              <div>
+                <h2>An Attorney-Ready Demand Package behind every matter</h2>
+                <p className="muted" style={{ marginTop: "1rem" }}>
+                  Included in the core pre-lit lane: continuous
+                  treatment-continuity alerts, readiness verification, and a
+                  complete draft demand in your firm&apos;s format (with
+                  page-cited chronology, reconciled specials, exhibits index,
+                  and explicit gaps list), or a clean reconciled package for
+                  firms using their own drafting tool.
+                </p>
+              </div>
+              <Link href="/records-to-demand" className="text-link-quiet">
+                Open full 3-matter Printable Brief
+              </Link>
+            </div>
+            <DemandBinder
+              theme="dark"
+              showBoundaryStrip
+              showPrintAction={false}
+              showPriceLabel={false}
+            />
+          </div>
+        </section>
+
+        {/* Continuity & 3-Stage Delegation Progression */}
+        <section className="band-paper-alt">
+          <div className="container">
+            <div
+              style={{
+                display: "flex",
+                flexWrap: "wrap",
+                justifyContent: "space-between",
+                gap: "1.5rem",
+                alignItems: "flex-end",
+              }}
+            >
+              <div>
+                <h2>A case manager leaves. The operating record does not.</h2>
+                <p className="muted" style={{ marginTop: "1rem" }}>
+                  Firms adopt Catena at their own pace without changing case
+                  management systems. Start wherever backlogs slow your office
+                  down, with milestone-earned terms built for small batches or
+                  broader books.
+                </p>
+              </div>
+              <Link href="/founding-firms" className="text-link-quiet">
+                Explore Founding Program terms
+              </Link>
+            </div>
+
+            <div className="progression-grid">
+              <div className="progression-step">
+                <span className="data-mono">01 · One delegated file</span>
+                <h3 style={{ marginTop: "0.45rem" }}>
+                  Prove the workflow on a stalled matter
+                </h3>
+                <p>
+                  Send a single delayed or turnover-impacted file to inspect how
+                  itemized bill audits, Morning Glance decisions, and page-cited
+                  demand drafting land in your office.
+                </p>
+              </div>
+              <div className="progression-step">
+                <span className="data-mono">
+                  02 · Overflow or 30-day stall rule
+                </span>
+                <h3 style={{ marginTop: "0.45rem" }}>
+                  Route aged queues automatically
+                </h3>
+                <p>
+                  Apply a standing trigger so any file crossing 30 days without
+                  record progress or carrying heavy provider follow-up moves to
+                  Catena without draining firm paralegals.
+                </p>
+              </div>
+              <div className="progression-step">
+                <span className="data-mono">03 · Standing caseload</span>
+                <h3 style={{ marginTop: "0.45rem" }}>
+                  Protect firm-wide pre-lit velocity
+                </h3>
+                <p>
+                  Carry an active caseload from treatment follow-through to
+                  attorney-ready demand packages with clear legal boundaries and
+                  an unbroken record even if staff changes.
+                </p>
               </div>
             </div>
 
-            <details className="founder-bio-drawer">
-              <summary>
-                <span>Read full background &amp; operating philosophy</span>
-                <span className="accordion-icon" aria-hidden="true">+</span>
-              </summary>
-              <div className="founder-bio-expanded">
-                <p>
-                  Prior to founding Prime Elixir, Brian led mission-critical
-                  platform and operations engineering at{" "}
-                  <strong>Disney Streaming</strong>, <strong>Payspan</strong>{" "}
-                  (healthcare reimbursement and provider payment networks), and{" "}
-                  <strong>Logility</strong> (supply chain planning and
-                  execution).
-                </p>
-                <p>
-                  Catena combines governed software state tracking with
-                  accountable operational follow-through so plaintiff PI firms
-                  can delegate complex pre-litigation work without losing
-                  visibility or legal control.
-                </p>
-              </div>
-            </details>
-
-            <a
-              className="text-link"
-              href="https://www.primeelixirco.com/"
-              rel="noopener noreferrer"
+            <div
+              style={{
+                marginTop: "1.75rem",
+                display: "flex",
+                flexWrap: "wrap",
+                gap: "1.25rem",
+                alignItems: "center",
+              }}
             >
-              About Prime Elixir <Arrow />
-            </a>
+              <Link href="/demo/catenamonday" className="text-link-quiet">
+                Watch: Ninety seconds on Monday
+              </Link>
+            </div>
           </div>
-        </div>
-      </section>
-    </main>
+        </section>
+
+        {/* Dark Anchor Band 2: Founder Infrastructure Pedigree & Closing CTA */}
+        <section id="founder" className="band-obsidian">
+          <div className="container split-grid">
+            <div>
+              <h2>Built like payments infrastructure</h2>
+              <p className="muted" style={{ marginTop: "1.15rem" }}>
+                Catena is led by Brian McLeod, former Director of Engineering in
+                Payments at Disney Streaming with prior engineering leadership
+                at Payspan healthcare payment networks. The system treats every
+                medical page, billing code, and approval boundary like an
+                auditable financial ledger.
+              </p>
+            </div>
+            <div>
+              <h2>
+                See a real Morning Glance and sample demand in fifteen minutes
+              </h2>
+              <p className="muted" style={{ marginTop: "1.15rem" }}>
+                Inspect the live operating flow, itemized audit trail, and
+                complete draft demand package directly with no slide deck
+                required.
+              </p>
+              <div
+                style={{
+                  marginTop: "1.75rem",
+                  display: "flex",
+                  flexWrap: "wrap",
+                  gap: "1rem",
+                  alignItems: "center",
+                }}
+              >
+                <TrackedLink
+                  href="/conversation?intent=walkthrough"
+                  className="btn-primary"
+                  ctaName="footer_walkthrough"
+                >
+                  Book a 15-minute walkthrough
+                </TrackedLink>
+                <TrackedLink
+                  href="/records-to-demand"
+                  className="text-link-quiet"
+                  ctaName="footer_sample"
+                >
+                  Inspect Sample Demand Package
+                </TrackedLink>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </>
   );
 }

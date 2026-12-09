@@ -1,27 +1,36 @@
 import Link from "next/link";
-import { Arrow } from "@/components/Site";
 
 export default function NotFound() {
   return (
-    <main id="main-content" tabIndex={-1} className="not-found wrap">
-      <p className="eyebrow">Page not found</p>
-      <h1>
-        Let’s get you
-        <br />
-        <em>to the right place.</em>
-      </h1>
-      <p>
-        This address doesn’t lead to a current page. Return to the Catena
-        platform overview or inspect the Records-to-Demand brief.
-      </p>
-      <div className="actions">
-        <Link className="button" href="/">
-          Return to Catena overview <Arrow />
-        </Link>
-        <Link className="text-link" href="/records-to-demand">
-          Inspect Records-to-Demand <Arrow />
-        </Link>
-      </div>
+    <main id="main-content" tabIndex={-1}>
+      <section className="hero-section">
+        <div className="container hero-left">
+          <span className="data-mono muted">404 · Page not found</span>
+          <h1 style={{ marginTop: "0.75rem" }}>
+            That Catena page does not exist.
+          </h1>
+          <p className="hero-subcopy">
+            Return to the main overview, inspect a completed sample demand
+            package, or book a 15-minute walkthrough.
+          </p>
+          <div
+            style={{
+              marginTop: "1.75rem",
+              display: "flex",
+              flexWrap: "wrap",
+              gap: "1rem 1.5rem",
+              alignItems: "center",
+            }}
+          >
+            <Link href="/" className="btn-primary">
+              Back to Catena Home
+            </Link>
+            <Link href="/records-to-demand" className="text-link-quiet">
+              Inspect Sample Demand Package
+            </Link>
+          </div>
+        </div>
+      </section>
     </main>
   );
 }

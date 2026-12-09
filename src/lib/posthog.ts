@@ -2,7 +2,58 @@
 
 import posthog from "posthog-js";
 
+const ENABLE_META_PIXEL = false;
+const STORAGE_KEY = "catena_attribution_v1";
+const ATTRIBUTION_KEYS = [
+  "qr_batch",
+  "qr_firm",
+  "utm_source",
+  "utm_medium",
+  "utm_campaign",
+  "utm_content",
+] as const;
+
 let initialized = false;
+let currentRouteTag = "unknown";
+
+declare global {
+  interface Window {
+    __catenaTelemetry?: Array<Record<string, unknown>>;
+    fbq?: (...args: unknown[]) => void;
+  }
+}
+
+function readQueryAttribution(): Record<string, string> {
+  if (typeof window === "undefined") return {};
+  const params = new URLSearchParams(window.location.search);
+  const incoming: Record<string, string> = {};
+  for (const key of ATTRIBUTION_KEYS) {
+    const val = params.get(key);
+    if (val) incoming[key] = val;
+  }
+  return incoming;
+}
+
+export function getAttribution(): Record<string, string> {
+  if (typeof window === "undefined") return {};
+  let saved: Record<string, string> = {};
+  try {
+    saved = JSON.parse(sessionStorage.getItem(STORAGE_KEY) || "{}") as Record<
+      string,
+      string
+    >;
+  } catch {
+    saved = {};
+  }
+  const fresh = readQueryAttribution();
+  const merged = { ...saved, ...fresh };
+  try {
+    sessionStorage.setItem(STORAGE_KEY, JSON.stringify(merged));
+  } catch {
+    // Ignore storage unavailability
+  }
+  return merged;
+}
 
 /**
  * Lazily initialize PostHog on the client through the first-party `/ingest` proxy.
@@ -74,12 +125,63 @@ export function initDemoPostHog(recipientTag?: string): boolean {
 export function captureDemoEvent(
   event: string,
   properties: Record<string, unknown>,
-  options?: { beacon?: boolean }
+  options?: { beacon?: boolean },
 ): void {
   if (!initialized || typeof window === "undefined") return;
   posthog.capture(
     event,
     properties,
-    options?.beacon ? { transport: "sendBeacon" } : undefined
+    options?.beacon ? { transport: "sendBeacon" } : undefined,
   );
+}
+
+/**
+ * Track marketing / interactive proof events via first-party `/ingest` PostHog
+ * while keeping local telemetry buffer in `window.__catenaTelemetry`.
+ * Meta Pixel remains strictly disabled until Cohort 1 reference exists.
+ */
+export function trackSiteEvent(
+  eventName: string,
+  props: Record<string, unknown> = {},
+): Record<string, unknown> {
+  if (typeof window === "undefined") {
+    return { event: eventName, ...props };
+  }
+  const routeTag =
+    document.body?.dataset?.route || currentRouteTag || window.location.pathname;
+  const attribution = getAttribution();
+  const payload: Record<string, unknown> = {
+    event: eventName,
+    route: routeTag,
+    timestamp: new Date().toISOString(),
+    ...attribution,
+    ...props,
+  };
+
+  if (!Array.isArray(window.__catenaTelemetry)) {
+    window.__catenaTelemetry = [];
+  }
+  window.__catenaTelemetry.push(payload);
+
+  captureDemoEvent(eventName, payload);
+
+  if (ENABLE_META_PIXEL && typeof window.fbq === "function") {
+    window.fbq("trackCustom", eventName, { route: routeTag });
+  }
+
+  return payload;
+}
+
+export function initSitePostHog(routeTag: string): void {
+  if (typeof window === "undefined") return;
+  currentRouteTag = routeTag;
+  if (document.body) {
+    document.body.dataset.route = routeTag;
+  }
+  initDemoPostHog();
+  const attribution = getAttribution();
+  if (Object.keys(attribution).length > 0 && initialized) {
+    posthog.register(attribution);
+  }
+  trackSiteEvent("page_viewed", { path: window.location.pathname });
 }

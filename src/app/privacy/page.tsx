@@ -1,99 +1,147 @@
 import type { Metadata } from "next";
+import Link from "next/link";
+import { RouteTelemetry } from "@/components/RouteTelemetry";
+import { CONTACT_EMAIL } from "@/lib/booking";
 
 export const metadata: Metadata = {
-  title: "Website privacy",
+  title: "Website Privacy and Mailer Attribution Notice",
   description:
-    "How Prime Elixir handles business inquiries and technical information from the Catena website.",
+    "Plain-language privacy disclosure covering what runs on catenaos.com today: first-party PostHog analytics, per-firm QR mailer attribution, Cal.com and Microsoft scheduling, Resend inquiry delivery, self-hosted fonts, and zero active advertising pixels.",
   alternates: { canonical: "/privacy" },
   openGraph: {
     url: "/privacy",
-    title: "Catena website privacy",
+    title: "Catena Website Privacy",
     images: [{ url: "/catena-social.png", width: 1200, height: 630 }],
   },
 };
 
-export default function Privacy() {
+export default function PrivacyPage() {
   return (
-    <main id="main-content" tabIndex={-1} className="wrap">
-      <header className="page-hero">
-        <p className="eyebrow">Website information</p>
-        <h1>Privacy, in plain language.</h1>
-        <p className="page-deck">
-          This notice covers the Catena website and business inquiries to Prime
-          Elixir, the company behind CatenaOS.
-        </p>
-      </header>
-      <div className="legal-copy">
-        <h2>Conversations and business inquiries</h2>
-        <p>
-          When you book a conversation, we receive your name, business email,
-          firm, selected time, and scheduling details. We use this information
-          to arrange the meeting, send confirmation and scheduling updates,
-          respond to your inquiry, and maintain the business conversation.
-        </p>
-        <p>
-          Please do not send client identities, case files, treatment
-          information or other confidential matter details. This website is not
-          a channel for submitting matter data or starting live operations.
-        </p>
-        <h2>How the information is handled</h2>
-        <p>
-          The website is hosted on Vercel. The conversation page loads a Cal.com
-          calendar. Cal.com processes scheduling information, and Microsoft
-          provides the connected calendar, company email, and Teams meeting.
-          Loading the calendar also connects your browser to Cal.com. See the{" "}
-          <a href="https://cal.com/privacy">Cal.com privacy notice</a> and{" "}
-          <a href="https://privacy.microsoft.com/privacystatement">
-            Microsoft privacy statement
-          </a>
-          . Previously submitted form inquiries were delivered through Resend
-          and may include role and an optional matter-volume range. Company
-          email and relevant business records are used to respond and manage
-          follow-up. People responsible for the inquiry and service providers
-          supporting hosting, email and business-record management may process
-          this information for those purposes.
-        </p>
-        <p>
-          Business correspondence is retained as needed to respond, maintain an
-          appropriate record of the relationship and meet applicable
-          obligations. You can contact us to ask about the information you have
-          shared or request a correction or deletion.
-        </p>
-        <h2>Technical information</h2>
-        <p>
-          Hosting and security services process technical request information,
-          which can include an IP address, browser information, requested URL
-          and time of access, to serve and protect the website. The site does
-          not ask you to put contact or matter information in a URL.
-        </p>
-        <p>
-          Our website fonts are served with the site. We do not add advertising
-          pixels or automatically enroll inquiries in marketing subscriptions.
-        </p>
-        <h2>Links and direct email</h2>
-        <p>
-          If you follow a link to LinkedIn or another external service, that
-          service handles the visit under its own policies. If you email us
-          directly, your email provider and our company email service process
-          the message.
-        </p>
-        <h2>Product data is a separate conversation</h2>
-        <p>
-          This notice does not describe a live matter-processing arrangement.
-          Product access, data handling and the firm’s requirements must be
-          established separately before admitted live work.
-        </p>
-        <h2>Contact</h2>
-        <p>
-          For questions about this notice or your business-contact information,
-          email{" "}
-          <a href="mailto:brian.mcleod@primeelixirco.com">
-            brian.mcleod@primeelixirco.com
-          </a>
-          .
-        </p>
-        <p>Last updated September 2026.</p>
-      </div>
-    </main>
+    <>
+      <RouteTelemetry route="privacy" />
+      <main id="main-content" tabIndex={-1}>
+        <section className="hero-section">
+          <div className="container hero-left">
+            <h1>Privacy, in plain language</h1>
+            <p className="hero-subcopy">
+              This notice covers the Catena website operated by Prime Elixir and
+              describes only what is active on{" "}
+              <span className="data-mono">catenaos.com</span> today.
+            </p>
+          </div>
+        </section>
+
+        <section className="band-paper-alt">
+          <div className="container">
+            <div style={{ display: "grid", gap: "2.5rem", maxWidth: "66ch" }}>
+              <div>
+                <h2>
+                  1. Physical mailer QR attribution and recipient-tagged demo
+                  links
+                </h2>
+                <p style={{ marginTop: "0.75rem" }}>
+                  Printed letters sent to law firms may include a firm-specific
+                  URL parameter (<span className="data-mono">qr_batch</span> and{" "}
+                  <span className="data-mono">qr_firm</span>), and direct demo
+                  links may carry a recipient tag (
+                  <span className="data-mono">r</span> or{" "}
+                  <span className="data-mono">ref</span>). When a link or QR
+                  code is opened, those parameters tell Prime Elixir which
+                  mailing wave or recipient opened the page and preserve
+                  attribution in session storage across your visit. If you
+                  prefer to browse without firm-level attribution, visit{" "}
+                  <span className="data-mono">https://www.catenaos.com/</span>{" "}
+                  directly without query parameters.
+                </p>
+              </div>
+
+              <div>
+                <h2>2. First-party product analytics via PostHog</h2>
+                <p style={{ marginTop: "0.75rem" }}>
+                  Catena routes first-party PostHog analytics through this
+                  site&apos;s own <span className="data-mono">/ingest</span>{" "}
+                  endpoint strictly to measure page views, interactive sample
+                  exploration, walkthrough video playback, and walkthrough or
+                  sample requests. Session recording, advertising audiences,
+                  cross-site profiling, and heatmaps remain disabled.
+                </p>
+              </div>
+
+              <div>
+                <h2>3. Zero active advertising pixels</h2>
+                <p style={{ marginTop: "0.75rem" }}>
+                  No third-party advertising pixels or cross-site retargeting
+                  scripts are active on{" "}
+                  <span className="data-mono">catenaos.com</span>. Inquiries do
+                  not enroll you in automated marketing lists.
+                </p>
+              </div>
+
+              <div>
+                <h2>4. Self-hosted fonts and zero third-party font tracking</h2>
+                <p style={{ marginTop: "0.75rem" }}>
+                  Fonts (<span className="data-mono">Newsreader</span>,{" "}
+                  <span className="data-mono">IBM Plex Sans</span>, and{" "}
+                  <span className="data-mono">JetBrains Mono</span>) are
+                  self-hosted directly with the site through Next.js font
+                  optimization so visitor browsers do not make third-party
+                  requests to external font CDNs.
+                </p>
+              </div>
+
+              <div>
+                <h2>
+                  5. Scheduling, inquiry delivery, and confidential client files
+                </h2>
+                <p style={{ marginTop: "0.75rem" }}>
+                  This website is hosted on Vercel. Scheduling loads a Cal.com
+                  calendar, Microsoft provides the connected calendar, company
+                  email, and Teams meeting, and online inquiry submissions are
+                  delivered through Resend. See the{" "}
+                  <a href="https://cal.com/privacy" className="text-link-quiet">
+                    Cal.com privacy notice
+                  </a>{" "}
+                  and{" "}
+                  <a
+                    href="https://privacy.microsoft.com/privacystatement"
+                    className="text-link-quiet"
+                  >
+                    Microsoft privacy statement
+                  </a>
+                  .
+                </p>
+                <p style={{ marginTop: "0.75rem" }}>
+                  Never submit client names, patient identities, medical
+                  records, or confidential case files through website forms or
+                  scheduling notes. Live matter data is governed separately
+                  under executed engagement and Business Associate Agreements
+                  outlined on{" "}
+                  <Link href="/security" className="text-link-quiet">
+                    Security &amp; Governance
+                  </Link>
+                  .
+                </p>
+              </div>
+
+              <div>
+                <h2>6. Contact</h2>
+                <p style={{ marginTop: "0.75rem" }}>
+                  Questions about this notice or requests to review, correct, or
+                  delete business-contact information may be directed to Brian
+                  McLeod at{" "}
+                  <a
+                    href={`mailto:${CONTACT_EMAIL}`}
+                    className="data-mono text-link-quiet"
+                  >
+                    {CONTACT_EMAIL}
+                  </a>
+                  . Last updated December 2026.
+                </p>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </>
   );
 }

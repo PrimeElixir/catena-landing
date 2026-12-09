@@ -461,3 +461,26 @@ test("a retry after uncertain acceptance sends the identical provider payload an
   );
   assert.equal(calls[0].body, calls[1].body);
 });
+
+test("contact inquiry accepts valid intent track and includes it in email text", async () => {
+  const { calls, dependencies } = harness();
+  const response = await handleContactRequest(
+    request({ ...details, intent: "sample" }),
+    dependencies,
+  );
+  assert.equal(response.status, 202);
+  assert.equal(calls.length, 1);
+  const payload = JSON.parse(calls[0].options.body);
+  assert.match(
+    payload.text,
+    /Inquiry track: Send Sample Deliverable PDF \(simulated matter\)/,
+  );
+});
+
+test("contact inquiry rejects unknown intent track", async () => {
+  await expectRejected(
+    request({ ...details, intent: "unknown-intent" }),
+    400,
+    "invalid_request",
+  );
+});

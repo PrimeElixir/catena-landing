@@ -19,12 +19,20 @@ const VOLUMES = {
   "100-plus": "100 or more",
   unsure: "Not sure",
 } as const;
+const INTENTS = {
+  walkthrough: "Schedule a 15-minute matter walkthrough",
+  "five-matters": "Discuss five candidate pre-lit matters",
+  sample: "Send Sample Deliverable PDF (simulated matter)",
+  security: "Send Security, BAA & CMS Workflow Packet",
+  loi: "Send 1-Page Founding Partner LOI ($1,000 lock)",
+} as const;
 const FIELDS = new Set([
   "name",
   "email",
   "firm",
   "role",
   "monthlyVolume",
+  "intent",
   "website",
 ]);
 
@@ -51,6 +59,7 @@ interface ContactDetails {
   firm: string;
   role: keyof typeof ROLES;
   monthlyVolume?: keyof typeof VOLUMES;
+  intent?: keyof typeof INTENTS;
 }
 
 function isMailbox(value: unknown): value is string {
@@ -151,12 +160,20 @@ function validateDetails(value: unknown): ContactDetails | undefined {
     (typeof volume !== "string" || !Object.hasOwn(VOLUMES, volume))
   )
     return undefined;
+  const intent = data.intent;
+  if (
+    intent !== undefined &&
+    intent !== "" &&
+    (typeof intent !== "string" || !Object.hasOwn(INTENTS, intent))
+  )
+    return undefined;
   return {
     name,
     firm,
     email,
     role: data.role as keyof typeof ROLES,
     ...(volume ? { monthlyVolume: volume as keyof typeof VOLUMES } : {}),
+    ...(intent ? { intent: intent as keyof typeof INTENTS } : {}),
   };
 }
 
@@ -203,6 +220,7 @@ function emailBody(details: ContactDetails): string {
     `Firm: ${details.firm}`,
     `Role: ${ROLES[details.role]}`,
     `Typical new PI matters per month: ${details.monthlyVolume ? VOLUMES[details.monthlyVolume] : "Not provided"}`,
+    ...(details.intent ? [`Inquiry track: ${INTENTS[details.intent]}`] : []),
     "",
     "Source: Catena website /conversation",
     "This is a business inquiry. It does not enroll the sender in a mailing list or admit live matters.",
