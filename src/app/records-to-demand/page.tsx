@@ -140,6 +140,12 @@ export default function RecordsToDemandPage() {
                 alignItems: "center",
               }}
             >
+              <Link href="/managed-pre-litigation-services" className="text-link-quiet">
+                Compare managed pre-litigation services
+              </Link>
+              <Link href="/personal-injury-demand-preparation" className="text-link-quiet">
+                Explore demand preparation services
+              </Link>
               <Link href="/founding-firms" className="btn-primary">
                 See Founding 5-Matter Terms
               </Link>
