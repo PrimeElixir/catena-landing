@@ -14,10 +14,12 @@ export function RouteTelemetry({ route }: { route: string }) {
 
 interface TrackedLinkProps extends ComponentProps<typeof Link> {
   ctaName: string;
+  eventName?: string;
 }
 
 export function TrackedLink({
   ctaName,
+  eventName = "walkthrough_cta_clicked",
   onClick,
   ...props
 }: TrackedLinkProps) {
@@ -26,7 +28,7 @@ export function TrackedLink({
       {...props}
       data-cta={ctaName}
       onClick={(event) => {
-        trackSiteEvent("walkthrough_cta_clicked", { cta: ctaName });
+        trackSiteEvent(eventName, { cta: ctaName });
         onClick?.(event);
       }}
     />

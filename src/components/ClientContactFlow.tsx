@@ -2,13 +2,16 @@
 
 import { useState } from "react";
 import { BOUNDARIES } from "@/data/boundaries";
+import { SAMPLE_TAG } from "@/data/sample-matters";
 import { trackSiteEvent } from "@/lib/posthog";
 
-type PhoneMode = "sms" | "form" | "escalation";
+type PhoneMode = "routine" | "form" | "escalation" | "direction";
 
 export function ClientContactFlow() {
-  const [mode, setMode] = useState<PhoneMode>("sms");
+  const [mode, setMode] = useState<PhoneMode>("routine");
   const rule = BOUNDARIES.clientContactRule;
+  const activeWorked =
+    rule.workedExample.find((w) => w.id === mode) ?? rule.workedExample[0];
 
   const switchMode = (nextMode: PhoneMode) => {
     setMode(nextMode);
@@ -17,49 +20,30 @@ export function ClientContactFlow() {
 
   return (
     <div>
-      <div
-        style={{
-          marginBottom: "1.25rem",
-          display: "flex",
-          justifyContent: "center",
-        }}
-      >
+      <div style={{ marginBottom: "1rem" }}>
         <div
-          className="segmented-control"
+          className="segmented-control is-grid-2x2"
           role="tablist"
           aria-label="Client communication steps"
         >
-          <button
-            type="button"
-            role="tab"
-            aria-selected={mode === "sms"}
-            onClick={() => switchMode("sms")}
-          >
-            1. Zero-PHI SMS
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={mode === "form"}
-            onClick={() => switchMode("form")}
-          >
-            2. Encrypted form
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={mode === "escalation"}
-            onClick={() => switchMode("escalation")}
-          >
-            3. Free-text reply
-          </button>
+          {rule.workedExample.map((step) => (
+            <button
+              key={step.id}
+              type="button"
+              role="tab"
+              aria-selected={mode === step.id}
+              onClick={() => switchMode(step.id)}
+            >
+              {step.stepLabel}
+            </button>
+          ))}
         </div>
       </div>
 
       <div className="phone-gallery-stage">
         <div className="phone-frame">
           <div className="phone-notch" aria-hidden="true" />
-          {mode === "sms" && (
+          {mode === "routine" && (
             <>
               <div className="phone-topbar">
                 <span>Mercer &amp; Thorne SMS</span>
@@ -69,8 +53,7 @@ export function ClientContactFlow() {
                 <div className="msg-firm">{rule.smsPrompt}</div>
               </div>
               <div className="phone-firewall-route">
-                <strong>Generic firm link only.</strong> The text message
-                includes no provider name, diagnosis, or treatment dates.
+                <strong>{activeWorked.stageTitle}:</strong> {activeWorked.detail}
               </div>
             </>
           )}
@@ -91,9 +74,7 @@ export function ClientContactFlow() {
                 ))}
               </div>
               <div className="phone-firewall-route">
-                <strong>Captured securely inside form.</strong> Attendance records
-                log directly to treatment continuity with no Catena phone call
-                placed.
+                <strong>{activeWorked.stageTitle}:</strong> {activeWorked.detail}
               </div>
             </>
           )}
@@ -101,8 +82,8 @@ export function ClientContactFlow() {
           {mode === "escalation" && (
             <>
               <div className="phone-topbar">
-                <span>Mercer &amp; Thorne SMS</span>
-                <span className="data-mono">Escalated</span>
+                <span>Call Brief · #2048</span>
+                <span className="data-mono">Staff Call</span>
               </div>
               <div className="phone-thread">
                 <div className="msg-firm">{rule.smsPrompt}</div>
@@ -111,13 +92,47 @@ export function ClientContactFlow() {
                 </div>
               </div>
               <div className="phone-firewall-route is-escalation">
-                <strong>Automation paused immediately.</strong> No automated
-                reply was sent. Routed straight to Maya Torres (Firm Paralegal)
-                for a personal call.
+                <strong>{activeWorked.stageTitle}:</strong> {activeWorked.detail}
+              </div>
+            </>
+          )}
+
+          {mode === "direction" && (
+            <>
+              <div className="phone-topbar">
+                <span>Firm Direction · #2048</span>
+                <span className="data-mono">Recorded</span>
+              </div>
+              <div className="encrypted-form-box">
+                <div className="encrypted-form-row">
+                  <span className="muted">Client call placed by</span>
+                  <strong>Maya Torres, Paralegal</strong>
+                </div>
+                <div className="encrypted-form-row">
+                  <span className="muted">Catena calls placed</span>
+                  <strong>0 (Firm Policy Card)</strong>
+                </div>
+                <div className="encrypted-form-row">
+                  <span className="muted">Next authorized action</span>
+                  <strong>Resume weekly check-in link</strong>
+                </div>
+              </div>
+              <div className="phone-firewall-route">
+                <strong>{activeWorked.stageTitle}:</strong> {activeWorked.detail}
               </div>
             </>
           )}
         </div>
+        <p
+          className="muted"
+          style={{
+            marginTop: "0.85rem",
+            textAlign: "center",
+            fontSize: "var(--text-mono)",
+          }}
+        >
+          {SAMPLE_TAG}
+        </p>
       </div>
     </div>
   );

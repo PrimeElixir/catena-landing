@@ -22,9 +22,9 @@ const VOLUMES = {
 const INTENTS = {
   walkthrough: "Schedule a 15-minute matter walkthrough",
   "five-matters": "Discuss five candidate pre-lit matters",
-  sample: "Send Sample Deliverable PDF (simulated matter)",
+  sample: "Request ten-page simulated demand package (PDF)",
   security: "Send Security, BAA & CMS Workflow Packet",
-  loi: "Send 1-Page Founding Partner LOI ($1,000 lock)",
+  loi: "Request 1-Page Founding Partner LOI (Cohort 1)",
 } as const;
 const FIELDS = new Set([
   "name",
@@ -54,10 +54,10 @@ interface ContactDependencies {
 }
 
 interface ContactDetails {
-  name: string;
+  name?: string;
   email: string;
   firm: string;
-  role: keyof typeof ROLES;
+  role?: keyof typeof ROLES;
   monthlyVolume?: keyof typeof VOLUMES;
   intent?: keyof typeof INTENTS;
 }
@@ -140,40 +140,82 @@ function validateDetails(value: unknown): ContactDetails | undefined {
   const data = value as Record<string, unknown>;
   if (Object.keys(data).some((field) => !FIELDS.has(field))) return undefined;
   if (data.website !== undefined && data.website !== "") return undefined;
-  const name = singleLine(data.name, 100);
+
+  const intentRaw = data.intent;
+  if (
+    intentRaw !== undefined &&
+    intentRaw !== "" &&
+    (typeof intentRaw !== "string" || !Object.hasOwn(INTENTS, intentRaw))
+  ) {
+    return undefined;
+  }
+  const intent =
+    typeof intentRaw === "string" && intentRaw !== ""
+      ? (intentRaw as keyof typeof INTENTS)
+      : undefined;
+
   const firm = singleLine(data.firm, 160);
   const email = typeof data.email === "string" ? data.email.trim() : undefined;
   if (
-    !name ||
     !firm ||
     !isMailbox(email) ||
     typeof data.email !== "string" ||
-    CONTROL_CHARACTERS.test(data.email) ||
-    typeof data.role !== "string" ||
-    !Object.hasOwn(ROLES, data.role)
-  )
+    CONTROL_CHARACTERS.test(data.email)
+  ) {
     return undefined;
+  }
+
   const volume = data.monthlyVolume;
   if (
     volume !== undefined &&
     volume !== "" &&
     (typeof volume !== "string" || !Object.hasOwn(VOLUMES, volume))
-  )
+  ) {
     return undefined;
-  const intent = data.intent;
+  }
+
+  if (intent === "sample") {
+    const optionalName =
+      data.name === undefined || data.name === ""
+        ? undefined
+        : singleLine(data.name, 100);
+    if (data.name !== undefined && data.name !== "" && !optionalName) {
+      return undefined;
+    }
+    const optionalRole = data.role;
+    if (
+      optionalRole !== undefined &&
+      optionalRole !== "" &&
+      (typeof optionalRole !== "string" || !Object.hasOwn(ROLES, optionalRole))
+    ) {
+      return undefined;
+    }
+    return {
+      firm,
+      email,
+      intent,
+      ...(optionalName ? { name: optionalName } : {}),
+      ...(optionalRole ? { role: optionalRole as keyof typeof ROLES } : {}),
+      ...(volume ? { monthlyVolume: volume as keyof typeof VOLUMES } : {}),
+    };
+  }
+
+  const name = singleLine(data.name, 100);
   if (
-    intent !== undefined &&
-    intent !== "" &&
-    (typeof intent !== "string" || !Object.hasOwn(INTENTS, intent))
-  )
+    !name ||
+    typeof data.role !== "string" ||
+    !Object.hasOwn(ROLES, data.role)
+  ) {
     return undefined;
+  }
+
   return {
     name,
     firm,
     email,
     role: data.role as keyof typeof ROLES,
     ...(volume ? { monthlyVolume: volume as keyof typeof VOLUMES } : {}),
-    ...(intent ? { intent: intent as keyof typeof INTENTS } : {}),
+    ...(intent ? { intent } : {}),
   };
 }
 
@@ -212,13 +254,26 @@ async function readBoundedJson(request: Request): Promise<unknown> {
 }
 
 function emailBody(details: ContactDetails): string {
+  if (details.intent === "sample" && !details.name && !details.role) {
+    return [
+      "Catena simulated demand package request",
+      "",
+      `Business email: ${details.email}`,
+      `Firm or consultancy: ${details.firm}`,
+      `Inquiry track: ${INTENTS.sample}`,
+      "",
+      "Source: Catena website",
+      "This is a business inquiry. It does not enroll the sender in a mailing list or admit live matters.",
+    ].join("\n");
+  }
+
   return [
     "Catena business inquiry: Records-to-Demand",
     "",
-    `Name: ${details.name}`,
+    ...(details.name ? [`Name: ${details.name}`] : []),
     `Business email: ${details.email}`,
     `Firm: ${details.firm}`,
-    `Role: ${ROLES[details.role]}`,
+    ...(details.role ? [`Role: ${ROLES[details.role]}`] : []),
     `Typical new PI matters per month: ${details.monthlyVolume ? VOLUMES[details.monthlyVolume] : "Not provided"}`,
     ...(details.intent ? [`Inquiry track: ${INTENTS[details.intent]}`] : []),
     "",

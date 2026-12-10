@@ -6,7 +6,7 @@ export function GapInventory() {
       <div className="glance-topbar">
         <div className="glance-firm-id">
           <span className="glance-firm-name">
-            Days 7 to 10 Baseline Requirement &amp; Gap Inventory (5 Matters)
+            Days 7 to 10 After Matter Admission · Baseline Gap Inventory (5 Matters)
           </span>
         </div>
         <span className="glance-sample-note">{SAMPLE_TAG}</span>

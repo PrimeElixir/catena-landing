@@ -5,6 +5,8 @@ import posthog from "posthog-js";
 const ENABLE_META_PIXEL = false;
 const STORAGE_KEY = "catena_attribution_v1";
 const ATTRIBUTION_KEYS = [
+  "r",
+  "ref",
   "qr_batch",
   "qr_firm",
   "utm_source",
@@ -12,6 +14,10 @@ const ATTRIBUTION_KEYS = [
   "utm_campaign",
   "utm_content",
 ] as const;
+
+function sanitizeTag(raw: string): string {
+  return raw.trim().replace(/[^a-zA-Z0-9._-]/g, "").slice(0, 64);
+}
 
 let initialized = false;
 let currentRouteTag = "unknown";
@@ -29,7 +35,10 @@ function readQueryAttribution(): Record<string, string> {
   const incoming: Record<string, string> = {};
   for (const key of ATTRIBUTION_KEYS) {
     const val = params.get(key);
-    if (val) incoming[key] = val;
+    if (val) {
+      const cleaned = key === "r" || key === "ref" ? sanitizeTag(val) : val.trim().slice(0, 128);
+      if (cleaned) incoming[key] = cleaned;
+    }
   }
   return incoming;
 }

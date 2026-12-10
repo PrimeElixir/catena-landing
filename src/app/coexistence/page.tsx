@@ -25,15 +25,20 @@ export default function CoexistencePage() {
                 Keep your CMS. Keep your paralegals. Keep your retrieval vendor.
               </h1>
               <p className="hero-subcopy">
-                Catena runs inside your existing workflow in Firm-Vendor Mode,
-                with no Catena phone calls to your clients and clean ABA Op. 512
-                line-item invoicing.
+                Catena operates alongside your existing stack in Firm-Vendor
+                Mode (Clio is first in the production connector plan, with
+                agreed handoffs and portable returns across firm workflows).
+                No one from Catena ever calls your clients: firm-configured
+                zero-PHI SMS/email check-ins link to encrypted forms, free-text
+                replies go to firm staff, and at the missed-response threshold
+                Catena prepares a call brief while your firm makes the call.
               </p>
               <div className="hero-cta-group">
                 <TrackedLink
                   href="/conversation?intent=walkthrough"
                   className="btn-primary"
                   ctaName="coex_walkthrough"
+                  eventName="walkthrough_cta_clicked"
                 >
                   Book a matter walkthrough
                 </TrackedLink>
@@ -42,11 +47,12 @@ export default function CoexistencePage() {
                   ops advisors.
                 </span>
                 <TrackedLink
-                  href="/conversation?intent=sample"
+                  href="/records-to-demand"
                   className="text-link-quiet"
-                  ctaName="coex_sample"
+                  ctaName="coex_inspect_brief"
+                  eventName="brief_inspection_clicked"
                 >
-                  Request Sample Deliverable
+                  Inspect a simulated demand package
                 </TrackedLink>
               </div>
             </div>

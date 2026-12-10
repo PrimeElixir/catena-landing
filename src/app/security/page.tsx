@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { RouteTelemetry, TrackedLink } from "@/components/RouteTelemetry";
 import { BOUNDARIES } from "@/data/boundaries";
+import { COMMERCIAL } from "@/data/commercial";
 
 export const metadata: Metadata = {
   title: "Data Handling, Security, and Bar Governance",
@@ -67,13 +68,13 @@ export default function SecurityPage() {
             </h2>
             <div className="two-col-rule-list">
               <div className="rule-row">
-                <h3>Works with existing case systems without migration</h3>
+                <h3>How file one moves before live admission</h3>
                 <p>
-                  Catena supports Filevine, SmartAdvocate, Litify, Clio,
-                  CasePeer, Neos, or firm shared folders through structured
-                  matter intake, regular status syncs, and clean document
-                  returns. We confirm the exact workflow for your system during
-                  the 15-minute walkthrough.
+                  {COMMERCIAL.fileOneHandoffNote} Clio is first in the
+                  production connector plan; broader CMS workflows (Filevine,
+                  SmartAdvocate, Litify, CasePeer, Neos, or firm shared folders)
+                  operate through agreed intake handoffs and portable returns
+                  without claiming live native integration on every system today.
                 </p>
               </div>
               <div className="rule-row">
@@ -81,7 +82,10 @@ export default function SecurityPage() {
                 <p>
                   Operators and automated workflows interact strictly with
                   matters your firm delegates. Unassigned client files and
-                  firm-wide accounting remain outside scope.
+                  firm-wide accounting remain outside scope. Before live work,{" "}
+                  {COMMERCIAL.contractingParty} and your firm execute the MSA,
+                  HIPAA BAA, and Firm Policy Card and agree on a start window in
+                  writing.
                 </p>
               </div>
               <div className="rule-row">
@@ -148,6 +152,7 @@ export default function SecurityPage() {
                   href="/conversation?intent=security"
                   className="btn-primary"
                   ctaName="sec_packet"
+                  eventName="security_packet_cta_clicked"
                 >
                   Request Security &amp; BAA Packet
                 </TrackedLink>

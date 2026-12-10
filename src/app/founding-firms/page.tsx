@@ -7,7 +7,7 @@ import { COMMERCIAL } from "@/data/commercial";
 export const metadata: Metadata = {
   title: "Founding Program | Five Backlogged or Stalled Matters",
   description:
-    "Start with five backlogged or stalled pre-suit matters at $1,000 fixed per matter on 30/30/40 delivery-earned milestones with zero automatic renewal.",
+    "Start with five backlogged or stalled tort-state pre-suit matters at $1,000 fixed per matter (complete draft demand included) on 30/30/40 delivery-earned milestones with zero automatic renewal.",
   alternates: { canonical: "/founding-firms" },
 };
 
@@ -17,7 +17,7 @@ export default function FoundingFirmsPage() {
   const scopeRows = [
     [
       "Standard scope per matter",
-      `${b.claimants}, ${b.incidents}, ${b.providersIncluded}, ${b.pagesIncluded}, ${b.durationIncluded}.`,
+      `${b.matterType}; ${b.claimants}, ${b.incidents}, ${b.providersIncluded}, ${b.pagesIncluded}, ${b.durationIncluded}. ${b.renewalPolicy}.`,
     ],
     [
       "Extended scope bounds",
@@ -45,23 +45,33 @@ export default function FoundingFirmsPage() {
             <div className="hero-left">
               <h1>Start with five backlogged or stalled matters.</h1>
               <p className="hero-subcopy">
-                Cohort 1 carries five pre-suit files from treatment
-                follow-through to evidence-backed demand readiness and a
-                complete Attorney-Ready Demand Package at{" "}
-                <span className="data-mono">$1,000</span> fixed per matter.
+                Receive a complete attorney-ready demand package in your
+                firm&apos;s format (supported by treatment follow-through,
+                records and itemized-bill retrieval, readiness checks,
+                page-cited chronology and timeline, reconciled specials,
+                exhibits, and explicit gaps) at{" "}
+                <span className="data-mono">$1,000</span> fixed per matter. Firms
+                using their own drafting tool receive the clean reconciled
+                packet.
               </p>
               <div className="hero-cta-group">
                 <TrackedLink
                   href="/conversation?intent=five-matters"
                   className="btn-primary"
                   ctaName="founding_discuss"
+                  eventName="walkthrough_cta_clicked"
                 >
                   Discuss five matters
                 </TrackedLink>
                 <span className="cta-friction-note">
-                  Bring five candidate files. Know within 10 days what was
-                  missed.
+                  {COMMERCIAL.firstCallNote}
                 </span>
+                <p
+                  className="muted"
+                  style={{ fontSize: "var(--text-sm)", maxWidth: "52ch" }}
+                >
+                  {COMMERCIAL.selectionTimingNote}
+                </p>
                 <div
                   style={{
                     display: "flex",
@@ -71,16 +81,18 @@ export default function FoundingFirmsPage() {
                   }}
                 >
                   <TrackedLink
-                    href="/conversation?intent=sample"
+                    href="/records-to-demand"
                     className="text-link-quiet"
-                    ctaName="founding_sample"
+                    ctaName="founding_inspect_brief"
+                    eventName="brief_inspection_clicked"
                   >
-                    Request Sample Deliverable
+                    Inspect a simulated demand package
                   </TrackedLink>
                   <TrackedLink
                     href="/conversation?intent=loi"
                     className="text-link-quiet"
                     ctaName="founding_loi"
+                    eventName="loi_cta_clicked"
                   >
                     Request 1-Page Founding LOI
                   </TrackedLink>
@@ -93,10 +105,20 @@ export default function FoundingFirmsPage() {
               <table className="editorial-table" style={{ marginTop: "0.75rem" }}>
                 <tbody>
                   <tr>
-                    <td>Batch size</td>
-                    <td className="data-mono">
-                      {COMMERCIAL.foundingBatchCount} matters (
-                      {COMMERCIAL.foundingBatchTotalFormatted} total)
+                    <td>Batch size &amp; scope</td>
+                    <td>
+                      <span className="data-mono">
+                        {COMMERCIAL.foundingBatchCount} matters (
+                        {COMMERCIAL.foundingBatchTotalFormatted} total)
+                      </span>
+                      <br />
+                      <span
+                        className="muted"
+                        style={{ fontSize: "var(--text-sm)" }}
+                      >
+                        Tort-state pre-suit bodily injury · 1 claimant, 1
+                        incident
+                      </span>
                     </td>
                   </tr>
                   <tr>
@@ -112,15 +134,25 @@ export default function FoundingFirmsPage() {
                           color: "var(--ink-primary)",
                         }}
                       >
-                        Complete draft demand included
+                        Complete draft demand included (or clean reconciled
+                        packet for your drafting tool)
                       </span>
                     </td>
                   </tr>
                   <tr>
                     <td>Reorder protection</td>
-                    <td className="data-mono">
-                      {COMMERCIAL.reorderLockMonths}-month{" "}
-                      {COMMERCIAL.fixedBaseFeeFormatted} rate lock
+                    <td>
+                      <span className="data-mono">
+                        {COMMERCIAL.reorderLockMonths}-month{" "}
+                        {COMMERCIAL.fixedBaseFeeFormatted} rate lock
+                      </span>
+                      <br />
+                      <span
+                        className="muted"
+                        style={{ fontSize: "var(--text-sm)" }}
+                      >
+                        Runs for 12 months from first live matter admission
+                      </span>
                     </td>
                   </tr>
                   <tr>
@@ -137,17 +169,37 @@ export default function FoundingFirmsPage() {
           </div>
         </section>
 
-        {/* Qualifying Matters & Buyer Offset Math */}
+        {/* Qualifying Matters, File 1 Handoff & Buyer Offset Math */}
         <section className="band-paper-alt">
           <div className="container split-grid">
             <div>
-              <h2>Which five files qualify</h2>
+              <h2>Which five files qualify &amp; how file one moves</h2>
               <p style={{ marginTop: "1.15rem" }}>
-                Select single-claimant, single-incident bodily injury files
-                currently sitting behind paralegal turnover, delayed medical
-                records, or unverified billing summaries. Forward them cleanly
-                with zero case management migration.
+                Select tort-state, single-claimant, single-incident bodily
+                injury files currently sitting behind paralegal turnover, delayed
+                medical records, or unverified billing summaries.
               </p>
+              <div
+                className="panel-surface"
+                style={{ marginTop: "1.25rem", padding: "1.25rem" }}
+              >
+                <h3>How file one moves</h3>
+                <p
+                  className="muted"
+                  style={{ marginTop: "0.45rem", fontSize: "var(--text-sm)" }}
+                >
+                  {COMMERCIAL.fileOneHandoffNote}
+                </p>
+                <p
+                  className="muted"
+                  style={{ marginTop: "0.45rem", fontSize: "var(--text-sm)" }}
+                >
+                  Clio is first in the production connector plan; broader CMS
+                  coexistence runs through agreed intake, status updates, and
+                  portable packet returns without claiming native integration on
+                  every system today.
+                </p>
+              </div>
               <div
                 className="two-col-rule-list"
                 style={{ gridTemplateColumns: "1fr", marginTop: "1.5rem" }}
@@ -166,9 +218,27 @@ export default function FoundingFirmsPage() {
             </div>
 
             <div>
-              <h2>The standalone demand offset math</h2>
+              <h2>Why drafting buyers inspect the actual letter</h2>
               <p style={{ marginTop: "1.15rem" }}>
                 {COMMERCIAL.buyerOffset.summary}
+              </p>
+              <p
+                className="muted"
+                style={{ marginTop: "0.75rem", fontSize: "var(--text-sm)" }}
+              >
+                Before committing a batch, read the outward August 10 draft
+                alongside its verified billing ledger so your attorney can judge
+                prose quality, page-level citations, and how internal audit
+                notes stay out of carrier copy.{" "}
+                <TrackedLink
+                  href="/records-to-demand"
+                  className="text-link-quiet"
+                  ctaName="founding_offset_inspect"
+                  eventName="brief_inspection_clicked"
+                >
+                  Inspect a simulated demand package
+                </TrackedLink>
+                .
               </p>
               <table className="editorial-table">
                 <colgroup>
@@ -210,15 +280,18 @@ export default function FoundingFirmsPage() {
           </div>
         </section>
 
-        {/* Days 7 to 10 Five-File Baseline Gap Inventory */}
+        {/* Days 7 to 10 After Matter Admission */}
         <section className="band-paper">
           <div className="container">
-            <h2>What arrives in Days 7 to 10 on your first five files</h2>
+            <h2>
+              What arrives in Days 7 to 10 after matter admission
+            </h2>
             <p className="muted" style={{ marginTop: "1rem" }}>
-              Before Milestone 1 clears, your office receives a Baseline
-              Requirement and Gap Inventory across all five matters exposing
-              incomplete vendor records, silent provider denials, missing
-              CMS-1500 itemization, and treatment gaps.
+              Within Days 7 to 10 after matter admission (before Milestone 1
+              clears), your office receives a Baseline Requirement and Gap
+              Inventory across all five matters exposing incomplete vendor
+              records, silent provider denials, missing itemized itemization, and
+              treatment gaps.
             </p>
             <div className="glance-well">
               <GapInventory />
@@ -357,17 +430,23 @@ export default function FoundingFirmsPage() {
               }}
             >
               <h3 style={{ color: "var(--ink-on-dark)" }}>
-                Founder-led Cohort 1
+                Founder-led Cohort 1 &amp; LOI notice
               </h3>
               <p
                 className="muted"
                 style={{ marginTop: "0.5rem", maxWidth: "74ch" }}
               >
-                Every Cohort 1 engagement is led directly by Brian McLeod,
-                former Director of Engineering in Payments at Disney Streaming
-                with prior engineering leadership at Payspan healthcare payment
-                networks, bringing payment-grade auditability to pre-litigation
-                case readiness.
+                Every Cohort 1 engagement is led directly by Brian McLeod (
+                {COMMERCIAL.contractingParty}), former Director of Engineering in
+                Payments at Disney Streaming with prior engineering leadership
+                at Payspan healthcare payment networks, bringing payment-grade
+                auditability to pre-litigation case readiness.
+              </p>
+              <p
+                className="muted"
+                style={{ marginTop: "0.65rem", maxWidth: "74ch" }}
+              >
+                {COMMERCIAL.loiDisclosure} {COMMERCIAL.loiReadinessNote}
               </p>
             </div>
 
@@ -384,18 +463,20 @@ export default function FoundingFirmsPage() {
                 href="/conversation?intent=loi"
                 className="btn-primary"
                 ctaName="founding_bottom_loi"
+                eventName="loi_cta_clicked"
               >
                 Request 1-Page Founding LOI
               </TrackedLink>
               <TrackedLink
-                href="/conversation?intent=sample"
+                href="/records-to-demand"
                 className="text-link-quiet"
-                ctaName="founding_bottom_sample"
+                ctaName="founding_bottom_inspect"
+                eventName="brief_inspection_clicked"
               >
-                Inspect Sample Deliverable first
+                Inspect a simulated demand package
               </TrackedLink>
               <Link href="/demo/catenamonday" className="text-link-quiet">
-                Watch: Ninety seconds on Monday
+                Watch 3-min walkthrough: Ninety seconds on Monday
               </Link>
             </div>
           </div>

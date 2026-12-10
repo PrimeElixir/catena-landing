@@ -19,7 +19,7 @@ const FOOTER_LINKS = [
   { href: "/hiring", label: "Paralegal capacity" },
   { href: "/coexistence", label: "Works with your stack" },
   { href: "/security", label: "Security & governance" },
-  { href: "/demo/catenamonday", label: "Ninety seconds on Monday" },
+  { href: "/demo/catenamonday", label: "3-min walkthrough: Ninety seconds on Monday" },
   { href: "/conversation", label: "Book a conversation" },
   { href: "/privacy", label: "Website privacy" },
 ] as const;
@@ -158,7 +158,7 @@ export function SiteHeader() {
               href="/demo/catenamonday"
               onClick={() => setDrawerPath(null)}
             >
-              Watch: Ninety seconds on Monday
+              Watch 3-min walkthrough: Ninety seconds on Monday
             </Link>
           </li>
         </ul>
@@ -201,7 +201,7 @@ export function SiteFooter() {
               }}
             >
               AI-native pre-litigation operations for plaintiff personal injury
-              law firms. Operated by Prime Elixir (
+              law firms. Operated by Prime Elixir LLC d/b/a Catena (
               <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>).
             </p>
           </div>
@@ -220,7 +220,7 @@ export function SiteFooter() {
             Attorneys retain exclusive authority over legal advice, valuation,
             negotiation, and client representation.
           </span>
-          <span className="data-mono">Prime Elixir · Catena OS</span>
+          <span className="data-mono">Prime Elixir LLC d/b/a Catena</span>
         </div>
       </div>
     </footer>

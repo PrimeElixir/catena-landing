@@ -462,19 +462,130 @@ test("a retry after uncertain acceptance sends the identical provider payload an
   assert.equal(calls[0].body, calls[1].body);
 });
 
-test("contact inquiry accepts valid intent track and includes it in email text", async () => {
+test("two-field sample request is accepted, omits name/role, and sends one clean review notification", async () => {
   const { calls, dependencies } = harness();
+  const samplePayload = {
+    email: "partner@example.test",
+    firm: "Mercer & Thorne Consultancy",
+    intent: "sample",
+    website: "",
+  };
   const response = await handleContactRequest(
-    request({ ...details, intent: "sample" }),
+    request(samplePayload),
     dependencies,
   );
   assert.equal(response.status, 202);
+  assert.deepEqual(await response.json(), {
+    success: true,
+    status: "accepted",
+  });
   assert.equal(calls.length, 1);
-  const payload = JSON.parse(calls[0].options.body);
+  const { url, options } = calls[0];
+  assert.equal(url, "https://api.resend.com/emails");
+  assert.equal(options.headers["Idempotency-Key"], `catena-contact/${key}`);
+  const payload = JSON.parse(options.body);
+  assert.equal(payload.subject, "Catena: Records-to-Demand inquiry");
+  assert.deepEqual(payload.to, [config.to]);
+  assert.equal(payload.reply_to, samplePayload.email);
+  assert.match(payload.text, /Business email: partner@example\.test/);
+  assert.match(payload.text, /Firm or consultancy: Mercer & Thorne Consultancy/);
   assert.match(
     payload.text,
-    /Inquiry track: Send Sample Deliverable PDF \(simulated matter\)/,
+    /Inquiry track: Request ten-page simulated demand package \(PDF\)/,
   );
+  assert.equal(/\bName:/i.test(payload.text), false);
+  assert.equal(/\bRole:/i.test(payload.text), false);
+  assert.equal("attachments" in payload, false);
+  assert.equal("html" in payload, false);
+});
+
+test("two-field sample request validates email, firm, honeypot, and unknown fields", async () => {
+  const validSample = {
+    email: "partner@example.test",
+    firm: "Mercer & Thorne",
+    intent: "sample",
+    website: "",
+  };
+  for (const variant of [
+    { ...validSample, email: "" },
+    { ...validSample, email: "invalid-email" },
+    { ...validSample, firm: "" },
+    { ...validSample, firm: "A" },
+    { ...validSample, firm: "\r\nBcc: secret@example.test" },
+    { ...validSample, website: "https://spam.example" },
+    { ...validSample, extra: "matter #2048" },
+  ]) {
+    await expectRejected(request(variant), 400, "invalid_request");
+  }
+});
+
+test("two-field sample request fails closed in nonproduction and reuses idempotency key on retry", async () => {
+  const samplePayload = {
+    email: "partner@example.test",
+    firm: "Mercer & Thorne",
+    intent: "sample",
+    website: "",
+  };
+  const { calls: previewCalls, dependencies: previewDeps } = harness({
+    config: { ...config, deploymentEnvironment: "preview" },
+  });
+  const previewRes = await handleContactRequest(
+    request(samplePayload),
+    previewDeps,
+  );
+  assert.equal(previewRes.status, 503);
+  assert.equal((await previewRes.json()).code, "contact_unavailable");
+  assert.equal(previewCalls.length, 0);
+
+  const retryCalls = [];
+  const { dependencies: retryDeps } = harness({
+    fetch: async (_url, options) => {
+      retryCalls.push(options);
+      if (retryCalls.length === 1) {
+        throw new Error("Synthetic uncertain network failure");
+      }
+      return Response.json({ id: "sample-retry-ok" });
+    },
+  });
+  const first = await handleContactRequest(request(samplePayload), retryDeps);
+  const second = await handleContactRequest(request(samplePayload), retryDeps);
+  assert.equal(first.status, 502);
+  assert.equal(second.status, 202);
+  assert.equal(retryCalls.length, 2);
+  assert.equal(
+    retryCalls[0].headers["Idempotency-Key"],
+    retryCalls[1].headers["Idempotency-Key"],
+  );
+  assert.equal(retryCalls[0].body, retryCalls[1].body);
+});
+
+test("loi intent uses Cohort 1 label without $1,000 lock and non-sample intents still require name and role", async () => {
+  const { calls, dependencies } = harness();
+  const loiRes = await handleContactRequest(
+    request({ ...details, intent: "loi" }),
+    dependencies,
+  );
+  assert.equal(loiRes.status, 202);
+  const loiPayload = JSON.parse(calls[0].options.body);
+  assert.equal(loiPayload.subject, "Catena: Records-to-Demand inquiry");
+  assert.match(
+    loiPayload.text,
+    /Inquiry track: Request 1-Page Founding Partner LOI \(Cohort 1\)/,
+  );
+  assert.equal(loiPayload.text.includes("$1,000 lock"), false);
+
+  for (const intent of ["walkthrough", "five-matters", "security", "loi"]) {
+    const okRes = await handleContactRequest(
+      request({ ...details, intent }),
+      dependencies,
+    );
+    assert.equal(okRes.status, 202);
+    await expectRejected(
+      request({ email: details.email, firm: details.firm, intent, website: "" }),
+      400,
+      "invalid_request",
+    );
+  }
 });
 
 test("contact inquiry rejects unknown intent track", async () => {

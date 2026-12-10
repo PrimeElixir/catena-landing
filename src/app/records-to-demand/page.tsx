@@ -2,18 +2,20 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { DemandBinder } from "@/components/DemandBinder";
 import { RouteTelemetry, TrackedLink } from "@/components/RouteTelemetry";
+import { SampleRequestForm } from "@/components/SampleRequestForm";
 import { ScenarioBrowser } from "@/components/ScenarioBrowser";
+import { MATTER_2048_AUGUST_28_BRIDGE } from "@/data/sample-matters";
 
 export const metadata: Metadata = {
   title: "Records-to-Demand | Printable Operating Brief",
   description:
-    "Inspect how Catena resolves billing deficiencies, maintains treatment continuity, establishes demand readiness, and prepares page-cited packages across three simulated scenarios.",
+    "Inspect Sample Matter #2048 (August 10 interim draft) with page-cited chronology, itemized billing audit, exhibits, and companion simulated scenarios, or request the ten-page August 28 simulated PDF.",
   alternates: { canonical: "/records-to-demand" },
   openGraph: {
     url: "/records-to-demand",
     title: "Records-to-Demand | Printable Operating Brief | Catena",
     description:
-      "Inspect how Catena resolves billing deficiencies, maintains treatment continuity, establishes demand readiness, and prepares page-cited demand packages.",
+      "Inspect Matter #2048 (August 10 interim draft) and companion simulated scenarios, or request the ten-page August 28 simulated demand package.",
     images: [{ url: "/catena-social.png", width: 1200, height: 630 }],
   },
 };
@@ -38,12 +40,13 @@ export default function RecordsToDemandPage() {
                 </p>
                 <div className="hero-editorial-actions">
                   <a href="#rtd-demand-binder" className="btn-primary">
-                    View a sample demand package
+                    Inspect August 10 interim draft
                   </a>
                   <TrackedLink
                     href="/conversation?intent=walkthrough"
                     className="text-link-quiet"
                     ctaName="brief_walkthrough"
+                    eventName="walkthrough_cta_clicked"
                   >
                     Book a matter walkthrough
                   </TrackedLink>
@@ -60,16 +63,55 @@ export default function RecordsToDemandPage() {
           </div>
         </section>
 
-        {/* Dark Band: Interactive 3-Scenario Matter Breakdown */}
+        {/* August 28 Closing Update Bridge & Ten-Page Simulated PDF Request */}
+        <section id="request-sample-pdf" className="band-paper-alt">
+          <div className="container split-grid">
+            <div>
+              <span className="data-mono muted">
+                SIMULATED MATTER #2048 · AUGUST 28 CLOSING UPDATE
+              </span>
+              <h2 style={{ marginTop: "0.6rem" }}>
+                {MATTER_2048_AUGUST_28_BRIDGE.headline}
+              </h2>
+              <p style={{ marginTop: "1.1rem" }}>
+                <strong>{MATTER_2048_AUGUST_28_BRIDGE.bridgeCopy}</strong>
+              </p>
+              <p
+                className="muted"
+                style={{ marginTop: "0.85rem", fontSize: "var(--text-sm)" }}
+              >
+                {MATTER_2048_AUGUST_28_BRIDGE.finalMathSummary}
+              </p>
+              <p
+                className="muted"
+                style={{ marginTop: "0.75rem", fontSize: "var(--text-sm)" }}
+              >
+                {MATTER_2048_AUGUST_28_BRIDGE.retrievalMilestone}
+              </p>
+              <p
+                className="muted"
+                style={{ marginTop: "0.75rem", fontSize: "var(--text-sm)" }}
+              >
+                {MATTER_2048_AUGUST_28_BRIDGE.packetDisclosure}
+              </p>
+            </div>
+
+            <div className="panel-surface no-print">
+              <SampleRequestForm source="brief" />
+            </div>
+          </div>
+        </section>
+
+        {/* Dark Band: Interactive Scenarios (1 Featured Interim Draft + Companion Scenarios) */}
         <section className="band-obsidian">
           <div className="container">
             <h2>
               How Catena makes sure you can rely on what you just read
             </h2>
             <p className="muted" style={{ marginTop: "1rem" }}>
-              Once your attorney inspects the finished draft demand package
-              above, select a delegation scenario below to trace the upstream
-              billing audits and record reconciliations behind every dollar.
+              Inspect the featured Matter #2048 August 10 interim reconciliation
+              and companion simulated scenarios (#1982 and #2104) below to trace
+              the upstream audits behind every verified dollar.
             </p>
             <div style={{ marginTop: "1.75rem" }}>
               <ScenarioBrowser />
@@ -105,8 +147,15 @@ export default function RecordsToDemandPage() {
                 </tr>
                 <tr>
                   <td>Client treatment continuity</td>
-                  <td>Firm-branded zero-PHI SMS links to encrypted dynamic forms</td>
-                  <td>All phone calls and every free-text client question</td>
+                  <td>
+                    Firm-configured zero-PHI SMS/email check-ins linking to
+                    encrypted dynamic forms, plus call briefs at the agreed
+                    missed-response threshold
+                  </td>
+                  <td>
+                    All client phone calls, missed-response calls, and every
+                    free-text client reply
+                  </td>
                 </tr>
                 <tr>
                   <td>Demand package preparation</td>
@@ -144,12 +193,16 @@ export default function RecordsToDemandPage() {
                 See Founding 5-Matter Terms
               </Link>
               <TrackedLink
-                href="/conversation?intent=sample"
+                href="/conversation?intent=loi"
                 className="text-link-quiet"
-                ctaName="brief_sample"
+                ctaName="brief_loi"
+                eventName="loi_cta_clicked"
               >
-                Request Sample Deliverable
+                Request 1-Page Founding LOI
               </TrackedLink>
+              <a href="#request-sample-pdf" className="text-link-quiet">
+                Request 10-page simulated PDF
+              </a>
             </div>
           </div>
         </section>

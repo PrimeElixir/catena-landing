@@ -218,6 +218,34 @@ textarea {
   color: var(--bg-sheet);
 }
 
+.segmented-control.is-grid-2x2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  width: 100%;
+}
+
+.segmented-control.is-grid-2x2 button {
+  white-space: normal;
+  text-align: center;
+  padding: 0.6rem 0.75rem;
+}
+
+.segmented-control.is-grid-2x2 button:nth-child(2n + 1) {
+  border-right: 1px solid var(--border-strong);
+}
+
+.segmented-control.is-grid-2x2 button:nth-child(2n) {
+  border-right: 0;
+}
+
+.segmented-control.is-grid-2x2 button:nth-child(-n + 2) {
+  border-bottom: 1px solid var(--border-strong);
+}
+
+.segmented-control.is-grid-2x2 button:nth-child(n + 3) {
+  border-bottom: 0;
+}
+
 .muted {
   color: var(--ink-muted);
 }
@@ -671,6 +699,34 @@ p {
 .segmented-control button[aria-selected="true"] {
   background-color: var(--ink-primary);
   color: var(--bg-sheet);
+}
+
+.segmented-control.is-grid-2x2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  width: 100%;
+}
+
+.segmented-control.is-grid-2x2 button {
+  white-space: normal;
+  text-align: center;
+  padding: 0.6rem 0.75rem;
+}
+
+.segmented-control.is-grid-2x2 button:nth-child(2n + 1) {
+  border-right: 1px solid var(--border-strong);
+}
+
+.segmented-control.is-grid-2x2 button:nth-child(2n) {
+  border-right: 0;
+}
+
+.segmented-control.is-grid-2x2 button:nth-child(-n + 2) {
+  border-bottom: 1px solid var(--border-strong);
+}
+
+.segmented-control.is-grid-2x2 button:nth-child(n + 3) {
+  border-bottom: 0;
 }
 
 .band-obsidian .segmented-control button {
@@ -1141,9 +1197,11 @@ p {
 }
 
 .split-grid > *,
+.lifecycle-grid > *,
 .conversation-grid > *,
 .binder-grid > *,
-.panel-surface {
+.panel-surface,
+.timeline-node > div {
   min-width: 0;
 }
 
@@ -1482,12 +1540,16 @@ p {
 }
 
 .binder-stage-summary {
-  padding: 1.35rem 1.75rem;
+  padding: 1.15rem 1.75rem;
   border-bottom: 1px solid var(--border-hairline);
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 1rem 2rem;
+  background-color: var(--bg-paper-alt);
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 0.85rem 1.25rem;
+}
+
+.print-only-binder-sections {
+  display: none;
 }
 
 .binder-grid {
@@ -2009,6 +2071,21 @@ p {
     padding-inline: 1.25rem;
   }
 
+  .lifecycle-step-btn {
+    flex-wrap: wrap;
+    gap: 0.45rem 0.75rem;
+  }
+
+  .lifecycle-step-heading {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .lifecycle-step-right {
+    flex-shrink: 1;
+    min-width: 0;
+  }
+
   .editorial-table {
     display: block;
     overflow-x: auto;
@@ -2034,12 +2111,12 @@ p {
     grid-template-columns: 1fr;
   }
 
-  .segmented-control {
+  .segmented-control:not(.is-grid-2x2) {
     display: flex;
     width: 100%;
   }
 
-  .segmented-control button {
+  .segmented-control:not(.is-grid-2x2) button {
     flex: 1 1 auto;
     border-bottom: 1px solid var(--border-hairline);
     margin-bottom: -1px;
@@ -2062,27 +2139,62 @@ p {
 @media print {
   .site-header,
   .mobile-drawer,
-  .no-print {
+  .no-print,
+  .binder-screen-only,
+  .hero-has-horizon::after {
     display: none !important;
+  }
+
+  .print-only-binder-sections {
+    display: block !important;
+  }
+
+  .print-block {
+    margin-top: 14pt;
+    padding-top: 10pt;
+    border-top: 1px solid #CCCCCC;
   }
 
   body {
     background-color: #FFFFFF !important;
     color: #000000 !important;
-    font-size: 11pt;
+    font-size: 10.5pt;
   }
 
   .band-paper,
   .band-paper-alt,
-  .band-obsidian {
+  .band-obsidian,
+  .hero-section {
     background-color: #FFFFFF !important;
+    background-image: none !important;
     color: #000000 !important;
     border-top: 1px solid #CCCCCC !important;
-    padding-block: 16pt !important;
+    padding-block: 14pt !important;
   }
 
   .band-obsidian .muted {
     color: #333333 !important;
+  }
+
+  .editorial-table {
+    display: table !important;
+    overflow: visible !important;
+    width: 100% !important;
+    margin-top: 8pt !important;
+    font-size: 8.5pt !important;
+  }
+
+  .editorial-table th,
+  .editorial-table td {
+    padding: 4pt 6pt 4pt 0 !important;
+    color: #000000 !important;
+    border-bottom-color: #CCCCCC !important;
+  }
+
+  .binder-sheet {
+    border-color: #CCCCCC !important;
+    background-color: #FFFFFF !important;
+    color: #000000 !important;
   }
 
   .container {

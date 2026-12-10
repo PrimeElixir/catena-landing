@@ -18,14 +18,15 @@ export default function HomePage() {
               <div className="hero-editorial-right">
                 <p className="hero-subcopy">
                   AI-native operations carrying records, billing audits, and
-                  demand prep inside your existing tools. No one from Catena ever
-                  calls your clients.
+                  demand prep alongside your existing tools. No one from Catena
+                  ever calls your clients.
                 </p>
                 <div className="hero-editorial-actions">
                   <TrackedLink
                     href="/conversation?intent=walkthrough"
                     className="btn-primary"
                     ctaName="hero_walkthrough"
+                    eventName="walkthrough_cta_clicked"
                   >
                     Book a matter walkthrough
                   </TrackedLink>
@@ -33,13 +34,14 @@ export default function HomePage() {
                     href="/demo/catenamonday"
                     className="text-link-quiet"
                     ctaName="hero_watch_monday"
+                    eventName="demo_cta_clicked"
                   >
-                    Watch: Ninety seconds on Monday
+                    Watch 3-min walkthrough: Ninety seconds on Monday
                   </TrackedLink>
                 </div>
                 <span className="cta-friction-note">
-                  15 minutes. Live Morning Glance and one completed sample demand
-                  package.
+                  15 minutes. Simulated Morning Glance and one completed sample
+                  demand package.
                 </span>
               </div>
             </div>
@@ -63,11 +65,11 @@ export default function HomePage() {
                 third-party workers on your client phone lines.
               </p>
               <p style={{ marginTop: "1rem" }}>
-                Catena operates between those two compromises. Specialized AI
-                agents and internal operators clear tedious provider chases,
-                bill audits, and missing-record loops while your head paralegal
-                keeps client relationships, your case management system, and
-                final sign-off.
+                Catena operates between those two compromises. Firm-configured
+                factual SMS or email check-ins link to encrypted structured
+                forms with zero PHI in the text thread. Free-text replies route
+                straight to firm staff; at the agreed missed-response threshold,
+                Catena prepares a call brief and your firm makes the call.
               </p>
               <div
                 style={{
@@ -82,11 +84,12 @@ export default function HomePage() {
                   Read how Catena works alongside your stack
                 </Link>
                 <TrackedLink
-                  href="/conversation?intent=sample"
+                  href="/records-to-demand"
                   className="text-link-quiet"
-                  ctaName="mid_sample"
+                  ctaName="mid_inspect_brief"
+                  eventName="brief_inspection_clicked"
                 >
-                  Request Sample Deliverable
+                  Inspect a simulated demand package
                 </TrackedLink>
               </div>
             </div>
@@ -135,9 +138,14 @@ export default function HomePage() {
                   firms using their own drafting tool.
                 </p>
               </div>
-              <Link href="/records-to-demand" className="text-link-quiet">
-                Open full 3-matter Printable Brief
-              </Link>
+              <TrackedLink
+                href="/records-to-demand"
+                className="text-link-quiet"
+                ctaName="binder_open_brief"
+                eventName="brief_inspection_clicked"
+              >
+                Open printable brief (featured draft + companion scenarios)
+              </TrackedLink>
             </div>
             <DemandBinder
               theme="dark"
@@ -221,9 +229,14 @@ export default function HomePage() {
                 alignItems: "center",
               }}
             >
-              <Link href="/demo/catenamonday" className="text-link-quiet">
-                Watch: Ninety seconds on Monday
-              </Link>
+              <TrackedLink
+                href="/demo/catenamonday"
+                className="text-link-quiet"
+                ctaName="progression_watch_monday"
+                eventName="demo_cta_clicked"
+              >
+                Watch 3-min walkthrough: Ninety seconds on Monday
+              </TrackedLink>
             </div>
           </div>
         </section>
@@ -243,12 +256,12 @@ export default function HomePage() {
             </div>
             <div>
               <h2>
-                See a real Morning Glance and sample demand in fifteen minutes
+                See a simulated Morning Glance and sample demand in fifteen
+                minutes
               </h2>
               <p className="muted" style={{ marginTop: "1.15rem" }}>
-                Inspect the live operating flow, itemized audit trail, and
-                complete draft demand package directly with no slide deck
-                required.
+                Inspect the operating flow, itemized audit trail, and complete
+                draft demand package directly with no slide deck required.
               </p>
               <div
                 style={{
@@ -263,15 +276,17 @@ export default function HomePage() {
                   href="/conversation?intent=walkthrough"
                   className="btn-primary"
                   ctaName="footer_walkthrough"
+                  eventName="walkthrough_cta_clicked"
                 >
                   Book a 15-minute walkthrough
                 </TrackedLink>
                 <TrackedLink
                   href="/records-to-demand"
                   className="text-link-quiet"
-                  ctaName="footer_sample"
+                  ctaName="footer_inspect_brief"
+                  eventName="brief_inspection_clicked"
                 >
-                  Inspect Sample Demand Package
+                  Inspect a simulated demand package
                 </TrackedLink>
               </div>
             </div>

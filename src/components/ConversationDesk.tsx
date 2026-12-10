@@ -1,8 +1,11 @@
 "use client";
 
+import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useRef, useState, type FormEvent } from "react";
 import { BookingCalendar } from "@/components/BookingCalendar";
+import { SampleRequestForm } from "@/components/SampleRequestForm";
+import { COMMERCIAL } from "@/data/commercial";
 import { BOOKING_URL, CONTACT_EMAIL } from "@/lib/booking";
 import { getAttribution, trackSiteEvent } from "@/lib/posthog";
 
@@ -24,75 +27,75 @@ const INTENTS: Record<IntentKey, IntentSpec> = {
     tabLabel: "15-min walkthrough",
     headline: "Book a 15-minute matter walkthrough",
     subcopy:
-      "Spend 15 minutes on Microsoft Teams reviewing a live Morning Glance, itemized billing audit, and complete Sample Matter #2048 draft demand package.",
-    formHeading: "Prefer async review? Request materials here",
+      "Spend 15 minutes on Microsoft Teams reviewing a simulated Morning Glance, itemized billing audit, and complete Sample Matter #2048 draft demand package. Have five candidate matters in mind. No client names or files are needed for the walkthrough.",
+    formHeading: "Prefer async review? Request a walkthrough by email",
     submitLabel: "Send walkthrough request",
     optionLabel: "Schedule a 15-minute matter walkthrough",
     formFirst: false,
     agenda: [
-      "Walk through a real Monday Morning Glance and direct decision view.",
+      "Walk through a simulated Monday Morning Glance and direct decision view.",
       "Trace how itemized CMS-1500/UB-04 audits catch bare balance summaries.",
-      "Inspect the complete draft demand package in firm format alongside CMS coexistence.",
+      "Inspect the complete draft demand package and File 1 handoff workflow before live files.",
     ],
   },
   "five-matters": {
     tabLabel: "Discuss five matters",
     headline: "Discuss five candidate matters",
     subcopy:
-      "Review five backlogged or stalled pre-suit files against Cohort 1 terms ($1,000 fixed base including complete draft demand, 30/30/40) in 15 minutes.",
+      "Review five backlogged or stalled pre-suit files against Cohort 1 terms ($1,000 fixed base including complete draft demand, 30/30/40) in 15 minutes. Have five candidate matters in mind. No client names or files are needed for the walkthrough.",
     formHeading: "Send five-matter request without a calendar invite",
     submitLabel: "Submit five-matter inquiry",
     optionLabel: "Discuss five candidate pre-lit matters",
     formFirst: false,
     agenda: [
-      "Review eligibility for five single-claimant, single-incident files.",
-      "Walk through the Days 7 to 10 Baseline Gap Inventory and milestone triggers.",
-      "Confirm Month 6 continuation/handover options and ABA Op. 512 billing.",
+      "Review eligibility for five tort-state, single-claimant, single-incident files.",
+      "Walk through the Days 7 to 10 Baseline Gap Inventory after matter admission.",
+      "Confirm Month 6 continuation/handover options, start window agreement, and ABA Op. 512 billing.",
     ],
   },
   sample: {
     tabLabel: "Sample Deliverable",
-    headline: "Request Sample Deliverable",
+    headline: "Request the ten-page simulated demand package (PDF)",
     subcopy:
-      "Have a complete simulated Baseline Gap Inventory, Visual Treatment Timeline, Evidence-Linked Specials Ledger, and Draft Demand Package sent directly to your inbox for team review.",
-    formHeading: "Where should we send the Sample Deliverable?",
-    submitLabel: "Send Sample Deliverable",
-    optionLabel: "Send Sample Deliverable PDF (simulated matter)",
+      "Request the complete ten-page simulated Matter #2048 attorney transmittal PDF (August 28 updated draft, treatment timeline, and internal audit with selected source excerpts) sent privately for team review. No meeting required.",
+    formHeading: "Request ten-page simulated PDF by email",
+    submitLabel: "Request 10-page sample PDF",
+    optionLabel: "Request ten-page simulated demand package (PDF)",
     formFirst: true,
     agenda: [
-      "Receive the simulated sample deliverable packet directly in your inbox.",
-      "Review page-level citations linking demand figures to clinical and billing scans.",
-      "Optionally schedule a 15-minute walkthrough after your head paralegal reviews it.",
+      "Brian McLeod reviews sample requests and sends the ten-page PDF privately.",
+      "Inspect the revised August 28 draft ($13,060 verified specials) alongside selected source excerpts.",
+      "Optionally schedule a 15-minute walkthrough after your pre-lit lead reviews it.",
     ],
   },
   security: {
     tabLabel: "Security & BAA",
     headline: "Request Security, BAA & CMS Materials",
     subcopy:
-      "Obtain our current BAA template, tenant isolation summary, and CMS workflow checklist for firm counsel review.",
+      "Obtain the current HIPAA BAA, tenant isolation architecture sheet, and Firm Policy Card workflow checklist from Prime Elixir LLC d/b/a Catena. No meeting required.",
     formHeading: "Where should we send the Security & BAA Packet?",
     submitLabel: "Send Security & BAA Packet",
     optionLabel: "Send Security, BAA & CMS Workflow Packet",
     formFirst: true,
     agenda: [
       "Review current BAA language, HIPAA safeguards, and zero-training assurances.",
-      "Confirm which CMS workflow fits your firm (Filevine, SmartAdvocate, Litify, Clio, CasePeer, Neos, or shared folders).",
-      "Schedule a 15-minute technical walkthrough with Brian McLeod if helpful.",
+      "Confirm pre-admission File 1 handoff rules (Clio first in production plan; structured handoffs and portable returns for your firm's stack).",
+      "Optionally schedule a 15-minute technical walkthrough with Brian McLeod.",
     ],
   },
   loi: {
     tabLabel: "1-Page Founding LOI",
     headline: "Request 1-Page Founding Partner LOI",
     subcopy:
-      "Review the plain-English one-page Founding LOI locking the $1,000 Cohort 1 base fee across five matters and a 12-month reorder rate lock.",
+      "Review the plain-English one-page Founding Partner LOI from Prime Elixir LLC d/b/a Catena covering five Cohort 1 matters at $1,000 fixed base per matter and 12-month reorder rate protection from first live matter admission. No meeting required.",
     formHeading: "Where should we send the 1-Page Founding LOI?",
-    submitLabel: "Send 1-Page Founding LOI",
-    optionLabel: "Send 1-Page Founding Partner LOI ($1,000 lock)",
+    submitLabel: "Request 1-Page Founding LOI",
+    optionLabel: "Request 1-Page Founding Partner LOI (Cohort 1)",
     formFirst: true,
     agenda: [
-      "Inspect the one-page Founding LOI (paid engagement, no automatic renewal).",
+      "Review non-binding Cohort 1 intent and mutual confidentiality during onboarding review.",
       "Confirm 30/30/40 delivery-earned milestones and Month 6 handover options.",
-      "Coordinate Business Associate Agreement review with your firm counsel.",
+      "Agree on a start window in writing after MSA, HIPAA BAA, and Firm Policy Card execution.",
     ],
   },
 };
@@ -198,9 +201,7 @@ export function ConversationDesk() {
       const attr = getAttribution();
 
       if (response.ok && body.success) {
-        if (currentIntent === "sample") {
-          trackSiteEvent("sample_deliverable_requested", { attribution: attr });
-        } else if (currentIntent === "loi") {
+        if (currentIntent === "loi") {
           trackSiteEvent("loi_requested", { attribution: attr });
         }
         trackSiteEvent("async_inquiry_submitted", {
@@ -209,7 +210,7 @@ export function ConversationDesk() {
         retryKeyRef.current = null;
         setSubmitState({
           kind: "success",
-          text: `Inquiry received (${cfg.optionLabel}). Brian McLeod will respond directly to ${payload.email}.`,
+          text: `Inquiry received (${cfg.optionLabel}). Brian McLeod (${COMMERCIAL.contractingParty}) will respond directly to ${payload.email}.`,
         });
         return;
       }
@@ -224,7 +225,7 @@ export function ConversationDesk() {
         });
         setSubmitState({
           kind: "fallback",
-          text: `Online form delivery is offline in this environment. Email Brian McLeod directly at ${CONTACT_EMAIL}.`,
+          text: `Online form delivery is offline in this environment. Email Brian McLeod directly at ${CONTACT_EMAIL} (no automatic send occurred).`,
           mailtoHref: `mailto:${CONTACT_EMAIL}?subject=${subject}&body=${mailBody}`,
         });
         return;
@@ -245,6 +246,279 @@ export function ConversationDesk() {
       setSubmitting(false);
     }
   };
+
+  const formColumn = (
+    <div className="panel-surface panel-form-col">
+      {currentIntent === "sample" ? (
+        <>
+          <SampleRequestForm
+            source="conversation"
+            heading={cfg.formHeading}
+          />
+          <div style={{ marginTop: "1.15rem" }}>
+            <Link href="/records-to-demand" className="text-link-quiet">
+              Inspect the public August 10 interim draft first
+            </Link>
+          </div>
+        </>
+      ) : (
+        <>
+          <h3>{cfg.formHeading}</h3>
+          <p
+            className="muted"
+            style={{ marginTop: "0.45rem", fontSize: "var(--text-sm)" }}
+          >
+            Business contact details only. Do not include client names, patient
+            identities, or medical details in this form.
+          </p>
+
+          {currentIntent === "loi" && (
+            <div
+              className="supporting-bill-card"
+              style={{ marginTop: "0.9rem" }}
+            >
+              <p style={{ fontSize: "var(--text-sm)" }}>
+                <strong>{COMMERCIAL.loiDisclosure}</strong>
+              </p>
+              <p
+                className="muted"
+                style={{ fontSize: "var(--text-sm)", marginTop: "0.45rem" }}
+              >
+                {COMMERCIAL.loiReadinessNote}
+              </p>
+              <p
+                className="data-mono muted"
+                style={{ fontSize: "0.8125rem", marginTop: "0.45rem" }}
+              >
+                Contracting party: {COMMERCIAL.contractingParty}
+              </p>
+            </div>
+          )}
+
+          {currentIntent === "security" && (
+            <p
+              className="data-mono muted"
+              style={{ fontSize: "0.8125rem", marginTop: "0.55rem" }}
+            >
+              Provided by {COMMERCIAL.contractingParty} · Pre-admission security
+              review
+            </p>
+          )}
+
+          <form className="form-grid" onSubmit={handleSubmit}>
+            <div className="form-field">
+              <label htmlFor="firm-name">Firm name</label>
+              <input
+                id="firm-name"
+                name="firm"
+                type="text"
+                required
+                minLength={2}
+                maxLength={160}
+                value={firm}
+                onChange={(e) => setFirm(e.target.value)}
+                placeholder="Example: Mercer & Thorne Injury Law"
+              />
+            </div>
+
+            <div className="form-field">
+              <label htmlFor="contact-name">Your name</label>
+              <input
+                id="contact-name"
+                name="name"
+                type="text"
+                required
+                minLength={2}
+                maxLength={100}
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                placeholder="Kate Mercer"
+              />
+            </div>
+
+            <div className="form-field">
+              <label htmlFor="contact-role">Your role</label>
+              <select
+                id="contact-role"
+                name="role"
+                value={role}
+                onChange={(e) => setRole(e.target.value)}
+              >
+                <option value="managing-partner">
+                  Managing partner / owner
+                </option>
+                <option value="attorney">Attorney</option>
+                <option value="operations">Operations</option>
+                <option value="pre-lit-lead">Pre-lit lead</option>
+                <option value="paralegal-case-manager">
+                  Paralegal / case manager
+                </option>
+                <option value="records-specialist">Records specialist</option>
+                <option value="other">Other</option>
+              </select>
+            </div>
+
+            <div className="form-field">
+              <label htmlFor="work-email">Work email</label>
+              <input
+                id="work-email"
+                name="email"
+                type="email"
+                required
+                maxLength={254}
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="name@lawfirm.com"
+              />
+            </div>
+
+            <div className="form-field">
+              <label htmlFor="request-type">
+                What you would like sent or scheduled
+              </label>
+              <select
+                id="request-type"
+                name="intent"
+                value={currentIntent}
+                onChange={(e) => {
+                  const next = e.target.value;
+                  if (isIntentKey(next)) {
+                    setCurrentIntent(next);
+                  }
+                }}
+              >
+                {INTENT_ORDER.map((key) => (
+                  <option key={key} value={key}>
+                    {INTENTS[key].optionLabel}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div className="form-field">
+              <label htmlFor="monthly-volume">
+                Typical new PI matters per month (optional)
+              </label>
+              <select
+                id="monthly-volume"
+                name="monthlyVolume"
+                value={monthlyVolume}
+                onChange={(e) => setMonthlyVolume(e.target.value)}
+              >
+                <option value="">Select range</option>
+                <option value="under-25">Fewer than 25</option>
+                <option value="25-99">25 to 99</option>
+                <option value="100-plus">100 or more</option>
+                <option value="unsure">Not sure</option>
+              </select>
+            </div>
+
+            <button
+              type="submit"
+              className="btn-primary"
+              disabled={submitting}
+            >
+              {submitting ? "Sending..." : cfg.submitLabel}
+            </button>
+          </form>
+
+          {submitState && (
+            <div
+              className={`form-confirm ${submitState.kind === "fallback" ? "is-fallback" : ""}`}
+              role="status"
+              aria-live="polite"
+            >
+              <p>{submitState.text}</p>
+              {submitState.mailtoHref && (
+                <p style={{ marginTop: "0.5rem" }}>
+                  <a href={submitState.mailtoHref} className="text-link-quiet">
+                    Open pre-addressed email to {CONTACT_EMAIL}
+                  </a>
+                </p>
+              )}
+            </div>
+          )}
+        </>
+      )}
+    </div>
+  );
+
+  const scheduleColumn = (
+    <div className="panel-surface panel-schedule-col">
+      <h3>
+        {cfg.formFirst
+          ? "Optional: schedule a 15-minute walkthrough"
+          : "Schedule a 15-minute call directly"}
+      </h3>
+      <p
+        className="muted"
+        style={{ marginTop: "0.45rem", fontSize: "var(--text-sm)" }}
+      >
+        {cfg.formFirst
+          ? "No meeting is required to request this document. If helpful after reading, choose a 15-minute Teams walkthrough below."
+          : "Hosted on Microsoft Teams. Includes a simulated Morning Glance, itemized bill verification, and complete draft demand package walkthrough."}
+      </p>
+
+      <div className="schedule-frame-box">
+        <div
+          style={{
+            display: "flex",
+            justifyContent: "space-between",
+            alignItems: "baseline",
+            flexWrap: "wrap",
+            gap: "0.5rem",
+          }}
+        >
+          <strong>Direct Founder Availability · 15 Minutes</strong>
+          <span className="data-mono">Microsoft Teams</span>
+        </div>
+        <BookingCalendar />
+        <div
+          style={{
+            marginTop: "1rem",
+            display: "flex",
+            flexWrap: "wrap",
+            gap: "1rem",
+            alignItems: "center",
+          }}
+        >
+          <a
+            href={BOOKING_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="btn-primary"
+            id="cal-slot-link"
+            onClick={() =>
+              trackSiteEvent("cal_booking_link_clicked", {
+                intent: currentIntent,
+              })
+            }
+          >
+            Open booking in Cal.com
+          </a>
+          <a href={`mailto:${CONTACT_EMAIL}`} className="data-mono muted">
+            {CONTACT_EMAIL}
+          </a>
+        </div>
+      </div>
+
+      <div style={{ marginTop: "1.5rem" }}>
+        <h3>What this covers</h3>
+        <ol
+          style={{
+            margin: "0.65rem 0 0",
+            paddingLeft: "1.25rem",
+            display: "grid",
+            gap: "0.5rem",
+          }}
+        >
+          {cfg.agenda.map((step) => (
+            <li key={step}>{step}</li>
+          ))}
+        </ol>
+      </div>
+    </div>
+  );
 
   return (
     <section className="hero-section">
@@ -278,226 +552,18 @@ export function ConversationDesk() {
           </div>
         </div>
 
-        <div
-          className={`conversation-grid ${cfg.formFirst ? "is-form-first" : ""}`}
-        >
-          {/* Scheduling Column */}
-          <div className="panel-surface panel-schedule-col">
-            <h3>Schedule a 15-minute call directly</h3>
-            <p
-              className="muted"
-              style={{ marginTop: "0.45rem", fontSize: "var(--text-sm)" }}
-            >
-              Hosted on Microsoft Teams. Includes the live Morning Glance,
-              itemized bill verification, and complete draft demand package
-              walkthrough.
-            </p>
-
-            <div className="schedule-frame-box">
-              <div
-                style={{
-                  display: "flex",
-                  justifyContent: "space-between",
-                  alignItems: "baseline",
-                  flexWrap: "wrap",
-                  gap: "0.5rem",
-                }}
-              >
-                <strong>Direct Founder Availability · 15 Minutes</strong>
-                <span className="data-mono">Microsoft Teams</span>
-              </div>
-              <BookingCalendar />
-              <div
-                style={{
-                  marginTop: "1rem",
-                  display: "flex",
-                  flexWrap: "wrap",
-                  gap: "1rem",
-                  alignItems: "center",
-                }}
-              >
-                <a
-                  href={BOOKING_URL}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="btn-primary"
-                  id="cal-slot-link"
-                  onClick={() =>
-                    trackSiteEvent("cal_booking_link_clicked", {
-                      intent: currentIntent,
-                    })
-                  }
-                >
-                  Open booking in Cal.com
-                </a>
-                <a href={`mailto:${CONTACT_EMAIL}`} className="data-mono muted">
-                  {CONTACT_EMAIL}
-                </a>
-              </div>
-            </div>
-
-            <div style={{ marginTop: "1.5rem" }}>
-              <h3>What we cover in 15 minutes</h3>
-              <ol
-                style={{
-                  margin: "0.65rem 0 0",
-                  paddingLeft: "1.25rem",
-                  display: "grid",
-                  gap: "0.5rem",
-                }}
-              >
-                {cfg.agenda.map((step) => (
-                  <li key={step}>{step}</li>
-                ))}
-              </ol>
-            </div>
-          </div>
-
-          {/* Async Closer & Direct Request Form (Promoted First for sample / security / loi) */}
-          <div className="panel-surface panel-form-col">
-            <h3>{cfg.formHeading}</h3>
-            <p
-              className="muted"
-              style={{ marginTop: "0.45rem", fontSize: "var(--text-sm)" }}
-            >
-              Business contact details only. Do not include client names,
-              patient identities, or medical details in this form.
-            </p>
-
-            <form className="form-grid" onSubmit={handleSubmit}>
-              <div className="form-field">
-                <label htmlFor="firm-name">Firm name</label>
-                <input
-                  id="firm-name"
-                  name="firm"
-                  type="text"
-                  required
-                  minLength={2}
-                  maxLength={160}
-                  value={firm}
-                  onChange={(e) => setFirm(e.target.value)}
-                  placeholder="Example: Mercer & Thorne Injury Law"
-                />
-              </div>
-
-              <div className="form-field">
-                <label htmlFor="contact-name">Your name</label>
-                <input
-                  id="contact-name"
-                  name="name"
-                  type="text"
-                  required
-                  minLength={2}
-                  maxLength={100}
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  placeholder="Kate Mercer"
-                />
-              </div>
-
-              <div className="form-field">
-                <label htmlFor="contact-role">Your role</label>
-                <select
-                  id="contact-role"
-                  name="role"
-                  value={role}
-                  onChange={(e) => setRole(e.target.value)}
-                >
-                  <option value="managing-partner">
-                    Managing partner / owner
-                  </option>
-                  <option value="attorney">Attorney</option>
-                  <option value="operations">Operations</option>
-                  <option value="pre-lit-lead">Pre-lit lead</option>
-                  <option value="paralegal-case-manager">
-                    Paralegal / case manager
-                  </option>
-                  <option value="records-specialist">Records specialist</option>
-                  <option value="other">Other</option>
-                </select>
-              </div>
-
-              <div className="form-field">
-                <label htmlFor="work-email">Work email</label>
-                <input
-                  id="work-email"
-                  name="email"
-                  type="email"
-                  required
-                  maxLength={254}
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder="name@lawfirm.com"
-                />
-              </div>
-
-              <div className="form-field">
-                <label htmlFor="request-type">
-                  What you would like sent or scheduled
-                </label>
-                <select
-                  id="request-type"
-                  name="intent"
-                  value={currentIntent}
-                  onChange={(e) => {
-                    const next = e.target.value;
-                    if (isIntentKey(next)) {
-                      setCurrentIntent(next);
-                    }
-                  }}
-                >
-                  {INTENT_ORDER.map((key) => (
-                    <option key={key} value={key}>
-                      {INTENTS[key].optionLabel}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <div className="form-field">
-                <label htmlFor="monthly-volume">
-                  Typical new PI matters per month (optional)
-                </label>
-                <select
-                  id="monthly-volume"
-                  name="monthlyVolume"
-                  value={monthlyVolume}
-                  onChange={(e) => setMonthlyVolume(e.target.value)}
-                >
-                  <option value="">Select range</option>
-                  <option value="under-25">Fewer than 25</option>
-                  <option value="25-99">25 to 99</option>
-                  <option value="100-plus">100 or more</option>
-                  <option value="unsure">Not sure</option>
-                </select>
-              </div>
-
-              <button
-                type="submit"
-                className="btn-primary"
-                disabled={submitting}
-              >
-                {submitting ? "Sending..." : cfg.submitLabel}
-              </button>
-            </form>
-
-            {submitState && (
-              <div
-                className={`form-confirm ${submitState.kind === "fallback" ? "is-fallback" : ""}`}
-                role="status"
-                aria-live="polite"
-              >
-                <p>{submitState.text}</p>
-                {submitState.mailtoHref && (
-                  <p style={{ marginTop: "0.5rem" }}>
-                    <a href={submitState.mailtoHref} className="text-link-quiet">
-                      Open pre-addressed email to {CONTACT_EMAIL}
-                    </a>
-                  </p>
-                )}
-              </div>
-            )}
-          </div>
+        <div className="conversation-grid">
+          {cfg.formFirst ? (
+            <>
+              {formColumn}
+              {scheduleColumn}
+            </>
+          ) : (
+            <>
+              {scheduleColumn}
+              {formColumn}
+            </>
+          )}
         </div>
       </div>
     </section>

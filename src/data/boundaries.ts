@@ -4,17 +4,47 @@ export const BOUNDARIES = {
   clientContactRule: {
     headline: "No one from Catena ever calls your clients.",
     description:
-      "Routine check-ins go out as generic, firm-branded text links containing no medical or provider details. Those links open an encrypted dynamic form for structured treatment tracking, while any free-text question stops automation and routes directly to your firm's staff.",
+      "Firm-configured factual SMS or email check-ins include no medical or provider details and link to an encrypted dynamic form for structured treatment updates. Free-text replies go straight to firm staff. At the agreed missed-response threshold, Catena prepares a call brief and your firm makes the call.",
     smsPrompt:
       "Mercer & Thorne: We sent a quick check-in for your file. Open your secure link: portal.mercerthorne.com/c/9k2p",
     formUrl: "portal.mercerthorne.com/c/9k2p · Encrypted Form",
     formFields: [
-      { label: "Treating provider", value: "Aldervale Physical Therapy" },
-      { label: "Dates attended this week", value: "Oct 1, Oct 3" },
-      { label: "Next scheduled appointment", value: "Oct 12" },
+      { label: "Treating provider", value: "Briarwood Physical Therapy" },
+      { label: "Dates attended recently", value: "Jun 24, Jul 1" },
+      { label: "Next scheduled appointment", value: "Jul 8" },
     ],
     freeTextEscalation:
-      "My doctor mentioned epidural injections. Should I agree to them or wait?",
+      "My doctor mentioned epidural injections or missed appointments this week. Should I wait or schedule?",
+    workedExample: [
+      {
+        id: "routine",
+        stepLabel: "1. Zero-PHI check-in",
+        stageTitle: "Previously authorized routine action (Simulated)",
+        detail:
+          "Under your Firm Policy Card, Catena sends a firm-configured zero-PHI SMS/email linking to the encrypted structured form. Attendance updates log to Sample Matter #2048 without anyone from Catena calling your client.",
+      },
+      {
+        id: "form",
+        stepLabel: "2. Encrypted form",
+        stageTitle: "Structured treatment capture (Simulated)",
+        detail:
+          "Clinical provider names and visit dates stay strictly inside the encrypted web form rather than the SMS thread.",
+      },
+      {
+        id: "escalation",
+        stepLabel: "3. Escalation & call brief",
+        stageTitle: "Earlier escalation and missed-response call brief (Simulated)",
+        detail:
+          "A free-text question or reaching the agreed missed-response threshold pauses automation at once. Catena prepares a concise call brief and routes it to Maya Torres (Firm Paralegal).",
+      },
+      {
+        id: "direction",
+        stepLabel: "4. Firm direction",
+        stageTitle: "Firm's recorded direction and Catena's next action (Simulated)",
+        detail:
+          "Maya places the personal client call and records direction in the operating record: resume factual check-ins after the orthopedic review while keeping all clinical questions with staff. Catena resumes only the authorized factual cadence.",
+      },
+    ],
   },
   threeColumnBoundaries: [
     {
@@ -36,31 +66,31 @@ export const BOUNDARIES = {
   operatingEvents: [
     {
       timestamp: "08:14 AM",
-      source: "Peachtree Orthopedics",
+      source: "Alder Creek Orthopedics",
       tone: "alert" as const,
-      lead: "Bare $4,200.00 balance summary rejected.",
+      lead: "Bare $4,200.00 balance summary #BS-401 rejected.",
       detail:
-        "Automated audit flagged missing CPT lines on Sample Matter #2048 and secured an itemized CMS-1500.",
+        "Automated audit flagged missing CPT lines on Sample Matter #2048 and pursued the 14-line itemized billing extract.",
     },
     {
       timestamp: "09:02 AM",
-      source: "Firm CMS Sync",
+      source: "Sample Matter #2048 Operating Record",
       tone: "verified" as const,
-      lead: "11 verified PT visits logged directly.",
+      lead: "11 verified PT visits logged cleanly.",
       detail:
-        "Matched SOAP attendance dates wrote to Sample Matter #2048, isolating one unverified July 19 visit ($220.00).",
+        "Matched Briarwood PT SOAP attendance dates logged to Sample Matter #2048, isolating the 07/19 visit ($220.00) missing a signed note.",
     },
     {
       timestamp: "10:19 AM",
       source: "Firm-Owned Client Replies",
       tone: "alert" as const,
-      lead: "Free-text surgery question paused automation.",
+      lead: "Free-text question or missed check-in paused automation.",
       detail:
-        "No automated reply was sent. Routed directly to Maya Torres for a personal call from your office.",
+        "Catena prepared a call brief and routed directly to Maya Torres so your staff places the personal call.",
     },
     {
       timestamp: "11:45 AM",
-      source: "Atlanta Spine Imaging",
+      source: "Clearview Spine Imaging",
       tone: "verified" as const,
       lead: "05/03 lumbar MRI bill reconciled.",
       detail:

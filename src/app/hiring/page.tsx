@@ -30,18 +30,20 @@ export default function HiringPage() {
                 </p>
                 <div className="hero-editorial-actions">
                   <TrackedLink
-                    href="/conversation?intent=sample"
+                    href="/records-to-demand"
                     className="btn-primary"
-                    ctaName="hiring_sample"
+                    ctaName="hiring_inspect_brief"
+                    eventName="brief_inspection_clicked"
                   >
-                    Request Sample Deliverable
+                    Inspect a simulated demand package
                   </TrackedLink>
                   <TrackedLink
                     href="/demo/catenamonday"
                     className="text-link-quiet"
                     ctaName="hiring_watch_monday"
+                    eventName="demo_cta_clicked"
                   >
-                    Watch: Ninety seconds on Monday
+                    Watch 3-min walkthrough: Ninety seconds on Monday
                   </TrackedLink>
                 </div>
                 <span className="cta-friction-note">
@@ -110,8 +112,17 @@ export default function HiringPage() {
                 href="/conversation?intent=loi"
                 className="text-link-quiet"
                 ctaName="hiring_loi"
+                eventName="loi_cta_clicked"
               >
                 Request 1-Page Founding LOI
+              </TrackedLink>
+              <TrackedLink
+                href="/conversation?intent=sample"
+                className="text-link-quiet"
+                ctaName="hiring_sample_pdf"
+                eventName="sample_request_cta_clicked"
+              >
+                Request 10-page sample PDF
               </TrackedLink>
             </div>
           </div>

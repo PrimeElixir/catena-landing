@@ -15,7 +15,18 @@ export const COMMERCIAL = {
   reorderLockMonths: 12,
   autoRenewal: false,
   freePilotsPolicy:
-    "Paid founding engagement (not a free trial). Cohort 1 locks $1,000 per matter for 12 months on reorders.",
+    "Paid founding engagement (not a free trial). Cohort 1 locks the $1,000 per-matter reorder rate for 12 months from first live matter admission.",
+  contractingParty: "Prime Elixir LLC d/b/a Catena",
+  selectionTimingNote:
+    "We're selecting founding firms now. We'll discuss timing on your walkthrough and agree on a start window with your firm before you send any live files.",
+  firstCallNote:
+    "Have five candidate matters in mind. No client names or files are needed for the walkthrough.",
+  fileOneHandoffNote:
+    "Before admission, we agree with your team on how you'll share the selected matter's authorizations and existing records, where your paralegal will see status and decisions, and where we'll return the completed packet. We walk through those steps with a simulated matter before requesting live files.",
+  loiDisclosure:
+    "The founding LOI records your firm's intent to participate. Signing creates no payment obligation. It includes confidentiality for non-public information shared during onboarding review.",
+  loiReadinessNote:
+    "The $1,000 per-matter reorder rate runs for 12 months from first live matter admission. Before any live work begins, both parties sign the MSA, HIPAA BAA, and Firm Policy Card, agree on a start window in writing, and Catena completes production and compliance readiness.",
   buyerOffset: {
     standaloneDemandLow: "$500",
     standaloneDemandHigh: "$800",
@@ -30,7 +41,7 @@ export const COMMERCIAL = {
       share: "30%",
       amount: "$300",
       title: "Admission and Baseline Gap Inventory",
-      timing: "Days 7 to 10",
+      timing: "Days 7 to 10 after matter admission",
       deliverable:
         "Complete provider verification, identification of vendor completes that are actually bare balance summaries, silent denials, and unverified treatment gaps.",
       rule: "Calendar time alone earns nothing.",
@@ -111,12 +122,14 @@ export const COMMERCIAL = {
     ],
   },
   scopeBounds: {
+    matterType: "Tort-state pre-suit bodily injury",
     claimants: "1 claimant",
     incidents: "1 incident",
     providersIncluded: "Up to 5 providers",
     pagesIncluded: "Up to 1,500 relevant pages",
     durationIncluded: "Up to 6 months",
-    extraProviderFee: "+$150 per provider beyond 5",
+    renewalPolicy: "No automatic renewal",
+    extraProviderFee: "+$150 per additional provider (with firm notice)",
     continuationFee: "$167 monthly continuation past Month 6 (elective)",
     passThroughFees:
       "Provider retrieval and copy fees passed through at cost on line-item invoices.",
