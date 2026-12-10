@@ -4,6 +4,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
   return [
     "",
     "/records-to-demand",
+    "/managed-pre-litigation-services",
+    "/personal-injury-demand-preparation",
     "/founding-firms",
     "/hiring",
     "/coexistence",
