@@ -288,61 +288,68 @@ export function HomeExperience() {
             <div className="slice-intro">
               <h3>Where this sits across the full pre-litigation scope</h3>
               <p>
-                Founding firms start with five matters in Records-to-Demand,
-                with optional Intake &amp; Claim Opening when your firm wants
-                upstream setup included. Every stage runs on AI under your
-                firm&apos;s rules, supervised by Catena operators.{" "}
+                Founding firms start with five matters in Records-to-Demand and
+                can include Case Assessment upstream. Every stage runs on AI
+                under your firm&apos;s rules, supervised by Catena operators.{" "}
                 <Link className="text-link-light" href="/founding-firms">
                   View founding program scope
                 </Link>
               </p>
             </div>
 
-            <ol
-              className="system-scope-strip"
+            <div
+              className="scope-groups"
               aria-label="Full Catena pre-litigation operating scope"
             >
-              <li className="scope-stage scope-stage-optional">
-                <span className="scope-stage-tag">Optional stage</span>
-                <h3>Intake &amp; Claim Opening</h3>
-                <p>
-                  Crash reports, coverage checks, draft limitation dates, LORs,
-                  and claim-opening packets.
-                </p>
-              </li>
-              <li className="scope-stage">
-                <span className="scope-stage-tag">Core pre-litigation</span>
-                <h3>Treatment Continuity</h3>
-                <p>
-                  Zero-PHI check-ins, provider tracking, gap alerts, and firm
-                  call briefs.
-                </p>
-              </li>
-              <li className="scope-stage">
-                <span className="scope-stage-tag">Core pre-litigation</span>
-                <h3>Records &amp; Itemized-Bill Audit</h3>
-                <p>
-                  Provider follow-ups, bare-summary rejection, and
-                  CMS-1500/UB-04 clinical audits.
-                </p>
-              </li>
-              <li className="scope-stage">
-                <span className="scope-stage-tag">Core pre-litigation</span>
-                <h3>Attorney-Ready Demand</h3>
-                <p>
-                  Page-cited chronology, verified specials, numbered exhibits,
-                  and firm-format draft or packet.
-                </p>
-              </li>
-              <li className="scope-stage scope-stage-firm">
-                <span className="scope-stage-tag">Your firm exclusively</span>
-                <h3>Valuation, Liens &amp; Settlement</h3>
-                <p>
-                  Client calls, legal advice, demand figure, negotiation, lien
-                  resolution, and sign-off.
-                </p>
-              </li>
-            </ol>
+              <div className="scope-group-catena">
+                <div className="scope-group-label">Catena carries</div>
+                <ol className="scope-group-stages scope-group-stages-4">
+                  <li className="scope-stage-item">
+                    <h4>Case Assessment</h4>
+                    <p>
+                      Crash reports, coverage checks, draft limitation dates,
+                      and intake readiness.
+                    </p>
+                  </li>
+                  <li className="scope-stage-item">
+                    <h4>Claim Opening &amp; Treatment Continuity</h4>
+                    <p>
+                      LORs, claim-opening packets, zero-PHI check-ins, gap
+                      alerts, and firm call briefs.
+                    </p>
+                  </li>
+                  <li className="scope-stage-item">
+                    <h4>Records &amp; Itemized-Bill Audit</h4>
+                    <p>
+                      Provider follow-ups, bare-summary rejection, and
+                      CMS-1500/UB-04 clinical audits.
+                    </p>
+                  </li>
+                  <li className="scope-stage-item">
+                    <h4>Attorney-Ready Demand</h4>
+                    <p>
+                      Page-cited chronology, verified specials, numbered
+                      exhibits, and firm-format draft or packet.
+                    </p>
+                  </li>
+                </ol>
+              </div>
+
+              <div className="scope-group-firm">
+                <div className="scope-group-label scope-group-label-firm">
+                  Your firm exclusively
+                </div>
+                <ol className="scope-group-stages" start={5}>
+                  <li className="scope-stage-item">
+                    <h4>Valuation, Liens &amp; Settlement</h4>
+                    <p>
+                      Client calls, legal advice, demand figure, negotiation,
+                      lien resolution, and sign-off.
+                    </p>
+                  </li>
+                </ol>
+              </div>
+            </div>
 
             {/* Native <details name="matter-lane"> Disclosures (Closed by Default, JS-Off Safe) */}
             <div className="lifecycle-band">

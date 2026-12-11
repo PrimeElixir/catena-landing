@@ -561,56 +561,69 @@ body {
   max-width: none;
 }
 
-/* 5-Stage System Scope Strip */
-.system-scope-strip {
-  margin: 22px 0 0;
-  padding: 0;
-  list-style: none;
+/* Two-Group 5-Stage System Scope Strip (Catena carries vs. Your firm exclusively) */
+.scope-groups {
+  margin-top: 22px;
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  border-top: 1px solid var(--border-obsidian);
+  grid-template-columns: 4fr 1fr;
   border-bottom: 1px solid var(--border-obsidian);
 }
 
-.scope-stage {
-  padding: 20px 18px 20px 0;
+.scope-group-catena {
   border-top: 2px solid var(--accent-dark-surface);
-  margin-top: -1px;
+  padding: 16px 0 20px;
 }
 
-.scope-stage:not(:first-child) {
+.scope-group-firm {
+  border-top: 2px solid #5EEAD4;
+  border-left: 1px solid var(--border-obsidian);
+  padding: 16px 0 20px 18px;
+}
+
+.scope-group-label {
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--accent-dark-surface);
+  padding-bottom: 14px;
+}
+
+.scope-group-label-firm {
+  color: #5EEAD4;
+}
+
+.scope-group-stages {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+}
+
+.scope-group-stages-4 {
+  grid-template-columns: repeat(4, 1fr);
+}
+
+.scope-stage-item {
+  padding-right: 18px;
+}
+
+.scope-group-stages-4 .scope-stage-item:not(:first-child) {
   padding-left: 18px;
   border-left: 1px solid var(--border-obsidian);
 }
 
-.scope-stage-optional {
-  border-top-color: rgba(129, 140, 248, 0.55);
+.scope-group-firm .scope-stage-item {
+  padding-right: 0;
 }
 
-.scope-stage-firm {
-  border-top-color: #5EEAD4;
-}
-
-.scope-stage-tag {
-  display: block;
-  font-size: var(--text-sm);
-  color: var(--accent-dark-surface);
-  font-weight: 600;
-}
-
-.scope-stage-firm .scope-stage-tag {
-  color: #5EEAD4;
-}
-
-.scope-stage h3 {
-  margin-top: 6px;
+.scope-stage-item h4 {
+  margin: 0;
   font-size: var(--text-body);
   font-weight: 700;
   color: #FFFFFF;
   line-height: 1.3;
 }
 
-.scope-stage p {
+.scope-stage-item p {
   margin-top: 6px;
   font-size: var(--text-sm);
   color: var(--ink-on-dark-muted);
@@ -2673,7 +2686,8 @@ body {
 
 /* Responsive */
 @media (max-width: 1020px) {
-  .system-scope-strip,
+  .scope-groups,
+  .scope-group-stages-4,
   .bill-sequence-grid,
   .checkin-stage,
   .compare-layout,
@@ -2694,27 +2708,32 @@ body {
     order: -1;
   }
 
-  .scope-stage {
-    padding: 16px 0 16px 16px;
+  .scope-group-catena {
     border-top: 0;
     border-left: 3px solid var(--accent-dark-surface);
-    margin-top: 0;
+    padding: 16px 0 16px 16px;
     border-bottom: 1px solid var(--border-obsidian);
   }
 
-  .scope-stage:not(:first-child) {
-    padding-left: 16px;
-    border-left: 3px solid var(--accent-dark-surface);
+  .scope-group-firm {
+    border-top: 0;
+    border-left: 3px solid #5EEAD4;
+    padding: 16px 0 16px 16px;
   }
 
-  .scope-stage-optional {
-    border-left-color: rgba(129, 140, 248, 0.55);
+  .scope-group-stages-4 {
+    gap: 16px;
   }
 
-  .scope-stage-firm,
-  .scope-stage-firm:not(:first-child) {
-    border-left-color: #5EEAD4;
-    border-bottom: 0;
+  .scope-group-stages-4 .scope-stage-item:not(:first-child) {
+    padding-left: 0;
+    border-left: 0;
+    padding-top: 14px;
+    border-top: 1px solid var(--border-obsidian);
+  }
+
+  .scope-stage-item {
+    padding-right: 0;
   }
 
   .boundary-split-visual,
