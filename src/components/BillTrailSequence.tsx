@@ -1,0 +1,337 @@
+"use client";
+
+import { useCallback, useEffect, useRef, useState } from "react";
+import type { ProofDrawerTab } from "@/components/proof/ProofDrawer";
+import { trackSiteEvent } from "@/lib/posthog";
+
+type TrailPhase = "resting" | "s1_arrive" | "s1_reject" | "s2_itemize" | "s3_cite";
+
+interface BillTrailSequenceProps {
+  onOpenProof: (
+    tab: ProofDrawerTab,
+    focusTarget: string | null,
+    ctaSource: string,
+  ) => void;
+}
+
+const ITEMIZED_GROUPS = [
+  { label: "04/12 Eval, X-rays & bracing (99204)", amount: "$995.00", unlockAt: 4 },
+  { label: "06/12 Facet injections (64493, +64494, J3301)", amount: "$1,315.00", unlockAt: 9 },
+  { label: "05/08 to 07/28 Follow-ups & L0625 orthosis", amount: "$1,890.00", unlockAt: 14 },
+] as const;
+
+const TOTAL_STEPS = [
+  0, 240, 485, 740, 995, 1260, 1525, 1790, 2050, 2310, 2685, 3060, 3440, 3820, 4200,
+] as const;
+
+function formatUsd(dollars: number): string {
+  return `$${dollars.toLocaleString("en-US", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  })}`;
+}
+
+export function BillTrailSequence({ onOpenProof }: BillTrailSequenceProps) {
+  const [phase, setPhase] = useState<TrailPhase>("resting");
+  const [matchedLines, setMatchedLines] = useState<number>(14);
+  const containerRef = useRef<HTMLDivElement | null>(null);
+  const hasPlayedRef = useRef<boolean>(false);
+  const timersRef = useRef<number[]>([]);
+
+  const clearTimers = useCallback(() => {
+    for (const id of timersRef.current) {
+      window.clearTimeout(id);
+    }
+    timersRef.current = [];
+  }, []);
+
+  const settleResting = useCallback(() => {
+    clearTimers();
+    setPhase("resting");
+    setMatchedLines(14);
+  }, [clearTimers]);
+
+  const startAnimation = useCallback(() => {
+    clearTimers();
+    setPhase("s1_arrive");
+    setMatchedLines(0);
+
+    const schedule = (fn: () => void, ms: number) => {
+      const id = window.setTimeout(fn, ms);
+      timersRef.current.push(id);
+    };
+
+    // Beat 1: strike through $4,200 and turn flags red (1.0s)
+    schedule(() => {
+      setPhase("s1_reject");
+    }, 950);
+
+    // Beat 2: unfold 14 lines ticking 1..14 with running total (2.8s -> 5.9s)
+    schedule(() => {
+      setPhase("s2_itemize");
+      setMatchedLines(1);
+    }, 2750);
+
+    for (let step = 2; step <= 14; step += 1) {
+      schedule(() => {
+        setMatchedLines(step);
+      }, 2750 + (step - 1) * 215);
+    }
+
+    // Beat 3: verified total lands into the letter sentence as source chip (6.1s)
+    schedule(() => {
+      setPhase("s3_cite");
+    }, 6050);
+
+    // Rest on finished static 3 panels (8.9s)
+    schedule(() => {
+      setPhase("resting");
+      setMatchedLines(14);
+    }, 8900);
+  }, [clearTimers]);
+
+  useEffect(() => {
+    const prefersReduced =
+      typeof window !== "undefined" &&
+      Boolean(
+        window.matchMedia &&
+          window.matchMedia("(prefers-reduced-motion: reduce)").matches,
+      );
+    if (prefersReduced) {
+      return;
+    }
+
+    const el = containerRef.current;
+    if (!el || typeof IntersectionObserver === "undefined") return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (!hasPlayedRef.current && entries.some((entry) => entry.isIntersecting)) {
+          hasPlayedRef.current = true;
+          startAnimation();
+          observer.disconnect();
+        }
+      },
+      { threshold: 0.18 },
+    );
+
+    observer.observe(el);
+    return () => {
+      observer.disconnect();
+      clearTimers();
+    };
+  }, [clearTimers, startAnimation]);
+
+  const isPlaying = phase !== "resting";
+  const isStruck = phase !== "s1_arrive";
+  const p1Active = phase === "s1_arrive" || phase === "s1_reject";
+  const p2Active = phase === "s2_itemize";
+  const p3Active = phase === "s3_cite";
+  const p2Dimmed = phase === "s1_arrive" || phase === "s1_reject";
+  const p3Dimmed = phase === "s1_arrive" || phase === "s1_reject" || phase === "s2_itemize";
+  const showVerifiedTag = phase === "resting" || phase === "s3_cite" || (phase === "s2_itemize" && matchedLines >= 14);
+  const chipLanded = phase === "resting" || phase === "s3_cite";
+  const displayedTotal = formatUsd(TOTAL_STEPS[Math.min(14, Math.max(0, matchedLines))]);
+
+  const handleCardOpen = (
+    tab: ProofDrawerTab,
+    target: string | null,
+    source: string,
+  ) => {
+    if (isPlaying) {
+      settleResting();
+    }
+    onOpenProof(tab, target, source);
+  };
+
+  return (
+    <div ref={containerRef} className="bill-trail-wrap">
+      <div
+        className={`bill-sequence-grid${isPlaying ? " is-animating" : ""}`}
+        aria-label="Sample Matter #2048 $4,200 bill to draft progression"
+      >
+        {/* PANEL 1: REJECTED BARE SUMMARY */}
+        <button
+          type="button"
+          className={`trail-card${p1Active ? " is-spotlight is-spotlight-coral" : ""}`}
+          onClick={() => handleCardOpen("audit", "ex-b-rej", "home_trail_ex_b_rej")}
+        >
+          <span className="trail-head">
+            <span className="trail-step-label">Balance summary</span>
+            <span
+              className={`trail-status ${isStruck ? "is-coral" : "is-neutral"}`}
+            >
+              {isStruck ? "Rejected" : "Checking"}
+            </span>
+          </span>
+
+          <span className={`trail-visual trail-visual-rejected${isStruck ? " is-struck" : ""}`}>
+            <span className="trail-doc-row">
+              <strong className="trail-provider">
+                Alder Creek Orthopedics · #BS-401
+              </strong>
+              <span className={`trail-amount-strike${isStruck ? " is-struck" : ""}`}>
+                $4,200.00
+              </span>
+            </span>
+            <span className="trail-flag-row">
+              <span className={`trail-flag${isStruck ? " is-red" : ""}`}>
+                No CPT codes
+              </span>
+              <span className={`trail-flag${isStruck ? " is-red" : ""}`}>
+                No service dates
+              </span>
+            </span>
+          </span>
+
+          <span className="trail-line">
+            Bare $4,200 balance summary rejected before counting a dollar.
+          </span>
+          <span className="trail-cue">
+            Open the source <span className="trail-cue-arrow" aria-hidden="true">→</span>
+          </span>
+        </button>
+
+        {/* PANEL 2: ITEMIZED 14-LINE EXTRACT */}
+        <button
+          type="button"
+          className={`trail-card${p2Active ? " is-spotlight is-spotlight-teal" : ""}${p2Dimmed ? " is-dimmed" : ""}`}
+          onClick={() => handleCardOpen("audit", "ex-b-b1", "home_trail_ex_b_b1")}
+        >
+          <span className="trail-head">
+            <span className="trail-step-label">Itemized extract</span>
+            <span
+              className={`trail-status ${showVerifiedTag ? "is-teal" : "is-indigo"}`}
+            >
+              {showVerifiedTag
+                ? "Verified"
+                : `${matchedLines} of 14 matched`}
+            </span>
+          </span>
+
+          <span className="trail-visual trail-visual-verified">
+            <span
+              className="trail-ticks"
+              aria-hidden="true"
+            >
+              {Array.from({ length: 14 }, (_, idx) => {
+                const filled = idx < matchedLines;
+                return (
+                  <span
+                    key={idx}
+                    className={`trail-tick${filled ? " is-filled" : ""}`}
+                  />
+                );
+              })}
+            </span>
+
+            <span className="trail-extract-rows">
+              {ITEMIZED_GROUPS.map((group) => {
+                const unlocked = phase === "resting" || phase === "s3_cite" || matchedLines >= group.unlockAt;
+                return (
+                  <span
+                    key={group.label}
+                    className={`trail-extract-row${unlocked ? " is-unlocked" : ""}`}
+                  >
+                    <span className="trail-extract-label">{group.label}</span>
+                    <strong className="trail-extract-amt">{group.amount}</strong>
+                  </span>
+                );
+              })}
+              <span className="trail-extract-row trail-extract-total is-unlocked">
+                <span>
+                  {matchedLines === 14
+                    ? "14 of 14 matched"
+                    : `${matchedLines} of 14 matched`}
+                </span>
+                <strong className="trail-extract-amt">{displayedTotal}</strong>
+              </span>
+            </span>
+          </span>
+
+          <span className="trail-line">
+            14 lines, each matched to a signed clinical note.
+          </span>
+          <span className="trail-cue">
+            Open the source <span className="trail-cue-arrow" aria-hidden="true">→</span>
+          </span>
+        </button>
+
+        {/* PANEL 3: CITED DRAFT PASSAGE */}
+        <button
+          type="button"
+          className={`trail-card${p3Active ? " is-spotlight is-spotlight-indigo" : ""}${p3Dimmed ? " is-dimmed" : ""}`}
+          onClick={() =>
+            handleCardOpen("demand", "letter-alder-creek", "home_trail_letter")
+          }
+        >
+          <span className="trail-head">
+            <span className="trail-step-label">Cited draft</span>
+            <span
+              className={`trail-status ${chipLanded ? "is-teal" : "is-neutral"}`}
+            >
+              {chipLanded ? "Ready for attorney" : "Drafting"}
+            </span>
+          </span>
+
+          <span className="trail-paper">
+            <span className="trail-excerpt">
+              On June 12, the orthopedist performed fluoroscopy-guided lumbar
+              facet injections at L4-L5 and L5-S1, with care through July 28
+              discharge (
+              <span className={`trail-cite-chip${chipLanded ? " is-landed" : ""}`}>
+                $4,200.00 · Ex. B-B1
+              </span>
+              ).
+            </span>
+            <span className="trail-attorney-bar">
+              <strong>Settlement Demand: [ Attorney sets figure ]</strong>
+            </span>
+          </span>
+
+          <span className="trail-line">
+            Cited passage in your firm&apos;s format; your attorney sets the figure.
+          </span>
+          <span className="trail-cue">
+            Open the source <span className="trail-cue-arrow" aria-hidden="true">→</span>
+          </span>
+        </button>
+      </div>
+
+      <div className="bill-trail-footer">
+        <button
+          type="button"
+          className="btn-trail-primary"
+          onClick={() => handleCardOpen("demand", null, "home_see_full_trail")}
+        >
+          See the full trail
+        </button>
+        <button
+          type="button"
+          className="btn-trail-replay"
+          onClick={() => {
+            hasPlayedRef.current = true;
+            startAnimation();
+            trackSiteEvent("bill_trail_replayed", { source: "homepage" });
+          }}
+        >
+          <svg
+            width="14"
+            height="14"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2.2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+            <path d="M3 3v5h5" />
+          </svg>
+          {isPlaying ? "Replaying..." : "Replay"}
+        </button>
+      </div>
+    </div>
+  );
+}

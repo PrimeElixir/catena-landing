@@ -115,6 +115,7 @@ test("/privacy Section 4 matches self-hosted Newsreader and Plus Jakarta Sans fo
 test("Redesigned homepage, proof components, and CSS pass legal and anti-overclaim hygiene checks", () => {
   const files = [
     "src/components/HomeExperience.tsx",
+    "src/components/BillTrailSequence.tsx",
     "src/components/MorningGlance.tsx",
     "src/components/ClientCheckinPhone.tsx",
     "src/components/proof/ProofDrawer.tsx",
@@ -176,6 +177,19 @@ test("Redesigned homepage, proof components, and CSS pass legal and anti-overcla
   assert.ok(homeSrc.includes("MATTER_2048_PROOF.briarwoodPtStrip.map"));
   assert.ok(homeSrc.includes("FOUNDING_GAP_INVENTORY"));
   assert.equal(/PI Operators|CMS ownership|free-text escalations|tenant-isolation/i.test(homeSrc), false);
+  assert.equal(/radicular lumbar pain persisted|pre-suit discharge/i.test(homeSrc), false);
+
+  const trailSrc = readRepoFile("src/components/BillTrailSequence.tsx");
+  assert.ok(trailSrc.includes("See the full trail"));
+  assert.ok(trailSrc.includes("ex-b-rej"));
+  assert.ok(trailSrc.includes("ex-b-b1"));
+  assert.ok(trailSrc.includes("letter-alder-creek"));
+  assert.equal(/radicular lumbar pain persisted|pre-suit discharge/i.test(trailSrc), false);
+
+  const drawerSrc = readRepoFile("src/components/proof/ProofDrawer.tsx");
+  assert.ok(drawerSrc.includes("Interim Draft Package"));
+  assert.equal(drawerSrc.includes("Attorney-Ready Demand Package"), false);
+  assert.equal(drawerSrc.includes("excluded charges do not establish client debt"), false);
 });
 
 test("Phase 2 subpages stay reconciled with homepage terminology, hygiene, and ownership grammar", () => {

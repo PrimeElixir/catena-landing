@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import { BillTrailSequence } from "@/components/BillTrailSequence";
 import {
   ClientCheckinPhone,
   ClientCheckinPhoneStill,
@@ -195,133 +196,11 @@ export function HomeExperience() {
               <h2>One $4,200 bill, from rejected summary to cited draft.</h2>
               <p>
                 Sample Matter #2048 (Simulated). Follow Alder Creek Orthopedics
-                from bare balance summary through 14-line CPT verification into
-                your firm&apos;s draft format, readable without a click.
+                through three states, or click any panel to inspect the source.
               </p>
             </div>
 
-            <div
-              className="bill-sequence-grid"
-              aria-label="Sample Matter #2048 $4,200 bill to draft progression"
-            >
-              <article className="seq-panel">
-                <div className="seq-meta">
-                  <span>Received 08/02 · rejected 08/04 (Simulated)</span>
-                  <span className="seq-status-coral">
-                    Rejected before counting
-                  </span>
-                </div>
-                <h3>Bare $4,200 balance summary rejected</h3>
-                <div className="doc-artifact doc-artifact-rejected">
-                  <div className="doc-artifact-head">
-                    <strong>Alder Creek Orthopedics · #BS-401</strong>
-                    <span className="doc-amount-coral">$4,200.00</span>
-                  </div>
-                  <p>
-                    Statement marked complete as one balance total with zero CPT
-                    codes or dates of service.
-                  </p>
-                </div>
-                <p className="seq-explain">
-                  Follow-ups reject the bare summary before counting a dollar
-                  and request itemized CPT billing plus signed clinical notes.
-                </p>
-              </article>
-
-              <article className="seq-panel">
-                <div className="seq-meta">
-                  <span>Verified 08/07 · Ex. B-B1 (Simulated)</span>
-                  <span className="seq-status-teal">14 CPT lines verified</span>
-                </div>
-                <h3>Itemized 14-line extract obtained</h3>
-                <div className="doc-artifact doc-artifact-verified">
-                  <div className="extract-row">
-                    <span>04/12 Eval, radiographs &amp; bracing (99204)</span>
-                    <strong>$995.00</strong>
-                  </div>
-                  <div className="extract-row">
-                    <span>06/12 Facet injections (64493, +64494, J3301)</span>
-                    <strong>$1,315.00</strong>
-                  </div>
-                  <div className="extract-row">
-                    <span>05/08 to 07/28 Follow-ups &amp; L0625 orthosis</span>
-                    <strong>$1,890.00</strong>
-                  </div>
-                  <div className="extract-row extract-total">
-                    <span>Verified orthopedic total</span>
-                    <strong>$4,200.00</strong>
-                  </div>
-                </div>
-                <p className="seq-explain">
-                  Every line matches signed clinical records so counsel can
-                  substantiate the $4,200.00.
-                </p>
-                <div className="seq-actions">
-                  <button
-                    type="button"
-                    className="btn-ghost-light"
-                    onClick={() =>
-                      openProof("audit", "ex-b-b1", "home_ex_b_b1_btn")
-                    }
-                  >
-                    Inspect Ex. B-B1 source
-                  </button>
-                </div>
-              </article>
-
-              <article className="seq-panel seq-panel-draft">
-                <div className="seq-meta">
-                  <span>08/10 Interim · Mercer &amp; Thorne Draft</span>
-                  <span className="seq-status-teal">Attorney-ready</span>
-                </div>
-                <h3>Cited passage in your firm&apos;s format</h3>
-                <div className="draft-sheet-card">
-                  <p className="draft-excerpt">
-                    When radicular lumbar pain persisted, Alder Creek
-                    Orthopedics performed fluoroscopy-guided lumbar facet joint
-                    injections at L4-L5 and L5-S1 on June 12 and continued care
-                    through pre-suit discharge on July 28 (
-                    <button
-                      type="button"
-                      className="inline-cite"
-                      onClick={() =>
-                        openProof("audit", "ex-b-b1", "home_inline_cite")
-                      }
-                    >
-                      $4,200.00 · Ex. B-B1 Extract
-                    </button>
-                    ).
-                  </p>
-                  <div className="attorney-box">
-                    <strong>Settlement Demand: [ Attorney sets figure ]</strong>
-                    <span>
-                      Attorney sets valuation, makes final edits, and authorizes
-                      sending.
-                    </span>
-                  </div>
-                </div>
-                <div className="seq-actions seq-actions-wrap">
-                  <button
-                    type="button"
-                    className="btn-ghost-light"
-                    onClick={() =>
-                      openProof("demand", null, "home_inspect_full_draft")
-                    }
-                  >
-                    Inspect full draft &amp; exhibits
-                  </button>
-                  <button
-                    type="button"
-                    className="text-link-light"
-                    onClick={() =>
-                      openProof("gaps", "gap-bv07", "home_trace_pt_draft")
-                    }
-                  >
-                    Trace the separate $220 PT charge
-                  </button>
-                </div>
-              </article>
-            </div>
+            <BillTrailSequence onOpenProof={openProof} />
 
             <div className="slice-intro">
               <h3>Where this sits across the full pre-litigation scope</h3>

@@ -3,10 +3,12 @@
 import { MATTER_2048_PROOF } from "@/data/sample-matters";
 
 interface DraftDemandLetterViewProps {
+  highlightedId?: string | null;
   showPartBanner?: boolean;
 }
 
 export function DraftDemandLetterView({
+  highlightedId = null,
   showPartBanner = true,
 }: DraftDemandLetterViewProps) {
   const letter = MATTER_2048_PROOF.outwardLetter;
@@ -55,11 +57,22 @@ export function DraftDemandLetterView({
         <p>Dear Claims Representative:</p>
         <p>{letter.opening}</p>
 
-        {letter.sections.map((section) => (
-          <p key={section.heading}>
-            <strong>{section.heading}</strong> {section.body}
-          </p>
-        ))}
+        {letter.sections.map((section) => {
+          const isAlderSection = section.heading.startsWith("III.");
+          return (
+            <p
+              key={section.heading}
+              id={isAlderSection ? "letter-alder-creek" : undefined}
+              className={
+                isAlderSection
+                  ? `highlightable-row${highlightedId === "letter-alder-creek" ? " is-highlighted" : ""}`
+                  : undefined
+              }
+            >
+              <strong>{section.heading}</strong> {section.body}
+            </p>
+          );
+        })}
 
         <div className="letter-section-block">
           <h4 className="letter-subheading">
