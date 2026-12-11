@@ -172,12 +172,15 @@ export function MorningGlance() {
                     className={`decision-row ${chosen ? "is-resolved" : ""}`}
                   >
                     <div className="decision-main">
-                      <div className="decision-title">
-                        <strong>{item.headline}</strong>
+                      <div className="decision-meta">
+                        <span className="decision-matter">
+                          {item.matterCode} · {item.headline}
+                        </span>
                         <span className="decision-owner">
-                          {item.matterCode} · {item.owner} ({item.roleClass})
+                          {item.owner} ({item.roleClass})
                         </span>
                       </div>
+                      <p className="decision-prompt">{item.decisionPrompt}</p>
                       <p className="decision-desc">{item.summary}</p>
                       {chosen && (
                         <p className="decision-outcome">{chosen.outcome}</p>
@@ -249,7 +252,7 @@ export function MorningGlance() {
               <div>
                 <div className="drawer-kicker">
                   {activeDrawerItem.matterCode} · {activeDrawerItem.owner} (
-                  {activeDrawerItem.roleClass})
+                  {activeDrawerItem.roleClass}) · Simulated
                 </div>
                 <h3 id="decision-drawer-title">{activeDrawerItem.headline}</h3>
               </div>
@@ -265,8 +268,14 @@ export function MorningGlance() {
 
             <div className="drawer-body">
               <div className="decision-detail-box">
+                <div className="decision-prompt-box">
+                  <strong>Decision needed</strong>
+                  <p>{activeDrawerItem.decisionPrompt}</p>
+                </div>
                 <div className="decision-fact">
-                  <strong>Underlying proof</strong>
+                  <strong>
+                    Underlying proof ({activeDrawerItem.proofCitation})
+                  </strong>
                   {activeDrawerItem.proofExcerpt}
                 </div>
                 <div className="decision-fact">

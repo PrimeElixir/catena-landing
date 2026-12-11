@@ -47,9 +47,9 @@ export const MONDAY_MEMO = {
       owner: "Maya Torres, Paralegal",
       roleClass: "Paralegal call",
       summary:
-        "Invoice #CN-8821 demands $380.00 prepay for the full 2019-present chart; statutory accident-date forward subset is $65.00.",
+        "Invoice #CN-8821 demands $380.00 prepay for the 2019-present chart; prior lumbar records are already held.",
       decisionPrompt:
-        "Authorize $65.00 accident-date forward request or approve $380.00 full chart?",
+        "Approve $65.00 accident-date subset or $380.00 full chart?",
       proofCitation: "Cinderbrook Fee Notice · p. 1",
       proofExcerpt:
         "Cinderbrook Fee Notice (p. 1) demands $380.00 prepayment for full 2019-present historical chart. Prior lumbar records are already held; statutory accident-date forward subset is $65.00.",
@@ -82,9 +82,9 @@ export const MONDAY_MEMO = {
       owner: "Kate Mercer, Attorney",
       roleClass: "Attorney boundary",
       summary:
-        "14 visits ($2,583.64) verified through July 31; portal shows 4 additional August visits with lumbar exacerbation note pending signature.",
+        "14 visits ($2,583.64) verified through July 31; 4 additional August visits have a lumbar exacerbation note pending signature.",
       decisionPrompt:
-        "Proceed with demand on verified July 31 specials or hold for August PT notes?",
+        "Hold demand for 4 August PT visits or draft on July 31 ($2,583.64)?",
       proofCitation: "Aldervale PT Ledger · p. 9 / Intake Note p. 3",
       proofExcerpt:
         "Aldervale PT Ledger (p. 9) and Intake Note (p. 3) show 14 visits verified through July 31 ($2,583.64). Provider portal shows 4 August visits with a lumbar exacerbation note pending signature.",

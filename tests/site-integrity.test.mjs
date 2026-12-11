@@ -59,6 +59,19 @@ test("Morning Glance counter transitions only increment Ready for demand on Drew
     drew.options.find((o) => o.id === "drew-opt-b")?.targetBucket,
     "ready",
   );
+
+  for (const decision of MONDAY_MEMO.decisions) {
+    assert.ok(
+      decision.decisionPrompt.endsWith("?"),
+      `${decision.id} decisionPrompt should state a clear question`,
+    );
+  }
+  const morningGlanceSrc = readRepoFile("src/components/MorningGlance.tsx");
+  assert.ok(
+    morningGlanceSrc.includes("item.decisionPrompt") &&
+      morningGlanceSrc.includes("activeDrawerItem.decisionPrompt"),
+    "MorningGlance must render decisionPrompt in both row and drawer",
+  );
 });
 
 test("Homepage JSON-LD includes Organization, Service, and verbatim 7-item FAQPage", () => {
