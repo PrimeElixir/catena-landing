@@ -231,6 +231,23 @@ test("Phase 2 subpages stay reconciled with homepage terminology, hygiene, and o
   assert.ok(rtdSrc.includes("MATTER_2048_AUGUST_28_BRIDGE"));
   assert.ok(rtdSrc.includes("Catena carries"));
   assert.ok(rtdSrc.includes("Your firm exclusively"));
+  assert.ok(
+    rtdSrc.includes("subpage-hero-top no-print"),
+    "/records-to-demand web hero must be hidden in print",
+  );
+  assert.ok(
+    rtdSrc.includes("band-obsidian no-print"),
+    "/records-to-demand interactive ScenarioBrowser band must be hidden in print",
+  );
+  assert.ok(
+    rtdSrc.includes("print-only print-request-note"),
+    "/records-to-demand must provide a print-only replacement for the hidden PDF request form",
+  );
+
+  const globalsSrc = readRepoFile("src/app/globals.css");
+  assert.ok(globalsSrc.includes("SIMULATED SAMPLE DATA"));
+  assert.ok(globalsSrc.includes("Prime Elixir LLC d/b/a Catena"));
+  assert.ok(globalsSrc.includes("max-width: none !important"));
 });
 
 test("QR and mailer attribution keys (qr_batch, qr_firm, r, ref) survive route navigation in sessionStorage", async () => {

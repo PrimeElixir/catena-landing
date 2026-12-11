@@ -4,10 +4,12 @@ import { DemandBinder } from "@/components/DemandBinder";
 import { RouteTelemetry, TrackedLink } from "@/components/RouteTelemetry";
 import { SampleRequestForm } from "@/components/SampleRequestForm";
 import { ScenarioBrowser } from "@/components/ScenarioBrowser";
+import { COMMERCIAL } from "@/data/commercial";
 import {
   MATTER_2048_AUGUST_28_BRIDGE,
   MATTER_2048_TOTALS,
 } from "@/data/sample-matters";
+import { CONTACT_EMAIL } from "@/lib/booking";
 
 export const metadata: Metadata = {
   title: "Records-to-Demand | Printable Operating Brief",
@@ -62,7 +64,7 @@ export default function RecordsToDemandPage() {
       <main id="main-content" tabIndex={-1}>
         <section className="hero-section subpage-hero">
           <div className="container">
-            <div className="subpage-hero-top">
+            <div className="subpage-hero-top no-print">
               <p className="hero-category">
                 Printable operating brief · Simulated Matter #2048
               </p>
@@ -153,11 +155,23 @@ export default function RecordsToDemandPage() {
             <div className="subpage-terms-card no-print">
               <SampleRequestForm source="brief" />
             </div>
+
+            <div className="print-only print-request-note">
+              <strong>
+                Request the ten-page August 28 simulated demand package (PDF)
+              </strong>
+              <p>
+                Visit
+                https://www.catenaos.com/records-to-demand#request-sample-pdf or
+                email Brian McLeod ({COMMERCIAL.contractingParty}) at{" "}
+                {CONTACT_EMAIL}. No meeting required.
+              </p>
+            </div>
           </div>
         </section>
 
-        {/* Dark Band: Interactive Scenarios */}
-        <section className="band-obsidian">
+        {/* Dark Band: Interactive Scenarios (screen-only web widget) */}
+        <section className="band-obsidian no-print">
           <div className="container">
             <div className="subpage-band-head is-dark">
               <h2>How Catena makes sure you can rely on what you just read</h2>
@@ -175,7 +189,7 @@ export default function RecordsToDemandPage() {
         </section>
 
         {/* Governance & Authority Split (Indigo Catena carries vs Teal Your firm exclusively) */}
-        <section className="band-paper">
+        <section className="band-paper ownership-matrix-section">
           <div className="container">
             <div className="subpage-band-head">
               <h2>Catena carries vs. your firm exclusively</h2>
@@ -227,6 +241,12 @@ export default function RecordsToDemandPage() {
               <a href="#request-sample-pdf" className="text-link">
                 Request 10-page simulated PDF
               </a>
+            </div>
+
+            <div className="print-only print-end-contact">
+              <strong>{COMMERCIAL.contractingParty}</strong> ·
+              https://www.catenaos.com · {CONTACT_EMAIL} · Simulated sample
+              data; no real patient or client information.
             </div>
           </div>
         </section>

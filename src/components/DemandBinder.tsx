@@ -8,11 +8,11 @@ import { SpecialsAuditBridge } from "@/components/proof/SpecialsAuditBridge";
 import { TreatmentTimelineChart } from "@/components/proof/TreatmentTimelineChart";
 import { COMMERCIAL } from "@/data/commercial";
 import {
-  MATTER_2048_AUGUST_28_BRIDGE,
   MATTER_2048_BINDER,
   MATTER_2048_PROOF,
   SAMPLE_TAG,
 } from "@/data/sample-matters";
+import { CONTACT_EMAIL } from "@/lib/booking";
 import { trackSiteEvent } from "@/lib/posthog";
 
 type BinderTab = "letter" | "chronology" | "specials" | "exhibits" | "scope";
@@ -272,8 +272,12 @@ export function DemandBinder({
       {showPrintAction && (
         <div className="print-only-binder-sections" aria-hidden="true">
           <div className="print-block">
-            <p className="data-mono">{SAMPLE_TAG}</p>
-            <h2>
+            <div className="print-masthead">
+              <strong>{COMMERCIAL.contractingParty}</strong> ·
+              https://www.catenaos.com · {CONTACT_EMAIL}
+            </div>
+            <p className="data-mono print-sim-banner">{SAMPLE_TAG}</p>
+            <h2 className="print-brief-title">
               Sample Matter #2048 · August 10 Interim Draft &amp; Internal Audit
               Brief
             </h2>
@@ -425,7 +429,7 @@ export function DemandBinder({
           </div>
 
           <div className="print-block">
-            <h3>Exhibits Index, Gaps &amp; August 28 Final PDF Bridge</h3>
+            <h3>Part IV · Exhibits Index &amp; Explicit Gaps (Simulated)</h3>
             {MATTER_2048_BINDER.gaps.map((g) => (
               <p key={g.code} style={{ marginTop: "0.35rem" }}>
                 <strong>
@@ -434,11 +438,6 @@ export function DemandBinder({
                 {g.action}
               </p>
             ))}
-            <p style={{ marginTop: "0.6rem" }}>
-              <strong>{MATTER_2048_AUGUST_28_BRIDGE.bridgeCopy}</strong>{" "}
-              {MATTER_2048_AUGUST_28_BRIDGE.finalMathSummary}{" "}
-              {MATTER_2048_AUGUST_28_BRIDGE.packetDisclosure}
-            </p>
           </div>
         </div>
       )}

@@ -2137,7 +2137,42 @@ p {
   }
 }
 
+.print-only {
+  display: none;
+}
+
 @media print {
+  @page {
+    size: letter;
+    margin: 0.72in 0.6in 0.75in;
+    @top-left {
+      content: "CATENA · SIMULATED OPERATING BRIEF (MATTER #2048)";
+      font-family: sans-serif;
+      font-size: 7.5pt;
+      font-weight: 600;
+      color: #425466;
+    }
+    @top-right {
+      content: "SIMULATED SAMPLE DATA · NO REAL CLIENT OR PATIENT INFO";
+      font-family: sans-serif;
+      font-size: 7.5pt;
+      font-weight: 600;
+      color: #425466;
+    }
+    @bottom-left {
+      content: "Prime Elixir LLC d/b/a Catena · catenaos.com · brian.mcleod@primeelixirco.com";
+      font-family: sans-serif;
+      font-size: 7.5pt;
+      color: #425466;
+    }
+    @bottom-right {
+      content: "Page " counter(page) " of " counter(pages);
+      font-family: sans-serif;
+      font-size: 7.5pt;
+      color: #425466;
+    }
+  }
+
   .site-header,
   .mobile-drawer,
   .no-print,
@@ -2146,31 +2181,143 @@ p {
     display: none !important;
   }
 
+  .print-only,
   .print-only-binder-sections {
     display: block !important;
   }
 
+  h1,
+  h2,
+  h3,
+  p,
+  .subpage-band-head,
+  .subpage-band-head p {
+    max-width: none !important;
+  }
+
+  h1,
+  h2,
+  h3,
+  .hero-category,
+  .subpage-band-head {
+    break-after: avoid !important;
+    page-break-after: avoid !important;
+  }
+
+  tr,
+  .rtd-bridge-strip,
+  .print-request-note {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  #request-sample-pdf,
+  .ownership-matrix-section {
+    break-before: page;
+    page-break-before: always;
+    border-top: 0 !important;
+  }
+
+  .print-masthead {
+    font-size: 8.5pt;
+    color: #333333;
+    padding-bottom: 6pt;
+    margin-bottom: 8pt;
+    border-bottom: 1.5pt solid #0A2540;
+  }
+
+  .print-sim-banner {
+    font-size: 8pt;
+    font-weight: 600;
+    color: #333333;
+    margin-bottom: 4pt;
+  }
+
+  .print-brief-title {
+    font-size: 17pt !important;
+    line-height: 1.18 !important;
+    margin-bottom: 6pt !important;
+  }
+
   .print-block {
-    margin-top: 14pt;
-    padding-top: 10pt;
+    margin-top: 12pt;
+    padding-top: 9pt;
     border-top: 1px solid #CCCCCC;
+  }
+
+  .print-only-binder-sections > .print-block:first-child {
+    margin-top: 0 !important;
+    padding-top: 0 !important;
+    border-top: 0 !important;
+  }
+
+  .print-request-note {
+    margin-top: 10pt;
+    padding: 8pt 10pt;
+    border: 1px solid #888888;
+    border-radius: 4pt;
+    font-size: 9pt;
+  }
+
+  .print-request-note p {
+    margin-top: 3pt;
+  }
+
+  .print-end-contact {
+    margin-top: 14pt;
+    padding-top: 8pt;
+    border-top: 1px solid #888888;
+    font-size: 8.5pt;
+    color: #333333;
   }
 
   body {
     background-color: #FFFFFF !important;
     color: #000000 !important;
-    font-size: 10.5pt;
+    font-size: 10pt;
   }
 
   .band-paper,
   .band-paper-alt,
   .band-obsidian,
-  .hero-section {
+  .hero-section,
+  .subpage-hero {
     background-color: #FFFFFF !important;
     background-image: none !important;
     color: #000000 !important;
     border-top: 1px solid #CCCCCC !important;
-    padding-block: 14pt !important;
+    padding-block: 12pt !important;
+  }
+
+  .hero-section,
+  .subpage-hero {
+    border-top: 0 !important;
+    padding-top: 0 !important;
+  }
+
+  .subpage-binder-wrap {
+    margin-top: 0 !important;
+  }
+
+  .subpage-hero-grid {
+    display: block !important;
+  }
+
+  .rtd-bridge-strip {
+    grid-template-columns: repeat(3, 1fr) !important;
+  }
+
+  .ownership-matrix-wrap {
+    box-shadow: none !important;
+    border-color: #CCCCCC !important;
+  }
+
+  .ownership-matrix-table th,
+  .ownership-matrix-table td {
+    padding: 5pt 8pt !important;
+    font-size: 8.5pt !important;
+    color: #000000 !important;
+    border-color: #CCCCCC !important;
   }
 
   .band-obsidian .muted {
