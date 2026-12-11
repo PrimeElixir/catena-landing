@@ -120,9 +120,9 @@ export default function CoexistencePage() {
               <p>
                 No one from Catena ever calls your clients. Catena sends written
                 SMS/email check-ins under your firm&apos;s name (with no medical
-                or provider details in the message) linking to a secure
-                attendance form, and pauses immediately for your staff whenever
-                a client asks a question or misses a check-in.
+                or provider details in the message) linking to a secure web form
+                to confirm recent visits, and pauses immediately for your staff
+                whenever a client asks a question or misses a check-in.
               </p>
             </div>
 

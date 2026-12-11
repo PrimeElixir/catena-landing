@@ -1054,7 +1054,7 @@ export const BRIEF_SCENARIOS = [
         provider: "Pinehurst Chiropractic & Spine",
         initial: "18-day treatment gap unflagged after paralegal departure",
         action:
-          "Missed secure attendance check-in routed a call brief to staff; firm called client and documented return to care",
+          "Missed treatment check-in routed a call brief to staff; firm called client and documented return to care",
         result: "Gap documented before demand",
       },
       {
@@ -1424,7 +1424,7 @@ export const MATTER_2048_PROOF = {
       {
         fn: "Client treatment continuity",
         catena:
-          "Sends written SMS/email check-ins under your firm's name (never phone calls, with no medical or provider details in the message) linking to a secure attendance form, and prepares call briefs at your missed-response threshold.",
+          "Sends written SMS/email check-ins under your firm's name (never phone calls, with no medical or provider details in the message) linking to a secure web form to confirm recent visits, and prepares call briefs at your missed-response threshold.",
         firm: "Every client phone call, missed-response call, and free-text client question.",
       },
       {
