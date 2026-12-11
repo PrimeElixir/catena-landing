@@ -6,29 +6,54 @@ import { RouteTelemetry, TrackedLink } from "@/components/RouteTelemetry";
 export const metadata: Metadata = {
   title: "Works With Your CMS, Paralegals, and Retrieval Vendor",
   description:
-    "Keep your case management system, your paralegals, and your retrieval vendor. Catena operates alongside your tools with zero client phone calls and clean line-item invoicing.",
+    "Keep your case management system, your paralegals, and optionally your retrieval vendor. Catena handles retrieval directly or in optional Firm-Vendor Mode with zero client phone calls.",
   alternates: { canonical: "/coexistence" },
 };
+
+const STACK_LAYERS = [
+  {
+    eyebrow: "Case Management System · No migration",
+    title: "Your existing CMS stays in place",
+    detail:
+      "Works alongside Clio, Filevine, Litify, SmartAdvocate, CASEpeer, Neos, or shared folders through agreed intake handoffs, status updates, and portable folder returns. Direct connectors are scoped with founding firms before go-live.",
+    tone: "firm" as const,
+  },
+  {
+    eyebrow: "Retrieval · Direct or optional Firm-Vendor Mode",
+    title: "End-to-end retrieval, or keep your vendor",
+    detail:
+      "Catena handles provider retrieval end-to-end by default. If you prefer to keep your current retrieval vendor, optional Firm-Vendor Mode audits what returns, flags bare balance summaries or missing films, and routes follow-ups through your vendor or authorized fallback.",
+    tone: "catena" as const,
+  },
+  {
+    eyebrow: "Paralegals & Accounting · Clean boundaries",
+    title: "Your head paralegal and billing stay clean",
+    detail:
+      "No extra portal babysitting and zero competing phone calls to clients. Provider copy fees pass through at cost on line-item invoices, and Catena charges flat service fees with no share of legal fees.",
+    tone: "firm" as const,
+  },
+] as const;
 
 export default function CoexistencePage() {
   return (
     <>
       <RouteTelemetry route="coexistence" />
       <main id="main-content" tabIndex={-1}>
+        {/* Band 1: Stack Coexistence & Optional Firm-Vendor Mode */}
         <section className="hero-section subpage-hero">
-          <div className="container subpage-hero-grid subpage-hero-grid-flow">
+          <div className="container subpage-hero-grid">
             <div className="hero-left">
               <p className="hero-category">
-                Firm-Vendor Mode · Alongside your existing stack
+                Coexistence · Direct retrieval or optional Firm-Vendor Mode
               </p>
               <h1>
                 Keep your CMS. Keep your paralegals. Keep your retrieval vendor.
               </h1>
               <p className="hero-subcopy">
-                Catena operates alongside the tools and vendors you already use
-                (Clio is first in the production connector plan, with agreed
-                handoffs and portable returns across firm workflows). No one
-                from Catena ever calls your clients.
+                Catena operates alongside the tools and team you already have
+                with zero system migration. Catena can run provider retrieval
+                end-to-end by default, or work in optional Firm-Vendor Mode
+                alongside your existing retrieval vendor.
               </p>
               <div className="hero-cta-group">
                 <TrackedLink
@@ -62,54 +87,63 @@ export default function CoexistencePage() {
               </div>
             </div>
 
-            <div className="subpage-flow-frame">
+            <div
+              className="stack-map-card"
+              aria-label="How Catena fits alongside your existing stack"
+            >
+              <div className="stack-map-head">
+                <h2>How Catena fits alongside your stack</h2>
+                <span>Nothing ripped out before File 1</span>
+              </div>
+              <div className="stack-map-list">
+                {STACK_LAYERS.map((layer) => (
+                  <div
+                    key={layer.title}
+                    className={`stack-map-row is-${layer.tone}`}
+                  >
+                    <span className="stack-map-eyebrow">{layer.eyebrow}</span>
+                    <h3>{layer.title}</h3>
+                    <p>{layer.detail}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* Band 2: Dedicated Client Relationship & Check-In Walkthrough */}
+        <section className="band-paper-alt">
+          <div className="container">
+            <div className="subpage-band-head">
+              <p className="hero-category">
+                Client relationships · 0 calls placed by Catena
+              </p>
+              <h2>Your paralegals keep every client relationship.</h2>
+              <p>
+                No one from Catena ever calls your clients. Catena sends written
+                SMS/email check-ins under your firm&apos;s name (with no medical
+                or provider details in the message) linking to a secure
+                attendance form, and pauses immediately for your staff whenever
+                a client asks a question or misses a check-in.
+              </p>
+            </div>
+
+            <div className="subpage-well coex-phone-well">
               <ClientContactFlow />
             </div>
           </div>
         </section>
 
+        {/* Band 3: Navy Closing Band */}
         <section className="band-obsidian">
           <div className="container">
             <div className="subpage-band-head is-dark">
-              <h2>How Firm-Vendor Mode fits alongside every existing partner</h2>
+              <h2>Review governance or start with five matters</h2>
               <p>
-                Nothing has to be ripped out before File 1 moves. Catena works
-                inside your current boundaries and hands back clean, portable
-                files.
+                Every founding engagement starts with an agreed File 1 handoff
+                workflow, executed MSA and HIPAA BAA, and a signed Firm Policy
+                Card before any live file moves.
               </p>
-            </div>
-
-            <div className="ownership-grid-3">
-              <article className="ownership-card-dark is-catena">
-                <span className="ownership-card-eyebrow">Catena audits</span>
-                <h3>Your retrieval vendor stays in place</h3>
-                <p>
-                  Catena audits what returns, flags bare balance summaries or
-                  missing radiology films, and routes follow-up requirements
-                  through your existing vendor relationship or authorized
-                  fallback.
-                </p>
-              </article>
-
-              <article className="ownership-card-dark is-firm">
-                <span className="ownership-card-eyebrow">Your team owns</span>
-                <h3>Your head paralegal stays in charge</h3>
-                <p>
-                  No portal babysitting and zero competing phone calls to
-                  clients. Free-text client messages halt automation immediately
-                  and land directly with your firm&apos;s staff.
-                </p>
-              </article>
-
-              <article className="ownership-card-dark is-firm">
-                <span className="ownership-card-eyebrow">Ethics &amp; billing</span>
-                <h3>Your accounting &amp; bar rules stay clean</h3>
-                <p>
-                  Retrieval and copy costs pass through at cost on line-item
-                  invoices aligned with ABA Formal Op. 512 and Texas Op. 706
-                  ethics standards.
-                </p>
-              </article>
             </div>
 
             <div className="subpage-dark-cta-row">
@@ -118,6 +152,9 @@ export default function CoexistencePage() {
               </Link>
               <Link href="/founding-firms" className="text-link-on-dark">
                 See Founding 5-Matter Offer
+              </Link>
+              <Link href="/records-to-demand" className="text-link-on-dark">
+                Inspect a simulated demand package
               </Link>
             </div>
           </div>

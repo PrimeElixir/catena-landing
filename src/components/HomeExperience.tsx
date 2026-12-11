@@ -139,12 +139,12 @@ export function HomeExperience() {
               <strong>
                 Keep your CMS, paralegals, and retrieval vendor.
               </strong>{" "}
-              Clio is first in our production connector plan. Before admission,
-              we agree how your firm shares files, gets updates, and receives
-              the completed packet, including portable returns for Filevine,
-              Litify, SmartAdvocate, CASEpeer, Neos, and shared folders.{" "}
+              Before admission, we agree how your firm shares files, gets
+              updates, and receives portable returns alongside Clio, Filevine,
+              Litify, SmartAdvocate, CASEpeer, Neos, or shared folders. Direct
+              connectors are scoped with founding firms before go-live.{" "}
               <Link className="text-link" href="/coexistence">
-                How Firm-Vendor Mode works
+                How Catena fits your stack
               </Link>
             </p>
           </div>

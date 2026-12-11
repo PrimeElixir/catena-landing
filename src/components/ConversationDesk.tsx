@@ -79,7 +79,7 @@ const INTENTS: Record<IntentKey, IntentSpec> = {
     formFirst: true,
     agenda: [
       "Review current BAA language, HIPAA safeguards, and zero-training assurances.",
-      "Confirm pre-admission File 1 handoff rules (Clio first in production plan; structured handoffs and portable returns for your firm's stack).",
+      "Confirm pre-admission File 1 handoff rules, structured handoffs, portable folder returns, and any direct CMS connector scope before go-live.",
       "Optionally schedule a 15-minute technical walkthrough with Brian McLeod.",
     ],
   },

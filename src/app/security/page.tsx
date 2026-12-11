@@ -136,17 +136,16 @@ export default function SecurityPage() {
               <div className="subpage-disclosures-wide">
                 <details className="subpage-disclosure">
                   <summary>
-                    <span>How file one moves before live admission (Clio first)</span>
+                    <span>How file one moves before live admission</span>
                     <span className="topic-chevron" aria-hidden="true" />
                   </summary>
                   <div className="subpage-disclosure-body">
                     <p>
-                      {COMMERCIAL.fileOneHandoffNote} Clio is first in the
-                      production connector plan; broader CMS workflows
-                      (Filevine, SmartAdvocate, Litify, CasePeer, Neos, or firm
-                      shared folders) operate through agreed intake handoffs and
-                      portable returns without claiming live native integration
-                      on every system today.
+                      {COMMERCIAL.fileOneHandoffNote} Works alongside Clio,
+                      Filevine, SmartAdvocate, Litify, CASEpeer, Neos, or firm
+                      shared folders through agreed intake handoffs, status
+                      updates, and portable folder returns. Direct connectors
+                      are scoped with founding firms before go-live.
                     </p>
                   </div>
                 </details>

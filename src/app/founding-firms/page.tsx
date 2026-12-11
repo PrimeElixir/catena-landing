@@ -244,16 +244,17 @@ export default function FoundingFirmsPage() {
 
                 <details className="subpage-disclosure">
                   <summary>
-                    <span>How file one moves &amp; CMS coexistence (Clio first)</span>
+                    <span>How file one moves &amp; CMS coexistence</span>
                     <span className="topic-chevron" aria-hidden="true" />
                   </summary>
                   <div className="subpage-disclosure-body">
                     <p>{COMMERCIAL.fileOneHandoffNote}</p>
                     <p>
-                      Clio is first in the production connector plan; broader
-                      CMS coexistence runs through agreed intake, status
-                      updates, and portable packet returns without claiming
-                      native integration on every system today.
+                      Works alongside Clio, Filevine, Litify, SmartAdvocate,
+                      CASEpeer, Neos, or shared folders through agreed intake
+                      handoffs, status updates, and portable folder returns.
+                      Direct connectors are scoped with founding firms before
+                      go-live.
                     </p>
                   </div>
                 </details>

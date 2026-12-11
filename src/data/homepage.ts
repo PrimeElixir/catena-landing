@@ -64,7 +64,7 @@ export const HOMEPAGE_FAQS: readonly HomepageFaqItem[] = [
   {
     question: "Do we have to change our CMS, paralegals, or retrieval vendor?",
     answer:
-      "No. Keep your CMS, paralegals, and retrieval vendor. Clio is first in our production connector plan. Before admission, we agree how your firm shares files, gets updates, and receives the completed packet, including portable returns for Filevine, Litify, SmartAdvocate, CASEpeer, Neos, and shared folders. You can also keep your own drafting tool.",
+      "No. Keep your CMS, paralegals, and optionally your retrieval vendor. Before admission, we agree how your firm shares files, gets updates, and receives portable returns alongside Clio, Filevine, Litify, SmartAdvocate, CASEpeer, Neos, or shared folders, and direct connectors are scoped with founding firms before go-live. Catena handles retrieval directly by default or runs alongside your vendor in optional Firm-Vendor Mode, and you can also keep your own drafting tool.",
   },
   {
     question: "What happens if a case manager or paralegal leaves our firm?",
