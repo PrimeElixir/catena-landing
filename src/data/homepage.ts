@@ -62,9 +62,9 @@ export const HOMEPAGE_FAQS: readonly HomepageFaqItem[] = [
       "No. Nobody from Catena ever calls your clients. Firm-configured zero-PHI SMS or email check-ins link to an encrypted structured form. Free-text replies route straight to firm staff, and at your agreed missed-response threshold, Catena prepares a concise call brief so your office makes the call.",
   },
   {
-    question: "Do we have to change our CMS, paralegals, or retrieval vendor?",
+    question: "Do we have to change our CMS, paralegals, or existing tools?",
     answer:
-      "No. Keep your CMS, paralegals, and optionally your retrieval vendor. Before admission, we agree how your firm shares files, gets updates, and receives portable returns alongside Clio, Filevine, Litify, SmartAdvocate, CASEpeer, Neos, or shared folders, and direct connectors are scoped with founding firms before go-live. Catena handles retrieval directly by default or runs alongside your vendor in optional Firm-Vendor Mode, and you can also keep your own drafting tool.",
+      "No. Keep your CMS and your paralegals. Before admission, we agree how your firm shares files, gets updates, and receives portable returns alongside Clio, Filevine, Litify, SmartAdvocate, CASEpeer, Neos, or shared folders, and direct connectors are scoped with founding firms before go-live. Catena handles provider retrieval end-to-end by default (or works alongside an existing retrieval vendor if you prefer), and you can also keep your own drafting tool.",
   },
   {
     question: "What happens if a case manager or paralegal leaves our firm?",

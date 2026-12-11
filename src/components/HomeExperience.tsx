@@ -136,12 +136,10 @@ export function HomeExperience() {
 
           <div className="container coexistence-band">
             <p className="coexist-statement">
-              <strong>
-                Keep your CMS, paralegals, and retrieval vendor.
-              </strong>{" "}
-              Before admission, we agree how your firm shares files, gets
-              updates, and receives portable returns alongside Clio, Filevine,
-              Litify, SmartAdvocate, CASEpeer, Neos, or shared folders. Direct
+              <strong>Keep your CMS and your paralegals.</strong> Before
+              admission, we agree how your firm shares files, gets updates, and
+              receives portable returns alongside Clio, Filevine, Litify,
+              SmartAdvocate, CASEpeer, Neos, or shared folders. Direct
               connectors are scoped with founding firms before go-live.{" "}
               <Link className="text-link" href="/coexistence">
                 How Catena fits your stack

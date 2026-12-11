@@ -4,9 +4,9 @@ import { ClientContactFlow } from "@/components/ClientContactFlow";
 import { RouteTelemetry, TrackedLink } from "@/components/RouteTelemetry";
 
 export const metadata: Metadata = {
-  title: "Works With Your CMS, Paralegals, and Retrieval Vendor",
+  title: "Works With Your CMS and Paralegals",
   description:
-    "Keep your case management system, your paralegals, and optionally your retrieval vendor. Catena handles retrieval directly or in optional Firm-Vendor Mode with zero client phone calls.",
+    "Keep your case management system and your paralegals. Catena handles provider retrieval end-to-end by default (or alongside an existing vendor if you prefer) with zero client phone calls.",
   alternates: { canonical: "/coexistence" },
 };
 
@@ -19,10 +19,10 @@ const STACK_LAYERS = [
     tone: "firm" as const,
   },
   {
-    eyebrow: "Retrieval · Direct or optional Firm-Vendor Mode",
-    title: "End-to-end retrieval, or keep your vendor",
+    eyebrow: "Retrieval · End-to-end by default",
+    title: "Catena handles retrieval end-to-end",
     detail:
-      "Catena handles provider retrieval end-to-end by default. If you prefer to keep your current retrieval vendor, optional Firm-Vendor Mode audits what returns, flags bare balance summaries or missing films, and routes follow-ups through your vendor or authorized fallback.",
+      "You do not need a separate retrieval vendor. If you are under contract with one or prefer to keep yours in place, optional Firm-Vendor Mode audits what returns, flags bare balance summaries or missing films, and routes follow-ups through them.",
     tone: "catena" as const,
   },
   {
@@ -44,16 +44,14 @@ export default function CoexistencePage() {
           <div className="container subpage-hero-grid">
             <div className="hero-left">
               <p className="hero-category">
-                Coexistence · Direct retrieval or optional Firm-Vendor Mode
+                Coexistence · Alongside your existing stack
               </p>
-              <h1>
-                Keep your CMS. Keep your paralegals. Keep your retrieval vendor.
-              </h1>
+              <h1>Keep your CMS. Keep your paralegals.</h1>
               <p className="hero-subcopy">
-                Catena operates alongside the tools and team you already have
-                with zero system migration. Catena can run provider retrieval
-                end-to-end by default, or work in optional Firm-Vendor Mode
-                alongside your existing retrieval vendor.
+                Catena operates alongside the case system and team you already
+                have with zero migration. Catena handles provider retrieval
+                end-to-end by default, and can also run in optional Firm-Vendor
+                Mode if you want to keep an existing retrieval vendor in place.
               </p>
               <div className="hero-cta-group">
                 <TrackedLink
