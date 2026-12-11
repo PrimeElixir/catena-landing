@@ -171,6 +171,10 @@ test("Redesigned homepage, proof components, and CSS pass legal and anti-overcla
   assert.ok(homeSrc.includes("Start from where you sit."));
   assert.ok(homeSrc.includes("Managing Partners &amp; Attorneys"));
   assert.ok(homeSrc.includes("Operations Managers &amp; Paralegals"));
+  assert.ok(homeSrc.includes("Verified medical bills"));
+  assert.ok(homeSrc.includes("Attorney decides"));
+  assert.ok(homeSrc.includes("MATTER_2048_PROOF.briarwoodPtStrip.map"));
+  assert.ok(homeSrc.includes("FOUNDING_GAP_INVENTORY"));
   assert.equal(/PI Operators|CMS ownership|free-text escalations|tenant-isolation/i.test(homeSrc), false);
 });
 

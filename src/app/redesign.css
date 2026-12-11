@@ -1561,67 +1561,150 @@ body {
   color: var(--status-verified);
 }
 
-.role-artifact-row {
-  display: flex;
-  align-items: baseline;
-  flex-wrap: wrap;
-  gap: 6px 8px;
-  font-size: 0.875rem;
-  line-height: 1.35;
+.role-bridge-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
 }
 
-.role-metric-num {
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-  color: var(--ink-primary);
-}
-
-.role-metric-num.is-verified {
-  color: var(--status-verified);
-}
-
-.role-metric-num.is-crimson {
-  color: var(--status-alert);
-  margin-left: auto;
-}
-
-.role-metric-num.is-trailing {
-  margin-left: auto;
-}
-
-.role-metric-arrow {
-  color: var(--ink-subtle);
-  font-weight: 600;
-}
-
-.role-artifact-sub {
-  font-size: 0.78rem;
-  color: var(--ink-muted);
-  margin-left: auto;
-}
-
-.role-artifact-code {
-  font-size: 0.78rem;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-  color: var(--ink-primary);
+.role-bridge-box {
   background: #FFFFFF;
   border: 1px solid var(--border-hairline);
-  border-radius: 5px;
-  padding: 1px 6px;
-}
-
-.role-artifact-label {
-  color: var(--ink-primary);
-  font-weight: 600;
-  font-size: 0.84rem;
+  border-radius: 8px;
+  padding: 7px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
   min-width: 0;
 }
 
-.role-artifact-cite {
+.role-bridge-box.is-final {
+  border-color: rgba(13, 148, 136, 0.35);
+  background: rgba(13, 148, 136, 0.04);
+}
+
+.role-bridge-date {
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: var(--ink-subtle);
+}
+
+.role-bridge-val {
+  font-size: 0.9375rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-primary);
+  line-height: 1.25;
+}
+
+.role-bridge-val.is-verified {
+  color: var(--status-verified);
+}
+
+.role-bridge-delta {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  padding: 0 2px;
+}
+
+.role-bridge-plus {
+  font-size: 0.68rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--status-verified);
   white-space: nowrap;
+}
+
+.role-bridge-arrow {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--ink-subtle);
+  line-height: 1;
+}
+
+.role-pt-strip {
+  display: grid;
+  grid-template-columns: repeat(13, minmax(0, 1fr));
+  gap: 4px;
+  padding: 2px 0;
+}
+
+.role-pt-cell {
+  height: 24px;
+  border-radius: 5px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.75rem;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.role-pt-cell.is-ok {
+  background: rgba(13, 148, 136, 0.16);
+  border: 1px solid rgba(13, 148, 136, 0.35);
+}
+
+.role-pt-cell.is-admin {
+  background: #E2E8F0;
+  border: 1px solid #CBD5E1;
+}
+
+.role-pt-cell.is-gap {
+  background: var(--status-alert);
+  border: 1px solid var(--status-alert);
+  color: #FFFFFF;
+  box-shadow: 0 2px 8px -2px rgba(220, 76, 46, 0.55);
+}
+
+.role-file-strip {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.role-file-tile {
+  background: #FFFFFF;
+  border: 1px solid var(--border-hairline);
+  border-radius: 7px;
+  padding: 6px 4px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  font-size: 0.74rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-primary);
+  min-width: 0;
+}
+
+.role-file-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--status-verified);
+  flex-shrink: 0;
+}
+
+.role-artifact-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  font-size: 0.76rem;
   color: var(--ink-muted);
-  font-weight: 500;
+  line-height: 1.35;
+}
+
+.role-foot-crimson {
+  color: var(--status-alert);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
 }
 
 @media (max-width: 640px) {
@@ -1629,9 +1712,26 @@ body {
     padding: 20px 18px 18px;
   }
 
-  .role-artifact-sub {
-    margin-left: 0;
-    width: 100%;
+  .role-bridge-val {
+    font-size: 0.875rem;
+  }
+
+  .role-pt-strip {
+    gap: 3px;
+  }
+
+  .role-pt-cell {
+    height: 22px;
+  }
+
+  .role-file-strip {
+    gap: 4px;
+  }
+
+  .role-file-tile {
+    font-size: 0.69rem;
+    padding: 5px 2px;
+    gap: 3px;
   }
 }
 

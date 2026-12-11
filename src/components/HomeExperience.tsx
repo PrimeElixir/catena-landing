@@ -14,8 +14,8 @@ import {
 import { WalkthroughModal } from "@/components/proof/WalkthroughModal";
 import { HOMEPAGE_FAQS } from "@/data/homepage";
 import {
+  FOUNDING_GAP_INVENTORY,
   MATTER_2048_AUGUST_28_BRIDGE,
-  MATTER_2048_BINDER,
   MATTER_2048_PROOF,
   MATTER_2048_TOTALS,
 } from "@/data/sample-matters";
@@ -60,7 +60,9 @@ export function HomeExperience() {
     return () => observer.disconnect();
   }, []);
 
-  const firstChronologyRow = MATTER_2048_BINDER.chronology[0];
+  const hiringMatterCodes = FOUNDING_GAP_INVENTORY.map((item) =>
+    item.matterId.replace("Sample Matter ", ""),
+  );
 
   const openProof = (
     tab: ProofDrawerTab,
@@ -620,36 +622,46 @@ export function HomeExperience() {
               }`}
             >
               <article className="role-col">
-                <div className="role-artifact" aria-label="Simulated Matter #2048 specials bridge">
+                <div
+                  className="role-artifact"
+                  aria-label="Simulated verified medical bills bridge from $9,640.00 to $13,060.00"
+                >
                   <div className="role-artifact-head">
                     <span className="role-artifact-kicker">
-                      Sample Matter #2048 · Simulated
+                      Verified medical bills · Simulated
                     </span>
                     <span className="role-chip role-chip-indigo">
-                      Attorney sign-off
+                      Attorney decides
                     </span>
                   </div>
-                  <div className="role-artifact-row">
-                    <span className="role-metric-num">
-                      {MATTER_2048_TOTALS.verified}
-                    </span>
-                    <span className="role-metric-arrow" aria-hidden="true">
-                      →
-                    </span>
-                    <span className="role-metric-num is-verified">
-                      {MATTER_2048_AUGUST_28_BRIDGE.verifiedFinal}
-                    </span>
-                    <span className="role-artifact-sub">
-                      Aug 10 interim → Aug 28 verified
-                    </span>
+                  <div className="role-bridge-grid">
+                    <div className="role-bridge-box">
+                      <span className="role-bridge-date">Aug 10 interim</span>
+                      <strong className="role-bridge-val">
+                        {MATTER_2048_TOTALS.verified}
+                      </strong>
+                    </div>
+                    <div className="role-bridge-delta" aria-hidden="true">
+                      <span className="role-bridge-plus">
+                        {MATTER_2048_AUGUST_28_BRIDGE.edFinal.replace(".00", "")} ED
+                      </span>
+                      <span className="role-bridge-arrow">→</span>
+                    </div>
+                    <div className="role-bridge-box is-final">
+                      <span className="role-bridge-date">Aug 28 verified</span>
+                      <strong className="role-bridge-val is-verified">
+                        {MATTER_2048_AUGUST_28_BRIDGE.verifiedFinal}
+                      </strong>
+                    </div>
                   </div>
                 </div>
                 <h3>Managing Partners &amp; Attorneys</h3>
                 <p>
                   Keep pre-lit files moving through growth or staff turnover
                   without anyone outside your firm calling your clients. Start
-                  with five matters billed at fixed delivery milestones, with
-                  your attorney approving every draft.
+                  with five matters at a fixed fee per matter, billed as each
+                  stage is delivered, and an attorney at your firm approves
+                  every draft.
                 </p>
                 <div className="role-links">
                   <Link
@@ -676,23 +688,34 @@ export function HomeExperience() {
               </article>
 
               <article className="role-col">
-                <div className="role-artifact" aria-label="Simulated Briarwood PT $220 audit flag">
+                <div
+                  className="role-artifact"
+                  aria-label="Simulated 13-visit Briarwood PT ledger showing 11 verified visits, 1 excluded $75 admin fee, and 1 held $220 visit on 07/19 with no signed note"
+                >
                   <div className="role-artifact-head">
                     <span className="role-artifact-kicker">
-                      Bill-to-note audit · Simulated
+                      13-visit PT ledger · Simulated
                     </span>
                     <span className="role-chip role-chip-crimson">
-                      Missing note · Held
+                      07/19 · No note · Held
                     </span>
                   </div>
-                  <div className="role-artifact-row">
-                    <span className="role-artifact-code">07/19</span>
-                    <span className="role-artifact-label">
-                      Briarwood PT (#BV-07)
-                    </span>
-                    <span className="role-metric-num is-crimson">
-                      {MATTER_2048_TOTALS.pending}
-                    </span>
+                  <div className="role-pt-strip" role="img" aria-label="11 verified visits, 1 excluded $75 admin fee, and 1 held $220 visit on 07/19">
+                    {MATTER_2048_PROOF.briarwoodPtStrip.map((visit) => (
+                      <span
+                        key={visit.id}
+                        className={`role-pt-cell is-${visit.kind}`}
+                        title={`${visit.date} · ${visit.amount} · ${visit.soap} (${visit.result})`}
+                      >
+                        {visit.kind === "gap" ? "!" : ""}
+                      </span>
+                    ))}
+                  </div>
+                  <div className="role-artifact-foot">
+                    <span>11 verified · $75 admin excluded</span>
+                    <strong className="role-foot-crimson">
+                      07/19 {MATTER_2048_TOTALS.pending} held
+                    </strong>
                   </div>
                 </div>
                 <h3>Operations Managers &amp; Paralegals</h3>
@@ -729,10 +752,10 @@ export function HomeExperience() {
               </article>
 
               <article className="role-col">
-                <div className="role-artifact" aria-label="Governance and fee boundary summary">
+                <div className="role-artifact" aria-label="Governance and fee boundary checklist">
                   <div className="role-artifact-head">
                     <span className="role-artifact-kicker">
-                      Governance &amp; fee boundaries
+                      Governance &amp; fee checklist
                     </span>
                     <span className="role-chip role-chip-teal">
                       Zero fee share
@@ -743,13 +766,17 @@ export function HomeExperience() {
                     <span className="role-mini-pill">Firm-isolated data</span>
                     <span className="role-mini-pill">Fixed fee per matter</span>
                   </div>
+                  <div className="role-artifact-foot">
+                    <span>MSA, BAA &amp; Firm Policy Card signed before File 1</span>
+                  </div>
                 </div>
                 <h3>Legal Ops &amp; Consultants</h3>
                 <p>
                   Review our HIPAA BAA and firm-isolated data controls before
                   recommending live files. Catena charges a fixed fee per
-                  matter, takes no share of legal fees, and leaves final
-                  approval of every draft with the firm&apos;s attorney.
+                  matter, billed as each stage is delivered, takes no share of
+                  legal fees, and leaves final approval of every draft with an
+                  attorney at your firm.
                 </p>
                 <div className="role-links">
                   <Link className="role-link-primary" href="/security">
@@ -773,28 +800,28 @@ export function HomeExperience() {
               </article>
 
               <article className="role-col">
-                <div className="role-artifact" aria-label="Simulated Day 1 page-cited chronology handoff">
+                <div
+                  className="role-artifact"
+                  aria-label="Simulated five active files current for Day 1 handoff to a new paralegal"
+                >
                   <div className="role-artifact-head">
                     <span className="role-artifact-kicker">
-                      Page-cited chronology · Simulated
+                      5 files · Current for Day 1 · Simulated
                     </span>
                     <span className="role-chip role-chip-teal">
-                      Day-1 handoff
+                      Ready to hand off
                     </span>
                   </div>
-                  <div className="role-artifact-row">
-                    <span className="role-artifact-code">
-                      {firstChronologyRow.date}
-                    </span>
-                    <span className="role-artifact-label">
-                      {firstChronologyRow.provider}{" "}
-                      <span className="role-artifact-cite">
-                        ({firstChronologyRow.citation})
+                  <div className="role-file-strip">
+                    {hiringMatterCodes.map((code) => (
+                      <span key={code} className="role-file-tile">
+                        <span className="role-file-dot" aria-hidden="true" />
+                        <span>{code}</span>
                       </span>
-                    </span>
-                    <span className="role-metric-num is-trailing">
-                      {firstChronologyRow.serviceFormatted}
-                    </span>
+                    ))}
+                  </div>
+                  <div className="role-artifact-foot">
+                    <span>Records, bills &amp; page-cited chronologies ready for Day 1</span>
                   </div>
                 </div>
                 <h3>Hiring for an Open Paralegal Seat</h3>
