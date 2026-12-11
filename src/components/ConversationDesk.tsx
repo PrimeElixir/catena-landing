@@ -268,8 +268,7 @@ export function ConversationDesk() {
             className="muted"
             style={{ marginTop: "0.45rem", fontSize: "var(--text-sm)" }}
           >
-            Business contact details only. Do not include client names, patient
-            identities, or medical details in this form.
+            Business contact details only.
           </p>
 
           {currentIntent === "loi" && (
