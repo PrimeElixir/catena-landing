@@ -1,0 +1,213 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import path from "node:path";
+import { test } from "node:test";
+import { fileURLToPath } from "node:url";
+import sitemap from "../src/app/sitemap.ts";
+import {
+  CANONICAL_ZERO_PHI_SMS,
+  HOMEPAGE_FAQS,
+  buildHomepageJsonLd,
+} from "../src/data/homepage.ts";
+import {
+  MATTER_2048_AUGUST_28_BRIDGE,
+  MATTER_2048_PROOF,
+  MATTER_2048_TOTALS,
+  MONDAY_MEMO,
+} from "../src/data/sample-matters.ts";
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+
+function readRepoFile(relPath) {
+  return readFileSync(path.join(ROOT, relPath), "utf8");
+}
+
+test("Matter #2048 single-source specials arithmetic and Briarwood PT 13-date strip reconcile", () => {
+  assert.equal(MATTER_2048_TOTALS.raw, "$9,935.00");
+  assert.equal(MATTER_2048_TOTALS.adminExcl, "$75.00");
+  assert.equal(MATTER_2048_TOTALS.billed, "$9,860.00");
+  assert.equal(MATTER_2048_TOTALS.pending, "$220.00");
+  assert.equal(MATTER_2048_TOTALS.verified, "$9,640.00");
+  assert.equal(MATTER_2048_AUGUST_28_BRIDGE.edFinal, "+$3,420.00");
+  assert.equal(MATTER_2048_AUGUST_28_BRIDGE.verifiedFinal, "$13,060.00");
+
+  const strip = MATTER_2048_PROOF.briarwoodPtStrip;
+  assert.equal(strip.length, 13);
+  assert.equal(strip.filter((v) => v.kind === "ok").length, 11);
+  assert.equal(strip.filter((v) => v.kind === "admin").length, 1);
+  assert.equal(strip.filter((v) => v.kind === "gap").length, 1);
+  assert.equal(strip.find((v) => v.kind === "gap")?.date, "07/19");
+});
+
+test("Morning Glance counter transitions only increment Ready for demand on Drew July 31 cutoff", () => {
+  assert.equal(MONDAY_MEMO.totalCasesCount, 200);
+  assert.equal(MONDAY_MEMO.baseReadyCount, 38);
+  assert.equal(MONDAY_MEMO.baseHandlingCount, 160);
+
+  const elena = MONDAY_MEMO.decisions.find((d) => d.id === "elena");
+  const drew = MONDAY_MEMO.decisions.find((d) => d.id === "drew");
+  assert.ok(elena && drew);
+
+  for (const opt of elena.options) {
+    assert.equal(opt.targetBucket, "handling");
+  }
+  assert.equal(
+    drew.options.find((o) => o.id === "drew-opt-a")?.targetBucket,
+    "handling",
+  );
+  assert.equal(
+    drew.options.find((o) => o.id === "drew-opt-b")?.targetBucket,
+    "ready",
+  );
+});
+
+test("Homepage JSON-LD includes Organization, Service, and verbatim 7-item FAQPage", () => {
+  const graph = buildHomepageJsonLd()["@graph"];
+  assert.deepEqual(
+    graph.map((node) => node["@type"]),
+    ["Organization", "Service", "FAQPage"],
+  );
+  const faqNode = graph.find((node) => node["@type"] === "FAQPage");
+  assert.equal(faqNode.mainEntity.length, HOMEPAGE_FAQS.length);
+  assert.equal(HOMEPAGE_FAQS.length, 7);
+  for (let i = 0; i < HOMEPAGE_FAQS.length; i += 1) {
+    assert.equal(faqNode.mainEntity[i].name, HOMEPAGE_FAQS[i].question);
+    assert.equal(
+      faqNode.mainEntity[i].acceptedAnswer.text,
+      HOMEPAGE_FAQS[i].answer,
+    );
+  }
+});
+
+test("sitemap includes /demo/catenamonday (9 indexed URLs) and excludes counsel draft comparison pages", () => {
+  const urls = sitemap().map((entry) => entry.url);
+  assert.equal(urls.length, 9);
+  assert.ok(urls.includes("https://www.catenaos.com/demo/catenamonday"));
+  assert.equal(urls.some((u) => u.includes("/vs-")), false);
+});
+
+test("/privacy Section 4 matches self-hosted Newsreader and Plus Jakarta Sans fonts", () => {
+  const privacySrc = readRepoFile("src/app/privacy/page.tsx");
+  assert.ok(privacySrc.includes("Newsreader"));
+  assert.ok(privacySrc.includes("Plus Jakarta Sans"));
+  assert.equal(privacySrc.includes("IBM Plex Sans"), false);
+  assert.equal(privacySrc.includes("JetBrains Mono"), false);
+
+  const layoutSrc = readRepoFile("src/app/layout.tsx");
+  assert.ok(layoutSrc.includes("Plus_Jakarta_Sans"));
+  assert.equal(layoutSrc.includes("IBM_Plex_Sans"), false);
+  assert.equal(layoutSrc.includes("JetBrains_Mono"), false);
+});
+
+test("Redesigned homepage, proof components, and CSS pass legal and anti-overclaim hygiene checks", () => {
+  const files = [
+    "src/components/HomeExperience.tsx",
+    "src/components/MorningGlance.tsx",
+    "src/components/ClientCheckinPhone.tsx",
+    "src/components/proof/ProofDrawer.tsx",
+    "src/components/proof/DraftDemandLetterView.tsx",
+    "src/components/proof/SpecialsAuditBridge.tsx",
+    "src/components/proof/TreatmentTimelineChart.tsx",
+    "src/components/proof/BriarwoodPtStrip.tsx",
+    "src/components/proof/ScopeBoundariesView.tsx",
+    "src/data/homepage.ts",
+    "src/app/redesign.css",
+  ];
+
+  for (const rel of files) {
+    const content = readRepoFile(rel);
+    assert.equal(content.includes("\u2014"), false, `${rel} contains em-dash`);
+    assert.equal(
+      /Work-Product/i.test(content),
+      false,
+      `${rel} contains Work-Product claim`,
+    );
+    assert.equal(
+      /automatically reject|auto-rejected/i.test(content),
+      false,
+      `${rel} contains auto-reject overclaim`,
+    );
+    assert.equal(
+      /Single-source/i.test(content),
+      false,
+      `${rel} contains internal Single-source label`,
+    );
+    assert.equal(
+      /outside your direct firm supervision/i.test(content),
+      false,
+      `${rel} contains unsupported competitor supervision claim`,
+    );
+    assert.equal(
+      /transition:\s*all/i.test(content),
+      false,
+      `${rel} uses transition: all`,
+    );
+  }
+
+  const boundariesSrc = readRepoFile("src/data/boundaries.ts");
+  assert.ok(boundariesSrc.includes(CANONICAL_ZERO_PHI_SMS.fullText));
+});
+
+test("QR and mailer attribution keys (qr_batch, qr_firm, r, ref) survive route navigation in sessionStorage", async () => {
+  const { getAttribution, trackSiteEvent } = await import(
+    "../src/lib/posthog.ts"
+  );
+
+  const store = new Map();
+  const prevWindow = globalThis.window;
+  const prevSessionStorage = globalThis.sessionStorage;
+  const prevDocument = globalThis.document;
+
+  try {
+    globalThis.sessionStorage = {
+      getItem: (k) => (store.has(k) ? store.get(k) : null),
+      setItem: (k, v) => store.set(k, String(v)),
+      removeItem: (k) => store.delete(k),
+      clear: () => store.clear(),
+    };
+    globalThis.document = {
+      body: { dataset: { route: "home" } },
+      cookie: "",
+    };
+    globalThis.window = {
+      navigator: { userAgent: "Mozilla/5.0 (NodeTest)" },
+      location: {
+        pathname: "/",
+        search: "?qr_batch=wave1&qr_firm=testfirm&r=rcpt1&ref=mailer",
+      },
+      __catenaTelemetry: [],
+    };
+
+    const first = getAttribution();
+    assert.deepEqual(first, {
+      qr_batch: "wave1",
+      qr_firm: "testfirm",
+      r: "rcpt1",
+      ref: "mailer",
+    });
+
+    // Simulate navigation to /conversation?intent=walkthrough (query params stripped)
+    globalThis.window.location = {
+      pathname: "/conversation",
+      search: "?intent=walkthrough",
+    };
+    globalThis.document.body.dataset.route = "conversation";
+
+    const survived = getAttribution();
+    assert.deepEqual(survived, first);
+
+    const evt = trackSiteEvent("walkthrough_cta_clicked", {
+      cta: "hero_walkthrough",
+    });
+    assert.equal(evt.qr_batch, "wave1");
+    assert.equal(evt.qr_firm, "testfirm");
+    assert.equal(evt.r, "rcpt1");
+    assert.equal(evt.ref, "mailer");
+    assert.equal("email" in evt, false);
+    assert.equal("firm" in evt, false);
+  } finally {
+    globalThis.window = prevWindow;
+    globalThis.sessionStorage = prevSessionStorage;
+    globalThis.document = prevDocument;
+  }
+});

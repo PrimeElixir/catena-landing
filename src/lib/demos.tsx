@@ -81,6 +81,24 @@ export function buildDemoMetadata(
 }
 
 export function DemoWatchPage({ spec }: { spec: DemoSpec }) {
+  const videoJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "VideoObject",
+    name: spec.metaTitle,
+    description:
+      "Three-minute walkthrough of a managing partner's ninety-second Monday morning routine in Catena (simulated firm data).",
+    thumbnailUrl: [`https://www.catenaos.com${spec.posterSrc}`],
+    contentUrl: `https://www.catenaos.com${spec.videoSrc}`,
+    embedUrl: `https://www.catenaos.com/demo/${spec.slug}`,
+    duration: "PT3M",
+    uploadDate: "2026-10-05",
+    publisher: {
+      "@type": "Organization",
+      name: "Prime Elixir LLC d/b/a Catena",
+      url: "https://www.catenaos.com",
+    },
+  };
+
   return (
     <main
       id="main-content"
@@ -88,6 +106,10 @@ export function DemoWatchPage({ spec }: { spec: DemoSpec }) {
       data-bare-demo="true"
       className="bare-demo-shell"
     >
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(videoJsonLd) }}
+      />
       <style>{`
         .site-header, .site-footer, .skip-link {
           display: none !important;

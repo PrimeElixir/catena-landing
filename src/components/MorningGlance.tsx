@@ -1,206 +1,302 @@
 "use client";
 
-import { useState } from "react";
-import { MONDAY_MEMO, SAMPLE_TAG } from "@/data/sample-matters";
+import Link from "next/link";
+import { useRef, useState } from "react";
+import { MONDAY_MEMO } from "@/data/sample-matters";
 import { trackSiteEvent } from "@/lib/posthog";
+import { useDialogFocusTrap } from "./proof/useDialogFocusTrap";
+
+type DecisionOption = (typeof MONDAY_MEMO.decisions)[number]["options"][number];
 
 export function MorningGlance() {
-  const [activeDecisionId, setActiveDecisionId] = useState<string | null>(null);
-  const [chosenOptions, setChosenOptions] = useState<
-    Record<string, { id: string; label: string; outcome: string }>
+  const [chosenById, setChosenById] = useState<
+    Record<string, DecisionOption | undefined>
   >({});
+  const [drawerDecisionId, setDrawerDecisionId] = useState<string | null>(null);
+  const drawerRef = useRef<HTMLElement | null>(null);
 
-  const activeItem = activeDecisionId
-    ? MONDAY_MEMO.decisions.find((d) => d.id === activeDecisionId) || null
-    : null;
+  const closeDrawer = () => setDrawerDecisionId(null);
+  useDialogFocusTrap(Boolean(drawerDecisionId), drawerRef, closeDrawer);
 
-  if (activeItem) {
-    const chosen = chosenOptions[activeItem.id] || null;
-    return (
-      <div className="glance-stage">
-        <div className="glance-topbar">
-          <div className="glance-firm-id">
-            <span className="data-mono">{activeItem.matterCode}</span>
-            <span className="glance-firm-name">{activeItem.headline}</span>
-          </div>
-          <button
-            type="button"
-            className="glance-drill-trigger"
-            onClick={() => setActiveDecisionId(null)}
-          >
-            Return to Morning Glance
-          </button>
-        </div>
+  let readyCases = MONDAY_MEMO.baseReadyCount;
+  let handlingCases = MONDAY_MEMO.baseHandlingCount;
+  let remaining = 0;
 
-        <div className="drilldown-panel">
-          <div className="drilldown-header">
-            <div>
-              <h3>{activeItem.decisionPrompt}</h3>
-              <p
-                className="muted"
-                style={{ fontSize: "var(--text-sm)", marginTop: "0.25rem" }}
-              >
-                Routed to {activeItem.owner} ({activeItem.roleClass})
-              </p>
-            </div>
-            <span className="data-mono">{activeItem.proofCitation}</span>
-          </div>
-
-          <div className="drilldown-grid">
-            <div className="drilldown-proof-box">
-              <div
-                style={{
-                  display: "flex",
-                  justifyContent: "space-between",
-                  gap: "0.5rem",
-                }}
-              >
-                <strong>Underlying record proof</strong>
-                <span className="data-mono">Verified</span>
-              </div>
-              <p className="drilldown-proof-excerpt">
-                {activeItem.proofExcerpt}
-              </p>
-            </div>
-
-            <div>
-              <strong>Choose once (direct decision view)</strong>
-              <div className="drilldown-options">
-                {activeItem.options.map((opt) => (
-                  <button
-                    key={opt.id}
-                    type="button"
-                    className={`drilldown-option-btn ${chosen?.id === opt.id ? "is-chosen" : ""}`}
-                    onClick={() => {
-                      setChosenOptions((prev) => ({
-                        ...prev,
-                        [activeItem.id]: opt,
-                      }));
-                      trackSiteEvent("glance_decision_recorded", {
-                        decision_id: activeItem.id,
-                        option_id: opt.id,
-                      });
-                    }}
-                  >
-                    {opt.label}
-                  </button>
-                ))}
-              </div>
-              {chosen && (
-                <div className="drilldown-outcome">
-                  <strong>Decision synced:</strong> {chosen.outcome}
-                </div>
-              )}
-            </div>
-          </div>
-        </div>
-
-        <div className="glance-footer-bar">
-          <span>
-            No portal navigation needed. Your choice updates the matter thread
-            directly.
-          </span>
-          <span className="glance-sample-note">{SAMPLE_TAG}</span>
-        </div>
-      </div>
-    );
+  for (const decision of MONDAY_MEMO.decisions) {
+    const chosen = chosenById[decision.id];
+    if (!chosen) {
+      remaining += 1;
+    } else if (chosen.targetBucket === "ready") {
+      readyCases += 1;
+    } else {
+      handlingCases += 1;
+    }
   }
 
-  return (
-    <div className="glance-stage">
-      <div className="glance-topbar">
-        <div className="glance-firm-id">
-          <span className="glance-firm-name">{MONDAY_MEMO.firmName}</span>
-          <span className="data-mono">{MONDAY_MEMO.totalPreSuitCases}</span>
-        </div>
-        <div className="glance-meta-right">
-          <span className="data-mono">{MONDAY_MEMO.dateLabel}</span>
-        </div>
-      </div>
+  const paralegalOpen = !chosenById["elena"];
+  const attorneyOpen = !chosenById["drew"];
+  const remainingSublabel =
+    paralegalOpen && attorneyOpen
+      ? "1 paralegal call · 1 attorney decision"
+      : paralegalOpen
+        ? "1 paralegal call remaining"
+        : attorneyOpen
+          ? "1 attorney decision remaining"
+          : "All Monday decisions recorded";
 
-      <div className="glance-summary-strip">
-        {MONDAY_MEMO.summaryBands.map((band) => (
+  const topbarNeedText =
+    remaining === 1
+      ? "1 needs your office today."
+      : `${remaining} need your office today.`;
+
+  const activeDrawerItem = drawerDecisionId
+    ? MONDAY_MEMO.decisions.find((d) => d.id === drawerDecisionId) ?? null
+    : null;
+
+  const recordDecision = (decisionId: string, option: DecisionOption) => {
+    setChosenById((prev) => ({
+      ...prev,
+      [decisionId]: option,
+    }));
+    trackSiteEvent("glance_decision_recorded", {
+      decision_id: decisionId,
+      option_id: option.id,
+      target_bucket: option.targetBucket,
+    });
+  };
+
+  return (
+    <>
+      <div className="glance-stage-v2" aria-label="Simulated Morning Glance">
+        <div className="glance-topbar-v2">
+          <strong className="glance-firm-name-v2">
+            {MONDAY_MEMO.firmName}{" "}
+            <span className="glance-sim-tag">(simulated firm)</span>
+          </strong>
+          <span className="glance-time">{MONDAY_MEMO.dateLabel}</span>
+        </div>
+
+        <div className="glance-ratio-row">
+          <p className="glance-ratio">
+            {MONDAY_MEMO.totalCasesCount} pre-suit matters.{" "}
+            <span className="glance-need-inline">{topbarNeedText}</span>
+          </p>
+        </div>
+
+        <div
+          className="proportion-bar"
+          role="img"
+          aria-label={`Simulated caseload breakdown: ${readyCases} ready for demand, ${handlingCases} handled by Catena, ${remaining} needing your office today`}
+        >
           <div
-            key={band.id}
-            className={
-              band.tone === "emerald"
-                ? "glance-summary-cell is-emerald"
-                : "glance-summary-cell"
+            className="prop-seg prop-ready"
+            style={{ width: `${(readyCases / MONDAY_MEMO.totalCasesCount) * 100}%` }}
+          />
+          <div
+            className="prop-seg prop-auto"
+            style={{
+              width: `${(handlingCases / MONDAY_MEMO.totalCasesCount) * 100}%`,
+            }}
+          />
+          <div
+            className="prop-seg prop-action"
+            style={{ width: `${(remaining / MONDAY_MEMO.totalCasesCount) * 100}%` }}
+          />
+        </div>
+
+        <div className="glance-body">
+          <div className="glance-metrics">
+            <div className="metric-col metric-ready">
+              <div className="metric-label">Ready for demand</div>
+              <div className="metric-value">
+                {MONDAY_MEMO.summaryBands[0].amount}
+              </div>
+              <div className="metric-count">
+                {readyCases} cases · verified medical bills
+              </div>
+              <p className="metric-note">
+                {MONDAY_MEMO.summaryBands[0].detail}
+              </p>
+            </div>
+
+            <div className="metric-col metric-auto">
+              <div className="metric-label">Catena is handling</div>
+              <div className="metric-value">
+                {MONDAY_MEMO.summaryBands[1].amount}
+              </div>
+              <div className="metric-count">
+                {handlingCases} cases · verified medical bills
+              </div>
+              <p className="metric-note">
+                {MONDAY_MEMO.summaryBands[1].detail}
+              </p>
+            </div>
+
+            <div className="metric-col metric-action">
+              <div className="metric-label">Needs your office today</div>
+              <div className="metric-value metric-value-alert">{remaining}</div>
+              <div className="metric-count">{remainingSublabel}</div>
+              <p className="metric-note">
+                {remaining === 0
+                  ? "All simulated exceptions recorded for Monday."
+                  : "Simulated firm exceptions reserved for your staff or attorney."}
+              </p>
+            </div>
+          </div>
+
+          <div className="decision-zone">
+            <div className="decision-zone-head">
+              <span className="decision-zone-label">
+                Decisions reserved for your firm today (Simulated)
+              </span>
+              {remaining < MONDAY_MEMO.decisions.length && (
+                <button
+                  type="button"
+                  className="text-action"
+                  onClick={() => setChosenById({})}
+                >
+                  Reset simulated morning
+                </button>
+              )}
+            </div>
+
+            <div className="decision-list">
+              {MONDAY_MEMO.decisions.map((item) => {
+                const chosen = chosenById[item.id];
+                const quickOption =
+                  item.options.find((o) => o.id === item.quickOptionId) ??
+                  item.options[0];
+                return (
+                  <div
+                    key={item.id}
+                    className={`decision-row ${chosen ? "is-resolved" : ""}`}
+                  >
+                    <div className="decision-main">
+                      <div className="decision-title">
+                        <strong>{item.headline}</strong>
+                        <span className="decision-owner">
+                          {item.matterCode} · {item.owner} ({item.roleClass})
+                        </span>
+                      </div>
+                      <p className="decision-desc">{item.summary}</p>
+                      {chosen && (
+                        <p className="decision-outcome">{chosen.outcome}</p>
+                      )}
+                    </div>
+                    {!chosen && (
+                      <div className="decision-actions">
+                        <button
+                          type="button"
+                          className="text-action"
+                          onClick={() => {
+                            setDrawerDecisionId(item.id);
+                            trackSiteEvent("glance_drilldown_opened", {
+                              decision_id: item.id,
+                            });
+                          }}
+                        >
+                          Inspect proof &amp; decide
+                        </button>
+                        <button
+                          type="button"
+                          className="btn-outline-sm"
+                          onClick={() => recordDecision(item.id, quickOption)}
+                        >
+                          {item.quickLabel}
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+
+        <div className="glance-footer-v2">
+          <span>
+            Simulated sample data · No real patient or client information
+          </span>
+          <Link
+            className="text-link"
+            href="/records-to-demand"
+            onClick={() =>
+              trackSiteEvent("brief_inspection_clicked", {
+                cta: "glance_open_brief",
+              })
             }
           >
-            <div className="glance-cell-label">{band.status}</div>
-            <div className="glance-cell-metric">
-              <span className="data-mono">{band.amount}</span>
-              <span>
-                in verified medical bills ·{" "}
-                <span className="data-mono">{band.count}</span>
-              </span>
-            </div>
-            <p className="glance-cell-detail">{band.detail}</p>
-          </div>
-        ))}
+            Open printable brief
+          </Link>
+        </div>
       </div>
 
-      <div className="glance-decisions-block">
-        <div className="glance-action-header">
-          <span className="glance-action-title">
-            Needs your office today (
-            <span className="data-mono">{MONDAY_MEMO.decisions.length}</span>)
-          </span>
-          <span className="glance-sample-note">{SAMPLE_TAG}</span>
-        </div>
-
-        <div className="glance-decision-list">
-          {MONDAY_MEMO.decisions.map((item) => {
-            const chosen = chosenOptions[item.id];
-            return (
-              <div
-                key={item.id}
-                className={
-                  chosen
-                    ? "glance-decision-row is-resolved"
-                    : "glance-decision-row"
-                }
-              >
-                <div>
-                  <div className="glance-row-meta">
-                    <span className="data-mono">{item.matterCode}</span>
-                    <span>{item.owner}</span>
-                  </div>
-                  <h3>{item.headline}</h3>
-                  <p className="glance-row-summary">{item.summary}</p>
+      {activeDrawerItem && (
+        <div
+          className="modal-backdrop"
+          onClick={(event) => {
+            if (event.target === event.currentTarget) closeDrawer();
+          }}
+        >
+          <aside
+            ref={drawerRef}
+            className="drawer"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="decision-drawer-title"
+          >
+            <div className="drawer-header">
+              <div>
+                <div className="drawer-kicker">
+                  {activeDrawerItem.matterCode} · {activeDrawerItem.owner} (
+                  {activeDrawerItem.roleClass})
                 </div>
-                <div>
-                  {chosen ? (
-                    <div className="drilldown-outcome">
-                      <strong>Recorded:</strong> {chosen.label}.{" "}
-                      {chosen.outcome}
-                    </div>
-                  ) : (
+                <h3 id="decision-drawer-title">{activeDrawerItem.headline}</h3>
+              </div>
+              <button
+                type="button"
+                className="drawer-close"
+                onClick={closeDrawer}
+                aria-label="Close decision drawer"
+              >
+                &times;
+              </button>
+            </div>
+
+            <div className="drawer-body">
+              <div className="decision-detail-box">
+                <div className="decision-fact">
+                  <strong>Underlying proof</strong>
+                  {activeDrawerItem.proofExcerpt}
+                </div>
+                <div className="decision-fact">
+                  <strong>Firm boundary</strong>
+                  {activeDrawerItem.firmRule}
+                </div>
+                <div className="decision-choice-row">
+                  {activeDrawerItem.options.map((opt, idx) => (
                     <button
+                      key={opt.id}
                       type="button"
-                      className="glance-drill-trigger"
+                      className={
+                        idx === 0
+                          ? "btn-primary btn-primary-sm"
+                          : "btn-outline-sm"
+                      }
                       onClick={() => {
-                        setActiveDecisionId(item.id);
-                        trackSiteEvent("glance_drilldown_opened", {
-                          decision_id: item.id,
-                        });
+                        recordDecision(activeDrawerItem.id, opt);
+                        closeDrawer();
                       }}
                     >
-                      Inspect proof &amp; decide
+                      {opt.label}
                     </button>
-                  )}
+                  ))}
                 </div>
               </div>
-            );
-          })}
+            </div>
+          </aside>
         </div>
-      </div>
-
-      <div className="glance-footer-bar">
-        <span>Morning Glance · {MONDAY_MEMO.syncLabel}</span>
-        <span className="data-mono">{MONDAY_MEMO.footerHealth}</span>
-      </div>
-    </div>
+      )}
+    </>
   );
 }
