@@ -153,14 +153,6 @@ export function HomeExperience() {
         {/* SCREEN 2: STATIC-LEGIBLE $4,200 BILL-TO-DRAFT PROOF + FULL PRE-LITIGATION SCOPE */}
         <section className="section-dark sequence-section" id="bill-to-draft">
           <div className="container">
-            <p className="intake-preface">
-              Optional upstream add-on:{" "}
-              <strong>Intake &amp; Claim Opening ($350/matter)</strong>.{" "}
-              <Link className="text-link-light" href="/founding-firms">
-                Review full founding scope
-              </Link>
-            </p>
-
             <div className="section-intro-dark section-intro-wide">
               <h2>One $4,200 bill, from rejected summary to cited draft.</h2>
               <p>
@@ -297,10 +289,11 @@ export function HomeExperience() {
               <h3>Where this sits across the full pre-litigation scope</h3>
               <p>
                 Founding firms start with five matters in Records-to-Demand,
-                with optional Intake &amp; Claim Opening. Every stage runs on AI
-                under your firm&apos;s rules, supervised by Catena operators.{" "}
+                with optional Intake &amp; Claim Opening when your firm wants
+                upstream setup included. Every stage runs on AI under your
+                firm&apos;s rules, supervised by Catena operators.{" "}
                 <Link className="text-link-light" href="/founding-firms">
-                  View founding scope &amp; intake add-on
+                  View founding program scope
                 </Link>
               </p>
             </div>
@@ -310,7 +303,7 @@ export function HomeExperience() {
               aria-label="Full Catena pre-litigation operating scope"
             >
               <li className="scope-stage scope-stage-optional">
-                <span className="scope-stage-tag">Optional · $350/matter</span>
+                <span className="scope-stage-tag">Optional stage</span>
                 <h3>Intake &amp; Claim Opening</h3>
                 <p>
                   Crash reports, coverage checks, draft limitation dates, LORs,
@@ -318,7 +311,7 @@ export function HomeExperience() {
                 </p>
               </li>
               <li className="scope-stage">
-                <span className="scope-stage-tag">Core pre-lit lane</span>
+                <span className="scope-stage-tag">Core pre-litigation</span>
                 <h3>Treatment Continuity</h3>
                 <p>
                   Zero-PHI check-ins, provider tracking, gap alerts, and firm
@@ -326,7 +319,7 @@ export function HomeExperience() {
                 </p>
               </li>
               <li className="scope-stage">
-                <span className="scope-stage-tag">Core pre-lit lane</span>
+                <span className="scope-stage-tag">Core pre-litigation</span>
                 <h3>Records &amp; Itemized-Bill Audit</h3>
                 <p>
                   Provider follow-ups, bare-summary rejection, and
@@ -334,7 +327,7 @@ export function HomeExperience() {
                 </p>
               </li>
               <li className="scope-stage">
-                <span className="scope-stage-tag">Core pre-lit lane</span>
+                <span className="scope-stage-tag">Core pre-litigation</span>
                 <h3>Attorney-Ready Demand</h3>
                 <p>
                   Page-cited chronology, verified specials, numbered exhibits,
@@ -762,12 +755,12 @@ export function HomeExperience() {
               <div className="adoption-head">
                 <h2>A case manager leaves. The operating record does not.</h2>
                 <Link className="text-link" href="/founding-firms">
-                  Review scope, extras, and acceptance rules
+                  Review founding terms &amp; pricing
                 </Link>
               </div>
               <p className="pricing-anchor">
                 <strong>
-                  Five founding matters · $1,000 fixed base per matter · billed
+                  Five founding matters · fixed per-matter terms · billed
                   30/30/40 on earned milestones · no automatic renewal ·
                   provider copy fees pass through at cost.
                 </strong>{" "}

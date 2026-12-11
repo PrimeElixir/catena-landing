@@ -146,6 +146,14 @@ test("Redesigned homepage, proof components, and CSS pass legal and anti-overcla
 
   const boundariesSrc = readRepoFile("src/data/boundaries.ts");
   assert.ok(boundariesSrc.includes(CANONICAL_ZERO_PHI_SMS.fullText));
+
+  const homeSrc = readRepoFile("src/components/HomeExperience.tsx");
+  const homepageDataSrc = readRepoFile("src/data/homepage.ts");
+  for (const src of [homeSrc, homepageDataSrc]) {
+    assert.equal(src.includes("$350"), false, "Homepage should not list intake price");
+    assert.equal(src.includes("$1,000"), false, "Homepage should not list founding base price");
+    assert.equal(/add-on/i.test(src), false, "Homepage should not use 'add-on' wording");
+  }
 });
 
 test("QR and mailer attribution keys (qr_batch, qr_firm, r, ref) survive route navigation in sessionStorage", async () => {
