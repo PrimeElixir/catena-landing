@@ -10,6 +10,7 @@ import {
   buildHomepageJsonLd,
 } from "../src/data/homepage.ts";
 import {
+  ALDER_CREEK_14_LINES,
   MATTER_2048_AUGUST_28_BRIDGE,
   MATTER_2048_PROOF,
   MATTER_2048_TOTALS,
@@ -37,6 +38,13 @@ test("Matter #2048 single-source specials arithmetic and Briarwood PT 13-date st
   assert.equal(strip.filter((v) => v.kind === "admin").length, 1);
   assert.equal(strip.filter((v) => v.kind === "gap").length, 1);
   assert.equal(strip.find((v) => v.kind === "gap")?.date, "07/19");
+
+  assert.equal(ALDER_CREEK_14_LINES.length, 14);
+  assert.equal(
+    ALDER_CREEK_14_LINES.reduce((sum, line) => sum + line.cents, 0),
+    420000,
+    "Alder Creek 14 itemized lines must sum to exactly $4,200.00",
+  );
 });
 
 test("Morning Glance counter transitions only increment Ready for demand on Drew July 31 cutoff", () => {

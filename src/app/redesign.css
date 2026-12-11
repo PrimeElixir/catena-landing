@@ -876,10 +876,86 @@ body {
   border-color: #5EEAD4;
 }
 
-.trail-extract-rows {
+.trail-ledger-viewport {
+  position: relative;
+  height: 104px;
+  overflow: hidden;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.trail-ledger-viewport.has-top-fade::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 18px;
+  background: linear-gradient(
+    to bottom,
+    rgba(19, 43, 74, 0.92) 0%,
+    rgba(19, 43, 74, 0) 100%
+  );
+  pointer-events: none;
+  z-index: 2;
+}
+
+.trail-ledger-track {
   display: flex;
   flex-direction: column;
+  will-change: transform;
+  transition: transform 195ms var(--ease-editorial);
+}
+
+.trail-ledger-line {
+  height: 26px;
+  display: grid;
+  grid-template-columns: 14px 36px 46px minmax(0, 1fr) auto;
+  align-items: center;
   gap: 5px;
+  font-size: 0.75rem;
+  color: #94A3B8;
+  opacity: 0.28;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  transition: opacity 160ms var(--ease-editorial),
+    color 160ms var(--ease-editorial),
+    background-color 160ms var(--ease-editorial);
+}
+
+.trail-ledger-line.is-matched {
+  opacity: 1;
+  color: #E2E8F0;
+}
+
+.trail-ledger-line.is-latest {
+  background: rgba(94, 234, 212, 0.12);
+  border-radius: 4px;
+}
+
+.trail-ledger-check {
+  color: #5EEAD4;
+  font-weight: 800;
+  font-size: 0.76rem;
+  text-align: center;
+}
+
+.trail-ledger-date {
+  font-variant-numeric: tabular-nums;
+  color: #94A3B8;
+  font-size: 0.72rem;
+}
+
+.trail-ledger-code {
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  color: #A5B4FC;
+  font-size: 0.72rem;
+}
+
+.trail-ledger-desc {
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .trail-extract-row {
@@ -889,23 +965,6 @@ body {
   gap: 8px;
   font-size: 0.79rem;
   color: #CBD5E1;
-  padding-bottom: 5px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-  opacity: 0.32;
-  transition: opacity 220ms var(--ease-editorial);
-}
-
-.trail-extract-row.is-unlocked {
-  opacity: 1;
-}
-
-.trail-extract-row:last-child {
-  border-bottom: 0;
-  padding-bottom: 0;
-}
-
-.trail-extract-label {
-  min-width: 0;
 }
 
 .trail-extract-amt {
@@ -915,7 +974,7 @@ body {
 }
 
 .trail-extract-total {
-  padding-top: 4px;
+  padding-top: 2px;
   color: #5EEAD4;
   font-weight: 700;
 }
@@ -5025,6 +5084,8 @@ body {
   .trail-cue-arrow,
   .trail-cite-chip,
   .trail-tick,
+  .trail-ledger-track,
+  .trail-ledger-line,
   .trail-amount-strike::after {
     transition: none;
   }

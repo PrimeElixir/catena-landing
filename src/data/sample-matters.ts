@@ -112,6 +112,32 @@ export const MONDAY_MEMO = {
   ],
 };
 
+export interface AlderCreekExtractLine {
+  lineNo: number;
+  date: string;
+  code: string;
+  label: string;
+  cents: number;
+  amount: string;
+}
+
+export const ALDER_CREEK_14_LINES: readonly AlderCreekExtractLine[] = [
+  { lineNo: 1, date: "04/12", code: "99204", label: "Initial ortho eval", cents: 48500, amount: "$485.00" },
+  { lineNo: 2, date: "04/12", code: "72050", label: "Cervical X-rays", cents: 21000, amount: "$210.00" },
+  { lineNo: 3, date: "04/12", code: "72110", label: "Lumbar X-rays", cents: 21500, amount: "$215.00" },
+  { lineNo: 4, date: "04/12", code: "L0120", label: "Cervical collar", cents: 8500, amount: "$85.00" },
+  { lineNo: 5, date: "05/08", code: "99214", label: "MRI review", cents: 33000, amount: "$330.00" },
+  { lineNo: 6, date: "05/08", code: "L0625", label: "Lumbar orthosis", cents: 14000, amount: "$140.00" },
+  { lineNo: 7, date: "05/29", code: "99214", label: "Ortho follow-up", cents: 33000, amount: "$330.00" },
+  { lineNo: 8, date: "06/05", code: "99213", label: "Pre-proc. consult", cents: 21500, amount: "$215.00" },
+  { lineNo: 9, date: "06/12", code: "64493", label: "Facet inj. L4-L5", cents: 84000, amount: "$840.00" },
+  { lineNo: 10, date: "06/12", code: "+64494", label: "Facet inj. L5-S1", cents: 38000, amount: "$380.00" },
+  { lineNo: 11, date: "06/12", code: "J3301", label: "Triamcinolone x4", cents: 9500, amount: "$95.00" },
+  { lineNo: 12, date: "06/26", code: "99214", label: "Post-inj. check", cents: 33000, amount: "$330.00" },
+  { lineNo: 13, date: "07/14", code: "99214", label: "Progress exam", cents: 33000, amount: "$330.00" },
+  { lineNo: 14, date: "07/28", code: "99213", label: "Discharge exam", cents: 21500, amount: "$215.00" },
+];
+
 export interface LedgerExcerptRow {
   dos: string;
   code: string;

@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { ProofDrawerTab } from "@/components/proof/ProofDrawer";
+import { ALDER_CREEK_14_LINES } from "@/data/sample-matters";
 import { trackSiteEvent } from "@/lib/posthog";
 
 type TrailPhase = "resting" | "s1_arrive" | "s1_reject" | "s2_itemize" | "s3_cite";
@@ -14,18 +15,11 @@ interface BillTrailSequenceProps {
   ) => void;
 }
 
-const ITEMIZED_GROUPS = [
-  { label: "04/12 Eval, X-rays & bracing (99204)", amount: "$995.00", unlockAt: 4 },
-  { label: "06/12 Facet injections (64493, +64494, J3301)", amount: "$1,315.00", unlockAt: 9 },
-  { label: "05/08 to 07/28 Follow-ups & L0625 orthosis", amount: "$1,890.00", unlockAt: 14 },
-] as const;
+const VISIBLE_LEDGER_ROWS = 4;
+const LEDGER_ROW_HEIGHT_PX = 26;
 
-const TOTAL_STEPS = [
-  0, 240, 485, 740, 995, 1260, 1525, 1790, 2050, 2310, 2685, 3060, 3440, 3820, 4200,
-] as const;
-
-function formatUsd(dollars: number): string {
-  return `$${dollars.toLocaleString("en-US", {
+function formatUsdFromCents(cents: number): string {
+  return `$${(cents / 100).toLocaleString("en-US", {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
   })}`;
@@ -131,7 +125,17 @@ export function BillTrailSequence({ onOpenProof }: BillTrailSequenceProps) {
   const p3Dimmed = phase === "s1_arrive" || phase === "s1_reject" || phase === "s2_itemize";
   const showVerifiedTag = phase === "resting" || phase === "s3_cite" || (phase === "s2_itemize" && matchedLines >= 14);
   const chipLanded = phase === "resting" || phase === "s3_cite";
-  const displayedTotal = formatUsd(TOTAL_STEPS[Math.min(14, Math.max(0, matchedLines))]);
+  const clampedMatched = Math.min(
+    ALDER_CREEK_14_LINES.length,
+    Math.max(0, matchedLines),
+  );
+  const runningCents = ALDER_CREEK_14_LINES.slice(0, clampedMatched).reduce(
+    (sum, line) => sum + line.cents,
+    0,
+  );
+  const displayedTotal = formatUsdFromCents(runningCents);
+  const scrollIndex = Math.max(0, clampedMatched - VISIBLE_LEDGER_ROWS);
+  const trackOffsetPx = scrollIndex * LEDGER_ROW_HEIGHT_PX;
 
   const handleCardOpen = (
     tab: ProofDrawerTab,
@@ -214,38 +218,53 @@ export function BillTrailSequence({ onOpenProof }: BillTrailSequenceProps) {
               className="trail-ticks"
               aria-hidden="true"
             >
-              {Array.from({ length: 14 }, (_, idx) => {
-                const filled = idx < matchedLines;
+              {ALDER_CREEK_14_LINES.map((line, idx) => {
+                const filled = idx < clampedMatched;
                 return (
                   <span
-                    key={idx}
+                    key={line.lineNo}
                     className={`trail-tick${filled ? " is-filled" : ""}`}
                   />
                 );
               })}
             </span>
 
-            <span className="trail-extract-rows">
-              {ITEMIZED_GROUPS.map((group) => {
-                const unlocked = phase === "resting" || phase === "s3_cite" || matchedLines >= group.unlockAt;
-                return (
-                  <span
-                    key={group.label}
-                    className={`trail-extract-row${unlocked ? " is-unlocked" : ""}`}
-                  >
-                    <span className="trail-extract-label">{group.label}</span>
-                    <strong className="trail-extract-amt">{group.amount}</strong>
-                  </span>
-                );
-              })}
-              <span className="trail-extract-row trail-extract-total is-unlocked">
-                <span>
-                  {matchedLines === 14
-                    ? "14 of 14 matched"
-                    : `${matchedLines} of 14 matched`}
-                </span>
-                <strong className="trail-extract-amt">{displayedTotal}</strong>
+            <span
+              className={`trail-ledger-viewport${scrollIndex > 0 ? " has-top-fade" : ""}`}
+            >
+              <span
+                className="trail-ledger-track"
+                style={{ transform: `translateY(-${trackOffsetPx}px)` }}
+              >
+                {ALDER_CREEK_14_LINES.map((line, idx) => {
+                  const matched = idx < clampedMatched;
+                  const isLatest =
+                    phase === "s2_itemize" && idx === clampedMatched - 1;
+                  return (
+                    <span
+                      key={line.lineNo}
+                      className={`trail-ledger-line${matched ? " is-matched" : ""}${isLatest ? " is-latest" : ""}`}
+                    >
+                      <span className="trail-ledger-check" aria-hidden="true">
+                        {matched ? "✓" : "·"}
+                      </span>
+                      <span className="trail-ledger-date">{line.date}</span>
+                      <span className="trail-ledger-code">{line.code}</span>
+                      <span className="trail-ledger-desc">{line.label}</span>
+                      <strong className="trail-extract-amt">{line.amount}</strong>
+                    </span>
+                  );
+                })}
               </span>
+            </span>
+
+            <span className="trail-extract-row trail-extract-total is-unlocked">
+              <span>
+                {clampedMatched === ALDER_CREEK_14_LINES.length
+                  ? "14 of 14 matched"
+                  : `${clampedMatched} of 14 matched`}
+              </span>
+              <strong className="trail-extract-amt">{displayedTotal}</strong>
             </span>
           </span>
 
