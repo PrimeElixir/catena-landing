@@ -8,18 +8,26 @@ import { CONTACT_EMAIL } from "@/lib/booking";
 import { trackSiteEvent } from "@/lib/posthog";
 
 const PRIMARY_NAV = [
+  { href: "/#bill-to-draft", label: "How it works" },
+  { href: "/#roles", label: "By role" },
   { href: "/records-to-demand", label: "Records-to-Demand" },
   { href: "/security", label: "Security & Governance" },
   { href: "/founding-firms", label: "Founding Program" },
 ] as const;
 
-const FOOTER_LINKS = [
+const PLATFORM_FOOTER_LINKS = [
   { href: "/records-to-demand", label: "Records-to-Demand brief" },
-  { href: "/founding-firms", label: "Founding Program" },
-  { href: "/hiring", label: "Paralegal capacity" },
   { href: "/coexistence", label: "Works with your stack" },
-  { href: "/security", label: "Security & governance" },
-  { href: "/demo/catenamonday", label: "3-min walkthrough: Ninety seconds on Monday" },
+  {
+    href: "/demo/catenamonday",
+    label: "3-min walkthrough: Ninety seconds on Monday",
+  },
+  { href: "/hiring", label: "Keep five files moving while you hire" },
+] as const;
+
+const GOVERNANCE_FOOTER_LINKS = [
+  { href: "/security", label: "Security & Governance" },
+  { href: "/founding-firms", label: "Founding Program" },
   { href: "/conversation", label: "Book a conversation" },
   { href: "/privacy", label: "Website privacy" },
 ] as const;
@@ -35,6 +43,38 @@ export function isBareDemoPath(pathname: string | null): boolean {
 }
 
 export { Arrow };
+
+function BrandMark({ size = 26 }: { size?: number }) {
+  return (
+    <svg
+      className="brand-mark"
+      width={size}
+      height={size}
+      viewBox="0 0 26 26"
+      fill="none"
+      aria-hidden="true"
+    >
+      <rect
+        x="2.5"
+        y="6.5"
+        width="12.5"
+        height="13"
+        rx="6.25"
+        stroke="currentColor"
+        strokeWidth="2.2"
+      />
+      <rect
+        x="11"
+        y="6.5"
+        width="12.5"
+        height="13"
+        rx="6.25"
+        stroke="#4F46E5"
+        strokeWidth="2.2"
+      />
+    </svg>
+  );
+}
 
 export function SiteHeader() {
   const pathname = usePathname();
@@ -53,9 +93,9 @@ export function SiteHeader() {
       const el = headerRef.current;
       if (!el) return;
       setScrolled(window.scrollY > 12);
-      const headerHeight = el.offsetHeight || 70;
+      const headerHeight = el.offsetHeight || 72;
       const probeY = Math.max(10, headerHeight - 4);
-      const bands = document.querySelectorAll(".band-obsidian");
+      const bands = document.querySelectorAll(".band-obsidian, .section-dark");
       let overDark = false;
       for (const band of bands) {
         const rect = band.getBoundingClientRect();
@@ -91,8 +131,8 @@ export function SiteHeader() {
     <header ref={headerRef} className={headerCls} id="site-header">
       <div className="container header-inner">
         <Link href="/" className="brand-wordmark" aria-label="Catena Home">
-          <span>CATENA</span>
-          <span className="brand-os">OS</span>
+          <BrandMark size={26} />
+          <span className="brand-name-text">Catena</span>
         </Link>
 
         <nav aria-label="Primary navigation">
@@ -124,7 +164,7 @@ export function SiteHeader() {
               })
             }
           >
-            Book a matter walkthrough
+            Book a walkthrough
           </Link>
           <button
             type="button"
@@ -172,7 +212,7 @@ export function SiteHeader() {
             });
           }}
         >
-          Book a matter walkthrough
+          Book a 15-minute walkthrough
         </Link>
       </div>
     </header>
@@ -186,33 +226,37 @@ export function SiteFooter() {
   return (
     <footer className="site-footer no-print">
       <div className="container">
-        <div className="footer-grid">
-          <div>
-            <Link href="/" className="brand-wordmark">
-              <span>CATENA</span>
-              <span className="brand-os">OS</span>
+        <div className="footer-grid-v2">
+          <div className="footer-brand-v2">
+            <Link href="/" className="brand-wordmark" aria-label="Catena Home">
+              <BrandMark size={24} />
+              <span className="brand-name-text">Catena</span>
             </Link>
-            <p
-              className="muted"
-              style={{
-                marginTop: "0.65rem",
-                fontSize: "var(--text-sm)",
-                maxWidth: "36ch",
-              }}
-            >
-              AI-native pre-litigation operations for plaintiff personal injury
-              law firms. Operated by Prime Elixir LLC d/b/a Catena (
-              <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>).
+            <p className="footer-brand-desc">
+              Managed pre-litigation operations for plaintiff injury firms.
             </p>
+            <a className="footer-email-link" href={`mailto:${CONTACT_EMAIL}`}>
+              {CONTACT_EMAIL}
+            </a>
           </div>
 
-          <ul className="footer-links">
-            {FOOTER_LINKS.map((item) => (
-              <li key={item.href}>
-                <Link href={item.href}>{item.label}</Link>
-              </li>
+          <div className="footer-col-v2">
+            <div className="footer-col-title">Platform</div>
+            {PLATFORM_FOOTER_LINKS.map((item) => (
+              <Link key={item.href} href={item.href}>
+                {item.label}
+              </Link>
             ))}
-          </ul>
+          </div>
+
+          <div className="footer-col-v2">
+            <div className="footer-col-title">Governance &amp; Adoption</div>
+            {GOVERNANCE_FOOTER_LINKS.map((item) => (
+              <Link key={item.href} href={item.href}>
+                {item.label}
+              </Link>
+            ))}
+          </div>
         </div>
 
         <div className="footer-legal">

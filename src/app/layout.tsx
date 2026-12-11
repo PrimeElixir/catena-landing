@@ -1,26 +1,21 @@
 import type { Metadata } from "next";
-import { Newsreader, IBM_Plex_Sans, JetBrains_Mono } from "next/font/google";
+import { Newsreader, Plus_Jakarta_Sans } from "next/font/google";
 import { SiteHeader, SiteFooter } from "@/components/Site";
 import "./globals.css";
+import "./redesign.css";
 
 const newsreader = Newsreader({
   subsets: ["latin"],
   weight: ["400", "500"],
+  style: ["normal", "italic"],
   variable: "--font-serif",
   display: "swap",
 });
 
-const ibmPlexSans = IBM_Plex_Sans({
+const plusJakartaSans = Plus_Jakarta_Sans({
   subsets: ["latin"],
-  weight: ["400", "600"],
+  weight: ["400", "500", "600", "700"],
   variable: "--font-sans",
-  display: "swap",
-});
-
-const jetbrainsMono = JetBrains_Mono({
-  subsets: ["latin"],
-  weight: ["400", "500"],
-  variable: "--font-mono",
   display: "swap",
 });
 
@@ -33,7 +28,7 @@ export const metadata: Metadata = {
     template: "%s | Catena",
   },
   description:
-    "Catena runs the pre-lit work. You choose the matters. From treatment continuity through itemized billing verification to an attorney-ready demand package in your firm's format.",
+    "Managed pre-litigation operations for plaintiff injury firms. AI that works under your firm's rules, supervised by Catena operators, carries intake, treatment tracking, records, itemized bills and demand prep alongside the case system you already use.",
   alternates: { canonical: "/" },
   openGraph: {
     type: "website",
@@ -42,7 +37,7 @@ export const metadata: Metadata = {
     url: "https://www.catenaos.com",
     title: "Catena | Pre-Litigation Operations for Plaintiff Personal Injury Firms",
     description:
-      "Catena runs the pre-lit work you entrust to us: treatment continuity, itemized bill reconciliation, and attorney-ready demand preparation alongside your existing stack.",
+      "Managed pre-litigation operations for plaintiff injury firms. Your pre-lit files keep moving. Only the decisions reach your desk.",
     images: [
       {
         url: "/catena-social.png",
@@ -52,7 +47,13 @@ export const metadata: Metadata = {
       },
     ],
   },
-  twitter: { card: "summary_large_image" },
+  twitter: {
+    card: "summary_large_image",
+    title: "Catena | Pre-Litigation Operations for Plaintiff Personal Injury Firms",
+    description:
+      "Managed pre-litigation operations for plaintiff injury firms. Your pre-lit files keep moving. Only the decisions reach your desk.",
+    images: ["/catena-social.png"],
+  },
   robots: isPublicRelease
     ? { index: true, follow: true }
     : { index: false, follow: false },
@@ -66,7 +67,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${newsreader.variable} ${ibmPlexSans.variable} ${jetbrainsMono.variable}`}
+      className={`${newsreader.variable} ${plusJakartaSans.variable}`}
       suppressHydrationWarning
     >
       <body suppressHydrationWarning>

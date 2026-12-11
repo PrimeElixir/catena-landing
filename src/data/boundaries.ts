@@ -6,15 +6,14 @@ export const BOUNDARIES = {
     description:
       "Firm-configured factual SMS or email check-ins include no medical or provider details and link to an encrypted dynamic form for structured treatment updates. Free-text replies go straight to firm staff. At the agreed missed-response threshold, Catena prepares a call brief and your firm makes the call.",
     smsPrompt:
-      "Mercer & Thorne: We sent a quick check-in for your file. Open your secure link: portal.mercerthorne.com/c/9k2p",
-    formUrl: "portal.mercerthorne.com/c/9k2p · Encrypted Form",
+      "We sent a quick check-in for your file. Open your secure link: portal.mercerthorne.com/c/9k2p",
+    formUrl: "portal.mercerthorne.com/c/9k2p",
     formFields: [
       { label: "Treating provider", value: "Briarwood Physical Therapy" },
       { label: "Dates attended recently", value: "Jun 24, Jul 1" },
       { label: "Next scheduled appointment", value: "Jul 8" },
     ],
-    freeTextEscalation:
-      "My doctor mentioned epidural injections or missed appointments this week. Should I wait or schedule?",
+    freeTextEscalation: "Can I switch chiropractors before my MRI?",
     workedExample: [
       {
         id: "routine",

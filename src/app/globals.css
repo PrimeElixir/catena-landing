@@ -1,34 +1,39 @@
-/* Design tokens & Monochrome Architectural Styles for Catena OS */
-/* Fonts: Newsreader (400, 500), IBM Plex Sans (400, 600), JetBrains Mono (400, 500) via next/font/google on <html> */
+/* Design tokens & Stripe Daylight + Finch Midnight Navy Styles for Catena */
+/* Fonts: Newsreader (400, 500) and Plus Jakarta Sans (400, 500, 600, 700) via next/font/google on <html> */
 
 :root {
-  /* Crisp Cool Gallery White Surfaces (No warm cream/beige) */
-  --bg-paper: #F8F9FA;
-  --bg-paper-alt: #EFF1F4;
-  --bg-horizon-mist: #E8ECEF;
+  /* Crisp Stripe Daylight Surfaces (No warm cream/beige) */
+  --bg-paper: #FFFFFF;
+  --bg-paper-alt: #F6F9FC;
+  --bg-horizon-mist: #EEF2F7;
   --bg-sheet: #FFFFFF;
-  --border-hairline: #D8DDE3;
-  --border-strong: #BFC6CF;
-  --ink-primary: #0E1116;
-  --ink-muted: #373B42;
+  --border-hairline: #E2E8F0;
+  --border-strong: #CBD5E1;
+  --ink-primary: #0A2540;
+  --ink-muted: #425466;
 
-  /* Pure Matte Carbon Dark Surfaces */
-  --bg-obsidian: #0E1116;
-  --bg-obsidian-raised: #161B22;
-  --border-obsidian: #2A313C;
-  --ink-on-dark: #F8F9FA;
-  --ink-on-dark-muted: #C4C9D2;
+  /* Finch Midnight Navy Dark Surfaces */
+  --bg-obsidian: #0A2540;
+  --bg-obsidian-raised: #122B4A;
+  --border-obsidian: rgba(255, 255, 255, 0.14);
+  --ink-on-dark: #FFFFFF;
+  --ink-on-dark-muted: #ADBDCC;
+
+  /* Brand Accent (Royal Indigo) */
+  --accent: #4F46E5;
+  --accent-hover: #4338CA;
+  --accent-dark-surface: #818CF8;
 
   /* /demo/catenamonday Cinema Theater Surface */
   --bg-cinema: #090D16;
 
-  /* Semantic Status Tokens (Strictly inside data artifacts only) */
-  --status-verified: #146C43;
-  --status-verified-on-dark: #4ADE80;
-  --status-verified-tint: #EEF6F2;
-  --status-alert: #B42318;
-  --status-alert-on-dark: #F87171;
-  --status-alert-tint: #FDF2F2;
+  /* Semantic Status Tokens (Strictly inside product/data artifacts only) */
+  --status-verified: #0D9488;
+  --status-verified-on-dark: #5EEAD4;
+  --status-verified-tint: #F0FDFA;
+  --status-alert: #DC4C2E;
+  --status-alert-on-dark: #FCA5A5;
+  --status-alert-tint: #FFF7F5;
 
   /* Artifact aliases (mapped strictly to data states) */
   --emerald: var(--status-verified);
@@ -42,15 +47,15 @@
   --terracotta-tint: var(--status-alert-tint);
 
   /* High-Legibility 3-Size Body Scale (Hero H1 & Nav Wordmark Exempt) */
-  --text-heading: clamp(2rem, 3.2vw, 2.75rem);
+  --text-heading: clamp(1.85rem, 2.85vw, 2.5rem);
   --text-body: 1.0625rem;
-  --text-sm: 0.9375rem;
+  --text-sm: 0.875rem;
   --text-mono: 0.875rem;
 
-  /* Sharp Architectural Geometry & Motion */
-  --radius-sharp: 3px;
-  --container-max: 1200px;
-  --gutter: clamp(1.25rem, 3.5vw, 2.75rem);
+  /* Crisp Modern Geometry & Motion */
+  --radius-sharp: 8px;
+  --container-max: 1180px;
+  --gutter: clamp(1rem, 3vw, 1.5rem);
   --ease-editorial: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
@@ -98,12 +103,13 @@ textarea {
 }
 
 :focus-visible {
-  outline: 2px solid var(--ink-primary);
+  outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
 
-.band-obsidian :focus-visible {
-  outline-color: var(--bg-sheet);
+.band-obsidian :focus-visible,
+.section-dark :focus-visible {
+  outline-color: var(--accent-dark-surface);
 }
 
 .skip-link {
@@ -136,14 +142,14 @@ textarea {
   border: 0;
 }
 
-/* Data-only Monospace Class (Strictly for real citations, currency, IDs, dates, status codes) */
+/* Tabular Data Class (Plus Jakarta Sans tabular-nums; strict 2-font system) */
 .data-mono {
-  font-family: var(--font-mono), ui-monospace, SFMono-Regular, monospace;
+  font-family: var(--font-sans), -apple-system, BlinkMacSystemFont, sans-serif;
   font-size: var(--text-mono);
-  font-weight: 400;
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
   letter-spacing: -0.01em;
-  color: #262A30;
+  color: var(--ink-primary);
 }
 
 .band-obsidian .data-mono {
@@ -151,7 +157,7 @@ textarea {
 }
 
 .band-obsidian .binder-sheet .data-mono {
-  color: #262A30;
+  color: var(--ink-primary);
 }
 
 .num-tabular {
@@ -214,7 +220,7 @@ textarea {
 }
 
 .band-obsidian .binder-sheet .segmented-control button[aria-selected="true"] {
-  background-color: var(--ink-primary);
+  background-color: var(--accent);
   color: var(--bg-sheet);
 }
 
@@ -250,23 +256,25 @@ textarea {
   color: var(--ink-muted);
 }
 
-/* Header / Single-Line Adaptive Monochrome Navigation */
+/* Header / Single-Line Adaptive Navigation */
 .site-header {
   position: sticky;
   top: 0;
-  z-index: 50;
-  background-color: #F8F9FA;
+  z-index: 100;
+  background-color: rgba(255, 255, 255, 0.96);
+  backdrop-filter: blur(10px);
   border-bottom: 1px solid transparent;
+  transition: background-color 180ms var(--ease-editorial), border-color 180ms var(--ease-editorial);
 }
 
 .site-header.is-scrolled {
-  background-color: #F8F9FA;
+  background-color: rgba(255, 255, 255, 0.96);
   border-bottom-color: var(--border-hairline);
 }
 
 .site-header.is-dark-band,
 .site-header.is-scrolled.is-dark-band {
-  background-color: #0E1116;
+  background-color: rgba(10, 37, 64, 0.96);
   border-bottom-color: var(--border-obsidian);
   color: var(--ink-on-dark);
 }
@@ -276,18 +284,18 @@ textarea {
   align-items: center;
   justify-content: space-between;
   gap: 1.5rem;
-  min-height: 4.35rem;
+  min-height: 4.5rem;
 }
 
 .brand-wordmark {
   display: inline-flex;
-  align-items: baseline;
-  gap: 0.45rem;
+  align-items: center;
+  gap: 0.625rem;
   text-decoration: none;
   font-family: var(--font-sans), -apple-system, BlinkMacSystemFont, sans-serif;
-  font-size: 1.25rem;
-  font-weight: 600;
-  letter-spacing: 0.09em;
+  font-size: 1.1875rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
   color: var(--ink-primary);
   flex-shrink: 0;
 }
@@ -296,22 +304,10 @@ textarea {
   color: var(--ink-on-dark);
 }
 
-.brand-os {
-  font-family: var(--font-mono), ui-monospace, SFMono-Regular, monospace;
-  font-size: var(--text-sm);
-  font-weight: 500;
-  color: var(--ink-muted);
-  letter-spacing: 0.04em;
-}
-
-.site-header.is-dark-band .brand-os {
-  color: var(--ink-on-dark-muted);
-}
-
 .nav-links {
   display: flex;
   align-items: center;
-  gap: clamp(1rem, 2vw, 2rem);
+  gap: clamp(1rem, 1.8vw, 1.5rem);
   list-style: none;
   margin: 0;
   padding: 0;
@@ -319,19 +315,19 @@ textarea {
 
 .nav-links a {
   font-size: var(--text-sm);
-  font-weight: 400;
+  font-weight: 500;
   color: var(--ink-muted);
   text-decoration: none;
   white-space: nowrap;
   padding-block: 0.25rem;
   border-bottom: 1px solid transparent;
-  transition: border-color 160ms var(--ease-editorial);
+  transition: color 160ms var(--ease-editorial), border-color 160ms var(--ease-editorial);
 }
 
 .nav-links a:hover,
 .nav-links a[aria-current="page"] {
   color: var(--ink-primary);
-  border-bottom-color: var(--ink-primary);
+  border-bottom-color: var(--accent);
 }
 
 .site-header.is-dark-band .nav-links a {
@@ -341,7 +337,7 @@ textarea {
 .site-header.is-dark-band .nav-links a:hover,
 .site-header.is-dark-band .nav-links a[aria-current="page"] {
   color: var(--ink-on-dark);
-  border-bottom-color: var(--ink-on-dark);
+  border-bottom-color: var(--accent-dark-surface);
 }
 
 .nav-actions {
@@ -558,14 +554,14 @@ p {
 .text-link-quiet {
   font-size: var(--text-sm);
   font-weight: 600;
-  color: var(--ink-primary);
+  color: var(--accent);
   text-decoration: underline;
   text-underline-offset: 4px;
   transition: color 160ms var(--ease-editorial), opacity 160ms var(--ease-editorial);
 }
 
 .text-link-quiet:hover {
-  opacity: 0.72;
+  color: var(--accent-hover);
 }
 
 .band-obsidian .text-link-quiet {
@@ -573,61 +569,66 @@ p {
 }
 
 .band-obsidian .text-link-quiet:hover {
-  opacity: 0.78;
+  opacity: 0.82;
 }
 
 .band-obsidian .binder-sheet .text-link-quiet {
-  color: var(--ink-primary);
+  color: var(--accent);
 }
 
 .band-obsidian .binder-sheet .text-link-quiet:hover {
-  opacity: 0.72;
+  color: var(--accent-hover);
 }
 
-/* Primary Buttons (Pure Matte Monochrome) */
+/* Primary Buttons (Royal Indigo on Light, Crisp White on Dark) */
 .btn-primary {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
-  background-color: var(--ink-primary);
-  color: var(--bg-paper);
-  border: 1px solid var(--ink-primary);
+  background-color: var(--accent);
+  color: #FFFFFF;
+  border: 1px solid var(--accent);
   border-radius: var(--radius-sharp);
-  padding: 0.85rem 1.5rem;
-  font-size: var(--text-sm);
+  padding: 0.78rem 1.38rem;
+  font-size: var(--text-body);
   font-weight: 600;
   text-decoration: none;
   cursor: pointer;
   white-space: nowrap;
-  transition: background-color 180ms var(--ease-editorial), border-color 180ms var(--ease-editorial), color 180ms var(--ease-editorial);
+  transition: background-color 180ms var(--ease-editorial), border-color 180ms var(--ease-editorial), transform 180ms var(--ease-editorial);
 }
 
 .btn-primary:hover {
-  background-color: #272A30;
-  border-color: #272A30;
-  color: var(--bg-sheet);
+  background-color: var(--accent-hover);
+  border-color: var(--accent-hover);
+  color: #FFFFFF;
+  transform: translateY(-1px);
 }
 
 .btn-primary:disabled {
   opacity: 0.55;
   cursor: not-allowed;
+  transform: none;
 }
 
 .btn-primary-sm {
-  padding: 0.55rem 1.05rem;
+  font-size: var(--text-sm);
+  padding: 0.56rem 1rem;
 }
 
-.band-obsidian .btn-primary {
-  background-color: var(--bg-sheet);
-  color: var(--bg-obsidian);
-  border-color: var(--bg-sheet);
+.band-obsidian .btn-primary,
+.section-dark .btn-primary {
+  background-color: #FFFFFF;
+  color: var(--ink-primary);
+  border-color: #FFFFFF;
 }
 
-.band-obsidian .btn-primary:hover {
-  background-color: #E4E4E2;
-  border-color: #E4E4E2;
-  color: var(--bg-obsidian);
+.band-obsidian .btn-primary:hover,
+.section-dark .btn-primary:hover {
+  background-color: #EEF2FF;
+  border-color: #EEF2FF;
+  color: var(--ink-primary);
 }
 
 .btn-secondary {
@@ -697,7 +698,7 @@ p {
 }
 
 .segmented-control button[aria-selected="true"] {
-  background-color: var(--ink-primary);
+  background-color: var(--accent);
   color: var(--bg-sheet);
 }
 

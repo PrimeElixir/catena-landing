@@ -8,6 +8,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/hiring",
     "/coexistence",
     "/security",
+    "/demo/catenamonday",
     "/conversation",
     "/privacy",
   ].map((path) => ({ url: `https://www.catenaos.com${path}` }));

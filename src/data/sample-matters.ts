@@ -13,7 +13,10 @@ export const MONDAY_MEMO = {
   isSimulated: true,
   firmName: "Mercer & Thorne Injury Law",
   totalPreSuitCases: "200 pre-suit cases (simulated)",
-  dateLabel: "Monday, October 5, 7:02 AM",
+  totalCasesCount: 200,
+  baseReadyCount: 38,
+  baseHandlingCount: 160,
+  dateLabel: "Monday, 7:02 AM",
   syncLabel: "Simulated firm workflow · portable status and packet handoff",
   footerHealth: "All 200 simulated matters current",
   summaryBands: [
@@ -23,72 +26,86 @@ export const MONDAY_MEMO = {
       status: "Ready for demand",
       amount: "$412,840",
       count: "38 cases",
-      detail: "All clinical records and itemized bills reconciled against visits.",
+      detail: "Clinical notes and itemized bills reconciled to visits.",
     },
     {
       id: "chasing",
       tone: "neutral",
-      status: "Catena is chasing",
+      status: "Catena is handling",
       amount: "$1,486,320",
       count: "160 cases",
       detail:
-        "Scheduled follow-ups and retrieval running. No staff action needed today.",
+        "Scheduled provider follow-ups and retrieval running. No staff action needed today.",
     },
   ],
   decisions: [
     {
       id: "elena",
+      matterNum: "1894",
       matterCode: "Sample Matter #1894",
       headline: "Elena · Cinderbrook Neurology Group",
       owner: "Maya Torres, Paralegal",
       roleClass: "Paralegal call",
       summary:
-        "Cinderbrook billed $380.00 for the full historical chart instead of accident-date forward ($65.00).",
+        "Invoice #CN-8821 demands $380.00 prepay for the 2019-present chart; prior lumbar records are already held.",
       decisionPrompt:
-        "Authorize $65.00 accident-date forward request or approve $380.00 full chart?",
+        "Approve $65.00 accident-date subset or $380.00 full chart?",
       proofCitation: "Cinderbrook Fee Notice · p. 1",
       proofExcerpt:
-        "Invoice #CN-8821 requests $380.00 prepay for complete neurology chart (2019 to present). Prior lumbar records already held from primary care. Accident-date forward subset requires $65.00 statutory fee.",
+        "Cinderbrook Fee Notice (p. 1) demands $380.00 prepayment for full 2019-present historical chart. Prior lumbar records are already held; statutory accident-date forward subset is $65.00.",
+      firmRule:
+        "Firm Policy Card: Prepayment fees over your firm threshold require paralegal or firm approval before release.",
+      quickOptionId: "elena-opt-a",
+      quickLabel: "Request $65.00 subset",
       options: [
         {
           id: "elena-opt-a",
           label: "Request accident-date forward ($65.00)",
+          targetBucket: "handling" as const,
           outcome:
-            "Dispatched updated narrow request to Cinderbrook; saved $315.00 in pass-through copy cost and logged decision in the operating record.",
+            "Instruction recorded: Request accident-date forward ($65.00). Matter #1894 remains in Catena retrieval (Ready for demand unchanged).",
         },
         {
           id: "elena-opt-b",
           label: "Approve full chart ($380.00)",
+          targetBucket: "handling" as const,
           outcome:
-            "Approved full-chart invoice for pass-through billing and logged authorization in the operating record.",
+            "Instruction recorded: Approve full chart ($380.00). Matter #1894 remains in Catena retrieval (Ready for demand unchanged).",
         },
       ],
     },
     {
       id: "drew",
+      matterNum: "2012",
       matterCode: "Sample Matter #2012",
       headline: "Drew · Aldervale Physical Therapy",
       owner: "Kate Mercer, Attorney",
       roleClass: "Attorney boundary",
       summary:
-        "Treatment cutoff: start drafting on $2,583.64 verified through July 31, or hold demand to pursue 4 August visits.",
+        "14 visits ($2,583.64) verified through July 31; 4 additional August visits have a lumbar exacerbation note pending signature.",
       decisionPrompt:
-        "Proceed with demand on verified July 31 specials or hold for August PT notes?",
+        "Hold demand for 4 August PT visits or draft on July 31 ($2,583.64)?",
       proofCitation: "Aldervale PT Ledger · p. 9 / Intake Note p. 3",
       proofExcerpt:
-        "Verified CPT ledger covers 14 visits through July 31 ($2,583.64). Provider portal indicates 4 additional August attendances with lumbar exacerbation note pending signature.",
+        "Aldervale PT Ledger (p. 9) and Intake Note (p. 3) show 14 visits verified through July 31 ($2,583.64). Provider portal shows 4 August visits with a lumbar exacerbation note pending signature.",
+      firmRule:
+        "Attorney Choice: Hold demand preparation while Catena chases the 4 August visits, or direct an interim demand draft on the July 31 cutoff ($2,583.64).",
+      quickOptionId: "drew-opt-a",
+      quickLabel: "Hold & chase August visits",
       options: [
         {
           id: "drew-opt-a",
           label: "Hold demand and chase 4 August visits",
+          targetBucket: "handling" as const,
           outcome:
-            "Paused demand staging; issued targeted supplemental request for August PT notes and updated timeline in the operating record.",
+            "Instruction recorded: Hold demand and chase 4 August visits. Matter #2012 stays active in Catena retrieval (Ready for demand unchanged).",
         },
         {
           id: "drew-opt-b",
           label: "Draft demand on July 31 cutoff ($2,583.64)",
+          targetBucket: "ready" as const,
           outcome:
-            "Locked specials ledger at July 31 verified cutoff and advanced Sample Matter #2012 to demand drafting.",
+            "Instruction recorded: Draft demand on July 31 cutoff ($2,583.64). Matter #2012 moved to Ready for demand.",
         },
       ],
     },
@@ -1048,3 +1065,354 @@ export const BRIEF_SCENARIOS = [
     ],
   },
 ];
+
+export interface BriarwoodPtVisit {
+  id: string;
+  date: string;
+  amount: string;
+  soap: string;
+  result: string;
+  kind: "ok" | "admin" | "gap";
+}
+
+export interface ReadinessMatrixRow {
+  id: string;
+  provider: string;
+  hipaa: string;
+  hipaaTone: "ok" | "corrected";
+  notes: string;
+  notesTone: "ok" | "corrected" | "gap";
+  bill: string;
+  billTone: "ok" | "corrected";
+  status: string;
+  statusAccent?: "coral" | "indigo";
+  amount: string;
+}
+
+export const MATTER_2048_PROOF = {
+  totals: MATTER_2048_TOTALS,
+  aug28: MATTER_2048_AUGUST_28_BRIDGE,
+  outwardLetter: {
+    firmName: "MERCER & THORNE INJURY LAW",
+    firmSub:
+      "Atlanta, Georgia · Draft Settlement Offer for Counsel Review (O.C.G.A. § 9-11-67.1)",
+    matterBadge: "Sample Matter #2048 · Simulated",
+    specialsBadge: `${MATTER_2048_TOTALS.verified} Interim Specials`,
+    dateLine: "August 10, 2025 (Interim Draft)",
+    deliveryMethod:
+      "[Counsel to confirm: Certified Mail or Statutory Overnight Delivery, Return Receipt Requested]",
+    toLine:
+      "Claims Department, Cobalt Ridge Casualty Insurance Company · [Counsel to insert recipient claims address / adjuster name]",
+    reLine:
+      "Bodily Injury Settlement Offer · Sample Claimant D.R.",
+    insuredLine: "Sample Insured M.K.",
+    dateOfLoss: "April 9, 2025",
+    claimNumber: "CRC-2025-0409-SIM",
+    enclosedSpecials: `${MATTER_2048_TOTALS.verified} (Exhibits A-D; Ex. E Pending)`,
+    opening:
+      "This office represents Sample Claimant D.R. for bodily injuries sustained in the April 9, 2025 rear-end motor vehicle collision caused by your insured, Sample Insured M.K. Enclosed with this interim offer are supporting medical records and itemized billing statements (Exhibits A through D) together with an enclosed Visual Treatment Timeline.",
+    sections: [
+      {
+        heading: "I. Collision, Emergency Transport & Emergency Department Care.",
+        body: "On April 9, 2025, at approximately 17:18 EDT, your insured struck the rear of Sample Claimant D.R.'s stationary vehicle at an intersection. Redwood Valley EMS responded to the scene, documented acute cervical pain rated 8/10 with paraspinal tenderness, applied a cervical immobilization collar, and transported Sample Claimant D.R. by ambulance to Lindenwood Regional Medical Center, arriving at 17:42 EDT (Ex. A: $1,180.00). Emergency department facility records and billing from Lindenwood Regional Medical Center (Ex. E: pending hospital production) will be supplemented upon receipt.",
+      },
+      {
+        heading: "II. Orthopedic Evaluation & Objective MRI Findings.",
+        body: "On April 12, 2025, Sample Claimant D.R. presented to Alder Creek Orthopedics with persistent neck stiffness and lumbar pain radiating into the lower extremity. Clinical examination documented bilateral positive straight-leg raise testing and paraspinal spasm; four-view cervical and lumbosacral radiographs were obtained, a cervical collar was dispensed, and a lumbar MRI was ordered (Ex. B). On May 3, 2025, an outpatient lumbar MRI without contrast at Clearview Spine Imaging confirmed a focal L4-L5 posterior disc protrusion with mild bilateral neural foraminal narrowing (Ex. C: $1,840.00).",
+      },
+      {
+        heading: "III. Rehabilitative & Interventional Treatment Course.",
+        body: "At the May 8, 2025 MRI review, Alder Creek Orthopedics prescribed a flexible lumbar orthosis and referred the claimant for physical therapy. On May 10, 2025, Sample Claimant D.R. completed a moderate-complexity initial evaluation at Briarwood Physical Therapy followed by ten documented rehabilitation sessions through July 28, 2025 (Ex. D: $2,420.00). On June 12, 2025, the orthopedist performed fluoroscopy-guided lumbar facet injections at L4-L5 and L5-S1 with triamcinolone medication, followed by post-injection orthopedic reassessments on June 26 and July 14, 2025. On July 28, 2025, Sample Claimant D.R. was discharged from active orthopedic and physical therapy care with a home exercise program (Ex. B: $4,200.00 total orthopedic care).",
+      },
+      {
+        heading: "IV. Documented Impact & Functional Limitations.",
+        body: "As a result of the April 9, 2025 collision, Sample Claimant D.R. required emergency ambulance transport, emergency department workup, nearly four months of orthopedic care and physical therapy supported by objective L4-L5 disc pathology, spinal bracing, and two-level lumbar facet injections. During recovery, the claimant experienced persistent nighttime lumbar stiffness interrupting sleep, could not lift more than twenty pounds or drive longer than thirty minutes without radiating back pain, and missed four workdays following the April 9 collision and the June 12 procedure.",
+      },
+    ],
+    expenseRows: [
+      {
+        id: "redwood-ems",
+        provider: "Redwood Valley EMS",
+        exhibit: "Ex. A · Scene Run Sheet (Ex. A-R1) & Itemized Transport Bill (Ex. A-B1)",
+        dates: "04/09/2025",
+        claimed: "$1,180.00",
+      },
+      {
+        id: "lindenwood-ed",
+        provider: "Lindenwood Regional Medical Center ED",
+        exhibit:
+          "Ex. E · ED Clinical Chart & Facility UB-04 (Retrieval Open · Supplement Pending)",
+        dates: "04/09/2025",
+        claimed: "Pending",
+      },
+      {
+        id: "alder-creek",
+        provider: "Alder Creek Orthopedics",
+        exhibit:
+          "Ex. B · Clinic & Procedure Notes (Ex. B-N1-N12) & Itemized Extract (Ex. B-B1)",
+        dates: "04/12-07/28/2025",
+        claimed: "$4,200.00",
+      },
+      {
+        id: "clearview-imaging",
+        provider: "Clearview Spine Imaging",
+        exhibit:
+          "Ex. C · Lumbar MRI Report (Ex. C-R1) & Itemized Imaging Bill (Ex. C-B1)",
+        dates: "05/03/2025",
+        claimed: "$1,840.00",
+      },
+      {
+        id: "briarwood-pt",
+        provider: "Briarwood Physical Therapy",
+        exhibit:
+          "Ex. D · 11 Signed Daily SOAP Notes (Ex. D-S1-S11) & CPT Visit Ledger (Ex. D-B1)",
+        dates: "05/10-07/28/2025",
+        claimed: "$2,420.00",
+      },
+    ],
+    reservationFootnote:
+      "Sample Claimant D.R. expressly reserves the right to supplement this submission if additional accident-related records or billing statements are received.",
+    statutoryStateNote:
+      "Georgia example; your draft follows your firm's template and state. Each statutory material term below is bracketed for counsel to complete, select, or confirm before signature and service.",
+    statutoryElements: [
+      {
+        element: "1. Monetary Payment Amount",
+        term: "[Counsel to insert exact monetary settlement amount requested]",
+      },
+      {
+        element: "2. Acceptance Deadline (Receipt-Based)",
+        term: "[Counsel to insert acceptance date, not less than 30 days from recipient's receipt of this offer]",
+      },
+      {
+        element: "3. Party or Parties Released",
+        term: "[Counsel to specify each party to be released, e.g., Sample Insured M.K. and any additional named releasees]",
+      },
+      {
+        element: "4. Release Type & Itemized Terms",
+        term: "[Counsel to select full or limited release and specify itemized release terms for each releasee]",
+      },
+      {
+        element: "5. Claims Released",
+        term: "[Counsel to specify exact claims released, e.g., bodily injury claims arising from the April 9, 2025 collision]",
+      },
+      {
+        element: "6. Payment Delivery Date (Receipt-Based)",
+        term: "[Counsel to insert payment delivery date, not less than 40 days from recipient's receipt of this offer]",
+      },
+      {
+        element: "7. Sworn Coverage Disclosure (or Waiver)",
+        term: "[Counsel to insert due date for sworn statement under oath confirming full disclosure of all liability, casualty, and excess/umbrella coverage, or specify waiver]",
+      },
+      {
+        element: "8. Written Acceptance Contact Details",
+        term: "[Counsel to insert recipient name, physical mailing address, and email for written acceptance]",
+      },
+    ],
+    signatureName: "Kate Mercer, Esq. · Managing Trial Attorney",
+    signatureFirm:
+      "Mercer & Thorne Injury Law (Atlanta, Georgia · Simulated Firm Format)",
+    signatureBracket: "[Counsel contact address, phone, email, and Georgia Bar No.]",
+    counselReviewBox: {
+      heading: "DRAFT FOR COUNSEL REVIEW",
+      detail:
+        "Not signed or authorized for release. Attorney sets demand figure, selects statutory release terms, confirms delivery method, and authorizes service.",
+    },
+  },
+  drawerChronology: [
+    {
+      id: "d-0409-ems",
+      date: "04/09",
+      title: "Redwood Valley EMS (Ex. A-B1)",
+      detail:
+        "Rear-end collision response, 8/10 cervical pain, collar placed, ED transport.",
+      amount: "$1,180",
+      internalOnly: false,
+    },
+    {
+      id: "d-0409-ed",
+      date: "04/09",
+      title: "Internal audit note · Lindenwood Regional ED (Ex. E)",
+      detail:
+        "ED chart and UB-04 retrieval open on Aug 10 ($0.00 interim; HIM escalation active).",
+      amount: "Open",
+      internalOnly: true,
+    },
+    {
+      id: "d-0412-ortho",
+      date: "04/12",
+      title: "Alder Creek Orthopedics (Ex. B-B1)",
+      detail: "Initial orthopedic evaluation, radiographs, bracing (CPT 99204).",
+      amount: "$2,175 cum.",
+      internalOnly: false,
+    },
+    {
+      id: "d-0503-mri",
+      date: "05/03",
+      title: "Clearview Spine Imaging (Ex. C-R1 / C-B1)",
+      detail: "Lumbar MRI confirming focal L4-L5 posterior disc protrusion.",
+      amount: "$4,015 cum.",
+      internalOnly: false,
+    },
+    {
+      id: "d-0612-facet",
+      date: "06/12",
+      title: "Alder Creek Orthopedics (Ex. B-B1)",
+      detail:
+        "Fluoroscopy-guided L4-L5 and L5-S1 facet joint injections (CPT 64493/+64494/J3301).",
+      amount: "$7,665 cum.",
+      internalOnly: false,
+    },
+    {
+      id: "d-0618-admin",
+      date: "06/18",
+      title: "Internal audit note · Briarwood PT (ADMIN-NS)",
+      detail: "$75.00 missed-visit admin fee stripped before clinical totals.",
+      amount: "Excluded",
+      internalOnly: true,
+    },
+    {
+      id: "d-0719-bv07",
+      date: "07/19",
+      title: "Internal audit note · Briarwood PT (#BV-07)",
+      detail:
+        "$220.00 (CPT 97110 x 2) held out on Aug 10 while missing signed SOAP note chase stays open.",
+      amount: "Held out",
+      internalOnly: true,
+    },
+    {
+      id: "d-0728-discharge",
+      date: "07/28",
+      title: "Pre-suit discharge verified (Aug 10 Interim)",
+      detail:
+        "Four providers reconciled across signed clinical records; Lindenwood ED retrieval continues.",
+      amount: "$9,640 cum.",
+      internalOnly: false,
+    },
+  ],
+  bridgeSteps: [
+    {
+      label: "Raw received",
+      amount: MATTER_2048_TOTALS.raw,
+      sub: "4 provider bills",
+      tone: "default" as const,
+    },
+    {
+      label: "Admin excluded",
+      amount: `-${MATTER_2048_TOTALS.adminExcl}`,
+      sub: "06/18 PT no-show",
+      tone: "default" as const,
+    },
+    {
+      label: "Clinical billed",
+      amount: MATTER_2048_TOTALS.billed,
+      sub: "Clinical charges",
+      tone: "default" as const,
+    },
+    {
+      label: "Held #BV-07",
+      amount: `-${MATTER_2048_TOTALS.pending}`,
+      sub: "07/19 no SOAP",
+      tone: "coral" as const,
+    },
+    {
+      label: "Aug 10 verified",
+      amount: MATTER_2048_TOTALS.verified,
+      sub: "Note & bill matched",
+      tone: "teal" as const,
+    },
+  ],
+  readinessMatrix: [
+    {
+      id: "redwood-ems",
+      provider: "Redwood Valley EMS (Ex. A)",
+      hipaa: "Cleared",
+      hipaaTone: "ok",
+      notes: "Ex. A-R1",
+      notesTone: "ok",
+      bill: "Ex. A-B1",
+      billTone: "ok",
+      status: "100% Match",
+      amount: "$1,180.00",
+    },
+    {
+      id: "ex-b-b1",
+      provider: "Alder Creek Ortho (Ex. B)",
+      hipaa: "Cleared",
+      hipaaTone: "ok",
+      notes: "Ex. B-N1-N12",
+      notesTone: "ok",
+      bill: "Ex. B-B1 08/06",
+      billTone: "corrected",
+      status: "14 Lines 08/07",
+      amount: "$4,200.00",
+    },
+    {
+      id: "clearview-imaging",
+      provider: "Clearview Spine Imaging (Ex. C)",
+      hipaa: "Cleared",
+      hipaaTone: "ok",
+      notes: "Ex. C-R1 MRI",
+      notesTone: "ok",
+      bill: "Ex. C-B1",
+      billTone: "ok",
+      status: "Order Matched",
+      amount: "$1,840.00",
+    },
+    {
+      id: "briarwood-pt",
+      provider: "Briarwood PT (Ex. D)",
+      hipaa: "Cleared",
+      hipaaTone: "ok",
+      notes: "11/12 (S1-S11)",
+      notesTone: "gap",
+      bill: "Ex. D-B1 (13)",
+      billTone: "ok",
+      status: "-$75 / -$220",
+      statusAccent: "coral",
+      amount: "$2,420.00",
+    },
+    {
+      id: "lindenwood-ed",
+      provider: "Lindenwood Regional ED (Ex. E)",
+      hipaa: "Re-Auth 05/20",
+      hipaaTone: "corrected",
+      notes: "HIM open",
+      notesTone: "corrected",
+      bill: "UB-04 open",
+      billTone: "corrected",
+      status: "Pending Aug 10",
+      statusAccent: "indigo",
+      amount: "$0.00",
+    },
+  ] as ReadinessMatrixRow[],
+  briarwoodPtStrip: [
+    { id: "pt-0510", date: "05/10", amount: "$220", soap: "S1", result: "OK", kind: "ok" },
+    { id: "pt-0515", date: "05/15", amount: "$220", soap: "S2", result: "OK", kind: "ok" },
+    { id: "pt-0522", date: "05/22", amount: "$220", soap: "S3", result: "OK", kind: "ok" },
+    { id: "pt-0529", date: "05/29", amount: "$220", soap: "S4", result: "OK", kind: "ok" },
+    { id: "pt-0605", date: "06/05", amount: "$220", soap: "S5", result: "OK", kind: "ok" },
+    { id: "pt-0611", date: "06/11", amount: "$220", soap: "S6", result: "OK", kind: "ok" },
+    { id: "pt-0618", date: "06/18", amount: "$75*", soap: "-", result: "ADM", kind: "admin" },
+    { id: "pt-0624", date: "06/24", amount: "$220", soap: "S7", result: "OK", kind: "ok" },
+    { id: "pt-0701", date: "07/01", amount: "$220", soap: "S8", result: "OK", kind: "ok" },
+    { id: "pt-0708", date: "07/08", amount: "$220", soap: "S9", result: "OK", kind: "ok" },
+    { id: "pt-0714", date: "07/14", amount: "$220", soap: "S10", result: "OK", kind: "ok" },
+    { id: "pt-col-0719", date: "07/19", amount: "$220", soap: "NONE", result: "HELD", kind: "gap" },
+    { id: "pt-0728", date: "07/28", amount: "$220", soap: "S11", result: "OK", kind: "ok" },
+  ] as BriarwoodPtVisit[],
+  scopeBoundaries: {
+    included: [
+      "Firm-configured zero-PHI check-in links and secure structured attendance forms.",
+      "Provider record retrieval follow-ups, balance-summary rejections, and release-hold escalation.",
+      "CMS-1500 and UB-04 bill-to-visit reconciliation against signed clinical notes.",
+      "Complete draft demand in your firm's format, or clean reconciled evidence packet for external drafting tools.",
+    ],
+    reserved: [
+      "Every client phone call and every free-text client question.",
+      "Prepayment fee approvals above your firm threshold.",
+      "Case management system ownership and retrieval vendor selection.",
+      "Medical and legal evaluation, settlement demand figure, statutory offer terms, final edits, and authorization to send.",
+      "Carrier negotiation, subrogation lien resolution, and final settlement disbursement.",
+    ],
+  },
+};

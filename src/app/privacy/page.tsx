@@ -80,9 +80,8 @@ export default function PrivacyPage() {
               <div>
                 <h2>4. Self-hosted fonts and zero third-party font tracking</h2>
                 <p style={{ marginTop: "0.75rem" }}>
-                  Fonts (<span className="data-mono">Newsreader</span>,{" "}
-                  <span className="data-mono">IBM Plex Sans</span>, and{" "}
-                  <span className="data-mono">JetBrains Mono</span>) are
+                  Fonts (<span className="data-mono">Newsreader</span> and{" "}
+                  <span className="data-mono">Plus Jakarta Sans</span>) are
                   self-hosted directly with the site through Next.js font
                   optimization so visitor browsers do not make third-party
                   requests to external font CDNs.
