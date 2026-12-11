@@ -129,30 +129,21 @@ export default function CoexistencePage() {
             <div className="subpage-well coex-phone-well">
               <ClientContactFlow />
             </div>
-          </div>
-        </section>
 
-        {/* Band 3: Navy Closing Band */}
-        <section className="band-obsidian">
-          <div className="container">
-            <div className="subpage-band-head is-dark">
-              <h2>Review governance or start with five matters</h2>
-              <p>
-                Every founding engagement starts with an agreed File 1 handoff
-                workflow, executed MSA and HIPAA BAA, and a signed Firm Policy
-                Card before any live file moves.
-              </p>
-            </div>
-
-            <div className="subpage-dark-cta-row">
-              <Link href="/security" className="btn-primary">
+            <div className="subpage-light-cta-row">
+              <TrackedLink
+                href="/conversation?intent=walkthrough"
+                className="btn-primary"
+                ctaName="coex_bottom_walkthrough"
+                eventName="walkthrough_cta_clicked"
+              >
+                Book a 15-minute walkthrough
+              </TrackedLink>
+              <Link href="/security" className="text-link">
                 Read Data Handling &amp; Governance Brief
               </Link>
-              <Link href="/founding-firms" className="text-link-on-dark">
+              <Link href="/founding-firms" className="text-link">
                 See Founding 5-Matter Offer
-              </Link>
-              <Link href="/records-to-demand" className="text-link-on-dark">
-                Inspect a simulated demand package
               </Link>
             </div>
           </div>
