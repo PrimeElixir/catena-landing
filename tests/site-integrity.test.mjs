@@ -229,8 +229,7 @@ test("Phase 2 subpages stay reconciled with homepage terminology, hygiene, and o
 
   const rtdSrc = readRepoFile("src/app/records-to-demand/page.tsx");
   assert.ok(rtdSrc.includes("MATTER_2048_AUGUST_28_BRIDGE"));
-  assert.ok(rtdSrc.includes("Catena carries"));
-  assert.ok(rtdSrc.includes("Your firm exclusively"));
+  assert.ok(rtdSrc.includes("ScopeBoundariesView"));
   assert.ok(
     rtdSrc.includes("subpage-hero-top no-print"),
     "/records-to-demand web hero must be hidden in print",
@@ -244,9 +243,34 @@ test("Phase 2 subpages stay reconciled with homepage terminology, hygiene, and o
     "/records-to-demand must provide a print-only replacement for the hidden PDF request form",
   );
 
+  const binderSrc = readRepoFile("src/components/DemandBinder.tsx");
+  for (const part of ["Part I ·", "Part II ·", "Part III ·", "Part IV ·"]) {
+    assert.ok(binderSrc.includes(part), `DemandBinder print layout missing ${part}`);
+  }
+  assert.ok(
+    binderSrc.includes("MATTER_2048_BINDER.exhibits.map"),
+    "DemandBinder Part IV must render the Exhibits Index table",
+  );
+
+  const sampleSrc = readRepoFile("src/data/sample-matters.ts");
+  assert.ok(sampleSrc.includes("A0429"), "Redwood EMS must use ground BLS code A0429");
+  assert.ok(sampleSrc.includes("A0425"), "Redwood EMS must use ground mileage code A0425");
+  assert.equal(sampleSrc.includes("0545"), false, "Redwood EMS must not use air-ambulance code 0545");
+  assert.equal(sampleSrc.includes("authorizes service"), false, "Use 'authorizes sending' consistently");
+  assert.equal(
+    MATTER_2048_TOTALS.reconciledHeadline.includes("->"),
+    false,
+    "Use typographic arrow in reconciledHeadline",
+  );
+
+  const scopeSrc = readRepoFile("src/components/proof/ScopeBoundariesView.tsx");
+  assert.ok(scopeSrc.includes("firmPolicyCardDefinition"));
+  assert.ok(scopeSrc.includes("governanceNote"));
+
   const globalsSrc = readRepoFile("src/app/globals.css");
   assert.ok(globalsSrc.includes("SIMULATED SAMPLE DATA"));
   assert.ok(globalsSrc.includes("Prime Elixir LLC d/b/a Catena"));
+  assert.ok(globalsSrc.includes("@page :first"));
   assert.ok(globalsSrc.includes("max-width: none !important"));
 });
 

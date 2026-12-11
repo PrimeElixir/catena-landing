@@ -309,7 +309,40 @@ export function DemandBinder({
 
           <div className="print-block">
             <h3>
-              Part II · Specials &amp; Bill-to-Visit Reconciliation (Aug 10
+              Part II · Page-Cited Medical Chronology (April 9 to July 28 · Aug
+              10 Interim)
+            </h3>
+            <table className="editorial-table">
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>Provider</th>
+                  <th>Clinical Event &amp; Audit Note</th>
+                  <th>Service $</th>
+                  <th>Cum. Verified</th>
+                  <th>Source ID</th>
+                </tr>
+              </thead>
+              <tbody>
+                {MATTER_2048_BINDER.chronology.map((c) => (
+                  <tr key={c.id}>
+                    <td className="data-mono">{c.date}</td>
+                    <td>{c.provider}</td>
+                    <td>{c.event}</td>
+                    <td className="data-mono">{c.serviceFormatted}</td>
+                    <td className="data-mono">
+                      {c.cumulativeVerifiedFormatted}
+                    </td>
+                    <td className="data-mono">{c.citation}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+
+          <div className="print-block print-keep-together">
+            <h3>
+              Part III · Specials &amp; Bill-to-Visit Reconciliation (Aug 10
               Interim)
             </h3>
             <table className="editorial-table">
@@ -395,43 +428,30 @@ export function DemandBinder({
             </div>
           )}
 
-          <div className="print-block">
-            <h3>
-              Page-Cited Medical Chronology (April 9 to July 28 · Aug 10
-              Interim)
-            </h3>
+          <div className="print-block print-keep-together">
+            <h3>Part IV · Exhibits Index &amp; Explicit Gaps (As of August 10)</h3>
             <table className="editorial-table">
               <thead>
                 <tr>
-                  <th>Date</th>
-                  <th>Provider</th>
-                  <th>Clinical Event &amp; Audit Note</th>
-                  <th>Service $</th>
-                  <th>Cum. Verified</th>
-                  <th>Source ID</th>
+                  <th>Exhibit</th>
+                  <th>Document &amp; Contents</th>
+                  <th>Reference IDs</th>
+                  <th>Aug 10 Status</th>
                 </tr>
               </thead>
               <tbody>
-                {MATTER_2048_BINDER.chronology.map((c) => (
-                  <tr key={c.id}>
-                    <td className="data-mono">{c.date}</td>
-                    <td>{c.provider}</td>
-                    <td>{c.event}</td>
-                    <td className="data-mono">{c.serviceFormatted}</td>
-                    <td className="data-mono">
-                      {c.cumulativeVerifiedFormatted}
-                    </td>
-                    <td className="data-mono">{c.citation}</td>
+                {MATTER_2048_BINDER.exhibits.map((ex) => (
+                  <tr key={ex.code}>
+                    <td className="data-mono">{ex.code}</td>
+                    <td>{ex.title}</td>
+                    <td className="data-mono">{ex.pages}</td>
+                    <td className="data-mono">{ex.status}</td>
                   </tr>
                 ))}
               </tbody>
             </table>
-          </div>
-
-          <div className="print-block">
-            <h3>Part IV · Exhibits Index &amp; Explicit Gaps (Simulated)</h3>
             {MATTER_2048_BINDER.gaps.map((g) => (
-              <p key={g.code} style={{ marginTop: "0.35rem" }}>
+              <p key={g.code} style={{ marginTop: "0.45rem" }}>
                 <strong>
                   {g.code} · {g.title}:
                 </strong>{" "}

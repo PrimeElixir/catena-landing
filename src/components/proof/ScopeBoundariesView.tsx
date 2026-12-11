@@ -2,33 +2,45 @@
 
 import { MATTER_2048_PROOF } from "@/data/sample-matters";
 
-export function ScopeBoundariesView() {
+export function ScopeBoundariesView({
+  variant = "drawer",
+}: {
+  variant?: "drawer" | "section";
+}) {
+  const scope = MATTER_2048_PROOF.scopeBoundaries;
+
   return (
-    <div>
-      <div className="part-banner part-banner-outward">
-        <strong>
-          Key Operating Boundaries · Firm Policy Card &amp; Counsel Authority
-        </strong>
-        <span>ABA Formal Op. 512 · Texas Op. 706</span>
-      </div>
-      <div className="scope-cards">
-        <div className="scope-group">
-          <h4>Included in the core pre-lit lane</h4>
-          <ul>
-            {MATTER_2048_PROOF.scopeBoundaries.included.map((item) => (
-              <li key={item}>{item}</li>
+    <div className={`scope-unified scope-unified-${variant}`}>
+      <p className="scope-policy-def">{scope.firmPolicyCardDefinition}</p>
+
+      <div className="ownership-matrix-wrap scope-matrix-wrap">
+        <table className="ownership-matrix-table">
+          <thead>
+            <tr>
+              <th>Pre-litigation function</th>
+              <th className="col-catena">Catena carries</th>
+              <th className="col-firm">Your firm</th>
+            </tr>
+          </thead>
+          <tbody>
+            {scope.rows.map((row) => (
+              <tr key={row.fn}>
+                <td data-label="Function" className="matrix-fn">
+                  <strong>{row.fn}</strong>
+                </td>
+                <td data-label="Catena carries" className="matrix-catena">
+                  {row.catena}
+                </td>
+                <td data-label="Your firm" className="matrix-firm">
+                  {row.firm}
+                </td>
+              </tr>
             ))}
-          </ul>
-        </div>
-        <div className="scope-group">
-          <h4>Reserved strictly to your firm</h4>
-          <ul>
-            {MATTER_2048_PROOF.scopeBoundaries.reserved.map((item) => (
-              <li key={item}>{item}</li>
-            ))}
-          </ul>
-        </div>
+          </tbody>
+        </table>
       </div>
+
+      <p className="scope-gov-note">{scope.governanceNote}</p>
     </div>
   );
 }

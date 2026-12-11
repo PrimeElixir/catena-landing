@@ -156,7 +156,7 @@ const MATTER_2048_LINE_ITEMS: MatterLineItem[] = [
     id: "redwood-ems",
     exhibitCode: "Ex. A",
     provider: "Redwood Valley EMS",
-    codes: "Rev 0540 / 0545 (ALS Emergency)",
+    codes: "HCPCS A0429 / A0425 (BLS Emergency & Ground Mileage)",
     rawCents: 118000,
     adminExclCents: 0,
     billedCents: 118000,
@@ -166,12 +166,12 @@ const MATTER_2048_LINE_ITEMS: MatterLineItem[] = [
     status: "Verified itemized",
     excerptTitle: "Redwood Valley EMS Scene Run Sheet (Ex. A-R1) & Bill (Ex. A-B1)",
     excerptBody:
-      "Scene response run sheet (Ex. A-R1) matched to April 9 rear-end collision at an intersection (17:18 EDT). Revenue codes 0540 and 0545 verified on itemized EMS transport bill (Ex. A-B1) against Lindenwood Regional ED arrival timestamp (17:42 EDT).",
+      "Scene response run sheet (Ex. A-R1) matched to April 9 rear-end collision at an intersection (17:18 EDT). CMS-1500 HCPCS codes A0429 (BLS Emergency) and A0425 (8 ground miles) verified on itemized EMS transport bill (Ex. A-B1) against Lindenwood Regional ED arrival timestamp (17:42 EDT).",
     supportingBill: {
-      formType: "Scene Run Sheet (Ex. A-R1) & Itemized EMS Transport Bill (Ex. A-B1)",
-      serviceWindow: "04/09 (17:18 EDT Scene -> 17:42 EDT ED)",
+      formType: "Scene Run Sheet (Ex. A-R1) & Itemized CMS-1500 EMS Bill (Ex. A-B1)",
+      serviceWindow: "04/09 (17:18 EDT Scene \u2192 17:42 EDT ED)",
       billedLines:
-        "Rev 0540 ALS Base Rate ($980.00), Rev 0545 8 Loaded Miles ($200.00)",
+        "A0429 BLS Emergency Base Rate ($980.00), A0425 Ground Mileage, 8 Miles ($200.00)",
       auditStamp: "Verified against EMS Scene Run Sheet Ex. A-R1; distinct from hospital ED.",
     },
   },
@@ -279,9 +279,10 @@ const MATTER_2048_LINE_ITEMS: MatterLineItem[] = [
         {
           dos: "07/19",
           code: "97110 x 2",
-          description: "Therapeutic Exercise (Audit Flag #BV-07)",
+          description: "Therapeutic Exercise",
           billed: "$220.00",
-          noteStatus: "NONE · Aug 5 request -> Aug 10 hold -> Aug 20 policy close",
+          noteStatus:
+            "NONE · Audit Flag #BV-07 · Aug 5 SOAP request open ($220.00 held out)",
           tone: "gap" as const,
         },
         {
@@ -318,7 +319,7 @@ const MATTER_2048_LINE_ITEMS: MatterLineItem[] = [
       billedLines:
         "Contributes $0.00 on August 10 interim draft; Catena owns active follow-through",
       auditStamp:
-        "Aug 8 Morning Glance -> Aug 10 Kate Mercer directed interim $9,640 draft, continued ED retrieval, and release hold.",
+        "Aug 8 Morning Glance \u2192 Aug 10 Kate Mercer directed interim $9,640 draft, continued ED retrieval, and release hold.",
       closingUpdate:
         "August 28 final PDF update: Following 08/25 HIM Director escalation, Catena obtained and verified Lindenwood Regional Medical Center's 04/09 ED chart (Ex. E-R1–R5) and $3,420.00 UB-04 (Ex. E-B1: Rev 0450/99284 $1,680, Rev 0350/72125 $1,540, Rev 0250 $200; employed staff, distinct from EMS) on August 27, raising verified specials from $9,640.00 to $13,060.00.",
     },
@@ -389,7 +390,7 @@ const RAW_CHRONOLOGY = [
     kind: "milestone" as const,
     internalOnly: false,
     event:
-      "Rear-end collision at an intersection (17:18 EDT); cervical collar applied for acute cervicalgia (8/10); ALS transport arriving Lindenwood Regional ED at 17:42 EDT.",
+      "Rear-end collision at an intersection (17:18 EDT); cervical collar applied for acute cervicalgia (8/10); ambulance transport arriving Lindenwood Regional ED at 17:42 EDT.",
     citation: "Ex. A-R1 · Ex. A-B1",
     status: "Verified",
     excerptTitle: "Redwood Valley EMS Scene Run Sheet (Ex. A-R1) & Bill (Ex. A-B1)",
@@ -554,12 +555,12 @@ const RAW_CHRONOLOGY = [
     kind: "flag" as const,
     internalOnly: true,
     event:
-      "Billed $220.00 (CPT 97110 x 2) lacking signed daily SOAP note. Supplemental note request opened 08/05; held out on August 10 interim draft; closed under Firm Policy Card 08/20 after 3 follow-ups.",
+      "Billed $220.00 (CPT 97110 x 2) lacking signed daily SOAP note. Supplemental note request opened 08/05; held out on August 10 interim draft.",
     citation: "Audit Exception #BV-07 · Ex. D-B1",
     status: "Held Out (-$220.00)",
     excerptTitle: "Bill-to-Visit Audit Exception #BV-07 · Ex. D-B1",
     excerptBody:
-      "On August 10, Catena's August 5 supplemental SOAP request is active and the $220.00 charge sits outside verified specials ($9,205.00 unchanged). After 3 follow-ups ended August 19, Catena closed the $220.00 exception under the Firm Policy Card on August 20 (routed with $75 admin to Maya Torres; does not establish client debt; verified totals unchanged).",
+      "On August 10, Catena's August 5 supplemental SOAP request is active and the $220.00 charge sits outside verified specials ($9,205.00 unchanged). See the August 28 closing update for final policy closure.",
   },
   {
     id: "chron-10",
@@ -612,19 +613,19 @@ export const MATTER_2048_TOTALS = {
   verified: fmtDollars(totalVerifiedCents),
   pending: fmtDollars(totalPendingCents),
   interimEd: "$0.00",
-  reconciledHeadline: `${fmtDollars(totalRawCents)} raw -> ${fmtDollars(totalBilledCents)} clinical -> ${fmtDollars(totalVerifiedCents)} verified (Lindenwood ED pending)`,
+  reconciledHeadline: `${fmtDollars(totalRawCents)} raw \u2192 ${fmtDollars(totalBilledCents)} clinical \u2192 ${fmtDollars(totalVerifiedCents)} verified (Lindenwood ED pending)`,
 };
 
 export const MATTER_2048_AUGUST_28_BRIDGE = {
   headline: "August 28 update: Lindenwood Regional ED verified ($9,640 to $13,060)",
   bridgeCopy:
-    "August 28 update. Catena obtained and verified Lindenwood Regional Medical Center's April 9 emergency department chart and $3,420 facility bill on August 27 (Exhibit E). Verified medical specials rose from $9,640 to $13,060. The revised draft is ready for the attorney to value and approve.",
+    "Catena obtained and verified Lindenwood Regional Medical Center's April 9 emergency department chart and $3,420.00 facility bill on August 27 (Exhibit E). Verified medical specials rose from $9,640.00 to $13,060.00. The revised draft is ready for the attorney to value and approve.",
   finalMathSummary:
-    "$13,355.00 raw statements less $75.00 administrative no-show fee = $13,280.00 clinical billed, less $220.00 unsupported July 19 PT visit (closed August 20 under Firm Policy Card after 08/05 to 08/19 follow-ups) = $13,060.00 verified.",
+    "$13,355.00 raw statements less $75.00 administrative no-show fee = $13,280.00 clinical billed, less $220.00 unsupported July 19 PT visit (closed August 20 under the Firm Policy Card after 08/05 to 08/19 follow-ups) = $13,060.00 verified. The combined $295.00 ($75.00 + $220.00) balance was routed to Maya Torres to confirm the provider balance before disbursement; holding a charge out of specials is an audit step, not a legal determination of client debt (counsel override optional).",
   retrievalMilestone:
     "Following August 25 HIM Director escalation, Lindenwood Regional ED chart (Ex. E-R1–R5) and UB-04 facility bill (Ex. E-B1: $3,420.00 across Rev 0450/99284, Rev 0350/72125, and Rev 0250) cleared audit on August 27 as distinct from Redwood Valley EMS.",
   packetDisclosure:
-    "The private deliverable is a ten-page simulated review packet including selected simulated source excerpts (Ex. B-REJ, Ex. B-B1, Ex. B-N8–N9, Ex. E-B1, and Ex. D-B1 with the Ex. D-S1–S11 note inventory), not a standalone full medical-records binder. A document arriving or a review date passing does not authorize release. The firm sets valuation, completes statutory terms, edits, and authorizes sending.",
+    "The private deliverable is a ten-page simulated review packet including selected simulated source excerpts (Ex. B-REJ, Ex. B-B1, Ex. B-N8–N9, Ex. E-B1, and Ex. D-B1 with the Ex. D-S1–S11 note inventory), not a standalone full medical-records binder. Nothing is sent until your attorney authorizes it.",
   rawFinal: "$13,355.00",
   adminFinal: "-$75.00",
   clinicalFinal: "$13,280.00",
@@ -782,14 +783,14 @@ export const MATTER_2048_BINDER = {
       title:
         "07/19 Briarwood PT billed visit (#BV-07 · $220.00 CPT 97110 x 2) missing signed daily SOAP note",
       action:
-        "Aug 5 supplemental request active on Aug 10 interim ($220.00 held out of $9,640.00 verified). Later update: 3 follow-ups exhausted Aug 19; closed under Firm Policy Card Aug 20 and routed with the $75.00 no-show fee ($295.00 combined) to Maya Torres for disbursement review (an excluded charge does not establish a debt owed by the client; counsel override optional).",
+        "Aug 5 supplemental SOAP note request active on Aug 10 interim ($220.00 held out of $9,640.00 verified; $75.00 missed-visit admin fee excluded before clinical totals). See the August 28 closing update for final disposition.",
     },
     {
       code: "Gap 02",
       title:
         "Lindenwood Regional Medical Center ED chart & facility UB-04 (April 9, 17:42 EDT)",
       action:
-        "Outstanding on August 10 interim ($0.00 contributed); Kate Mercer directed interim draft, continued ED retrieval, and release hold. Later update (Aug 28 PDF): Resolved Aug 27 via Aug 25 HIM Director escalation (+$3,420.00 Ex. E-B1 -> $13,060.00 final verified).",
+        "Outstanding on August 10 interim ($0.00 contributed); Kate Mercer directed interim draft, continued ED retrieval, and release hold. See the August 28 closing update for final ED verification.",
     },
     {
       code: "Disbursement",
@@ -967,7 +968,7 @@ export const BRIEF_SCENARIOS = [
     caseType: "MVA Bodily Injury (Aug 10 Interim)",
     matterOwner: "Kate Mercer · Maya Torres",
     readinessState:
-      "$9,935 raw -> $9,860 clinical -> $9,640 verified ($220 held out · ED pending)",
+      "$9,935 raw \u2192 $9,860 clinical \u2192 $9,640 verified ($220 held out · ED pending)",
     summary:
       "August 10 interim state while Lindenwood ED retrieval is active: Catena rejected Alder Creek balance summary #BS-401, stripped a $75.00 PT admin fee, and held out a $220.00 July 19 visit lacking a signed SOAP note.",
     checks: [
@@ -1007,7 +1008,7 @@ export const BRIEF_SCENARIOS = [
     matterId: "Sample Matter #1982",
     caseType: "Commercial Rear-End",
     matterOwner: "Kate Mercer · Maya Torres",
-    readinessState: "Verified Baseline -> Demand Ready",
+    readinessState: "Verified Baseline \u2192 Demand Ready",
     summary:
       "Companion simulated file submitted in a five-matter founding overflow batch where the prior retrieval vendor closed requests on partial clinical returns.",
     checks: [
@@ -1038,7 +1039,7 @@ export const BRIEF_SCENARIOS = [
     matterId: "Sample Matter #2104",
     caseType: "Uninsured Motorist ($100k UM)",
     matterOwner: "Kate Mercer · Maya Torres",
-    readinessState: "Continuity Preserved -> Staged",
+    readinessState: "Continuity Preserved \u2192 Staged",
     summary:
       "Companion simulated file that survived mid-case paralegal turnover with an unbroken operating record and active provider follow-ups.",
     checks: [
@@ -1215,7 +1216,7 @@ export const MATTER_2048_PROOF = {
     counselReviewBox: {
       heading: "DRAFT FOR COUNSEL REVIEW",
       detail:
-        "Not signed or authorized for release. Attorney sets demand figure, selects statutory release terms, confirms delivery method, and authorizes service.",
+        "Not signed or authorized for release. Attorney sets demand figure, selects statutory release terms, confirms delivery method, and authorizes sending.",
     },
   },
   drawerChronology: [
@@ -1401,18 +1402,40 @@ export const MATTER_2048_PROOF = {
     { id: "pt-0728", date: "07/28", amount: "$220", soap: "S11", result: "OK", kind: "ok" },
   ] as BriarwoodPtVisit[],
   scopeBoundaries: {
-    included: [
-      "Firm-configured zero-PHI check-in links and secure structured attendance forms.",
-      "Provider record retrieval follow-ups, balance-summary rejections, and release-hold escalation.",
-      "CMS-1500 and UB-04 bill-to-visit reconciliation against signed clinical notes.",
-      "Complete draft demand in your firm's format, or clean reconciled evidence packet for external drafting tools.",
-    ],
-    reserved: [
-      "Every client phone call and every free-text client question.",
-      "Prepayment fee approvals above your firm threshold.",
-      "Case management system ownership and retrieval vendor selection.",
-      "Medical and legal evaluation, settlement demand figure, statutory offer terms, final edits, and authorization to send.",
-      "Carrier negotiation, subrogation lien resolution, and final settlement disbursement.",
+    firmPolicyCardDefinition:
+      "Firm Policy Card: your firm's written operating rules, signed before File 1 moves, setting prepayment thresholds, check-in cadence, undocumented-charge exclusions, and escalation triggers.",
+    governanceNote:
+      "Catena charges flat service fees and takes no share of legal fees. Your attorney reviews and approves every AI-assisted draft before anything is sent. Governance and bar-ethics details are at catenaos.com/security.",
+    rows: [
+      {
+        fn: "Provider retrieval & stack ownership",
+        catena:
+          "Portal checks, provider follow-ups, bare-summary rejections, and provider deficiency escalations.",
+        firm: "Case management system ownership, retrieval vendor selection, and prepayment approvals above your firm threshold.",
+      },
+      {
+        fn: "Itemized billing reconciliation",
+        catena:
+          "Cross-checks CMS-1500 and UB-04 codes against signed visit notes, applies your Firm Policy Card to undocumented charges, and flags exceptions.",
+        firm: "Sets the inclusion policy rules, overrides any exclusion, and finalizes disputed medical specials.",
+      },
+      {
+        fn: "Client treatment continuity",
+        catena:
+          "Sends written SMS/email check-ins under your firm's name (never phone calls, with no medical or provider details in the message) linking to a secure attendance form, and prepares call briefs at your missed-response threshold.",
+        firm: "Every client phone call, missed-response call, and free-text client question.",
+      },
+      {
+        fn: "Demand package preparation",
+        catena:
+          "Prepares complete draft demand letter (page-cited chronology, reconciled specials, exhibits, and gaps) in your firm's format, or an evidence packet ready for your own drafting tool.",
+        firm: "Medical and legal evaluation, settlement demand figure, statutory offer terms, final edits, and authorization to send.",
+      },
+      {
+        fn: "Valuation, liens & settlement",
+        catena: "None (Catena stops at accepted handover).",
+        firm: "Exclusively firm-owned: legal advice, demand valuation, carrier negotiation, subrogation lien resolution, and final settlement disbursement.",
+      },
     ],
   },
 };

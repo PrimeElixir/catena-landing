@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { DemandBinder } from "@/components/DemandBinder";
+import { ScopeBoundariesView } from "@/components/proof/ScopeBoundariesView";
 import { RouteTelemetry, TrackedLink } from "@/components/RouteTelemetry";
 import { SampleRequestForm } from "@/components/SampleRequestForm";
 import { ScenarioBrowser } from "@/components/ScenarioBrowser";
@@ -24,38 +25,6 @@ export const metadata: Metadata = {
     images: [{ url: "/catena-social.png", width: 1200, height: 630 }],
   },
 };
-
-const OWNERSHIP_MATRIX = [
-  {
-    fn: "Provider retrieval & status chasing",
-    catena:
-      "Automated portal checks, follow-ups, bare-summary rejections, and deficiency escalations",
-    firm: "Approving unusual prepayment fees over firm threshold",
-  },
-  {
-    fn: "Itemized billing reconciliation",
-    catena:
-      "Cross-checks CMS-1500 / UB-04 codes against signed visit notes and flags missing-note exceptions",
-    firm: "Final medical specials inclusion on disputed care",
-  },
-  {
-    fn: "Client treatment continuity",
-    catena:
-      "Firm-configured zero-PHI SMS/email check-ins linking to secure dynamic forms, plus call briefs at the agreed missed-response threshold",
-    firm: "All client phone calls, missed-response calls, and every free-text client reply",
-  },
-  {
-    fn: "Demand package preparation",
-    catena:
-      "Prepares complete draft demand letter (chronology, specials, exhibits, gaps) in your format, or clean reconciled package",
-    firm: "Legal/clinical evaluation, demand figure, statutory offer terms, final edits, and decision to send",
-  },
-  {
-    fn: "Valuation, negotiation & settlement",
-    catena: "None (Catena stops at accepted handover)",
-    firm: "All client phone calls, medical/treatment judgment, demand figure, insurer negotiation, lien resolution, and settlement",
-  },
-] as const;
 
 export default function RecordsToDemandPage() {
   return (
@@ -116,14 +85,17 @@ export default function RecordsToDemandPage() {
           <div className="container subpage-hero-grid">
             <div>
               <p className="hero-category">
-                Simulated Matter #2048 · August 28 closing update
+                Simulated Matter #2048 · Post-interim closing update
               </p>
               <h2>{MATTER_2048_AUGUST_28_BRIDGE.headline}</h2>
               <p className="rtd-bridge-lead">
                 {MATTER_2048_AUGUST_28_BRIDGE.bridgeCopy}
               </p>
 
-              <div className="rtd-bridge-strip" aria-label="August 10 to August 28 specials reconciliation">
+              <div
+                className="rtd-bridge-strip"
+                aria-label="August 10 to August 28 specials reconciliation"
+              >
                 <div className="rtd-bridge-cell">
                   <span>Aug 10 interim</span>
                   <strong>{MATTER_2048_TOTALS.verified}</strong>
@@ -188,43 +160,18 @@ export default function RecordsToDemandPage() {
           </div>
         </section>
 
-        {/* Governance & Authority Split (Indigo Catena carries vs Teal Your firm exclusively) */}
+        {/* Governance & Authority Split (single-source ScopeBoundariesView) */}
         <section className="band-paper ownership-matrix-section">
           <div className="container">
             <div className="subpage-band-head">
-              <h2>Catena carries vs. your firm exclusively</h2>
+              <h2>Operating scope: Catena carries vs. your firm</h2>
               <p>
                 Clear operational separation across every stage from provider
                 retrieval through attorney valuation and settlement.
               </p>
             </div>
 
-            <div className="ownership-matrix-wrap">
-              <table className="ownership-matrix-table">
-                <thead>
-                  <tr>
-                    <th>Pre-litigation function</th>
-                    <th className="col-catena">Catena carries</th>
-                    <th className="col-firm">Your firm exclusively</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {OWNERSHIP_MATRIX.map((row) => (
-                    <tr key={row.fn}>
-                      <td data-label="Function" className="matrix-fn">
-                        <strong>{row.fn}</strong>
-                      </td>
-                      <td data-label="Catena carries" className="matrix-catena">
-                        {row.catena}
-                      </td>
-                      <td data-label="Your firm exclusively" className="matrix-firm">
-                        {row.firm}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+            <ScopeBoundariesView variant="section" />
 
             <div className="subpage-light-cta-row no-print">
               <Link href="/founding-firms" className="btn-primary">
@@ -241,12 +188,6 @@ export default function RecordsToDemandPage() {
               <a href="#request-sample-pdf" className="text-link">
                 Request 10-page simulated PDF
               </a>
-            </div>
-
-            <div className="print-only print-end-contact">
-              <strong>{COMMERCIAL.contractingParty}</strong> ·
-              https://www.catenaos.com · {CONTACT_EMAIL} · Simulated sample
-              data; no real patient or client information.
             </div>
           </div>
         </section>

@@ -4077,6 +4077,49 @@ body {
   box-shadow: 0 8px 24px rgba(10, 37, 64, 0.05);
 }
 
+.scope-unified {
+  display: grid;
+  gap: 14px;
+}
+
+.scope-unified-section {
+  margin-top: 1.5rem;
+}
+
+.scope-matrix-wrap {
+  margin-top: 0;
+}
+
+.scope-policy-def {
+  padding: 12px 15px;
+  background: var(--bg-paper-alt);
+  border: 1px solid var(--border-hairline);
+  border-left: 3px solid var(--accent);
+  border-radius: 8px;
+  font-size: var(--text-sm);
+  color: var(--ink-primary);
+  line-height: 1.52;
+  max-width: none;
+}
+
+.scope-gov-note {
+  font-size: var(--text-sm);
+  color: var(--ink-muted);
+  line-height: 1.55;
+  max-width: 78ch;
+}
+
+.scope-unified-drawer .ownership-matrix-wrap {
+  border-radius: 10px;
+  box-shadow: none;
+}
+
+.scope-unified-drawer .ownership-matrix-table th,
+.scope-unified-drawer .ownership-matrix-table td {
+  padding: 11px 12px;
+  font-size: 0.8125rem;
+}
+
 .ownership-matrix-table {
   width: 100%;
   border-collapse: collapse;
