@@ -42,7 +42,7 @@ const INTENTS: Record<IntentKey, IntentSpec> = {
     tabLabel: "Discuss five matters",
     headline: "Discuss five candidate matters",
     subcopy:
-      "Review five backlogged or stalled pre-suit files against Cohort 1 terms ($1,000 fixed base including complete draft demand, 30/30/40) in 15 minutes. Have five candidate matters in mind. No client names or files are needed for the walkthrough.",
+      "Review five active, backlogged, or turnover-impacted pre-suit files against Cohort 1 terms ($1,000 fixed base including complete draft demand, 30/30/40) in 15 minutes. Have five candidate matters in mind. No client names or files are needed for the walkthrough.",
     formHeading: "Send five-matter request without a calendar invite",
     submitLabel: "Submit five-matter inquiry",
     optionLabel: "Discuss five candidate pre-lit matters",
@@ -521,16 +521,19 @@ export function ConversationDesk() {
   );
 
   return (
-    <section className="hero-section">
+    <section className="hero-section subpage-hero">
       <div className="container">
-        <div className="hero-left">
+        <div className="subpage-hero-top">
+          <p className="hero-category">
+            Direct founder conversation · {COMMERCIAL.contractingParty}
+          </p>
           <h1>{cfg.headline}</h1>
           <p className="hero-subcopy">{cfg.subcopy}</p>
         </div>
 
-        <div style={{ marginTop: "1.5rem" }}>
+        <div className="conversation-tabs-wrap">
           <div
-            className="segmented-control"
+            className="segmented-control conversation-tabs"
             role="tablist"
             aria-label="Conversation track"
           >

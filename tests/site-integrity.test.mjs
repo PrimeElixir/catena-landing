@@ -169,6 +169,70 @@ test("Redesigned homepage, proof components, and CSS pass legal and anti-overcla
   }
 });
 
+test("Phase 2 subpages stay reconciled with homepage terminology, hygiene, and ownership grammar", () => {
+  const phase2Files = [
+    "src/app/founding-firms/page.tsx",
+    "src/app/coexistence/page.tsx",
+    "src/app/hiring/page.tsx",
+    "src/app/security/page.tsx",
+    "src/app/conversation/page.tsx",
+    "src/app/records-to-demand/page.tsx",
+    "src/components/GapInventory.tsx",
+    "src/components/ScenarioBrowser.tsx",
+    "src/components/ConversationDesk.tsx",
+    "src/data/commercial.ts",
+  ];
+
+  for (const rel of phase2Files) {
+    const content = readRepoFile(rel);
+    assert.equal(content.includes("\u2014"), false, `${rel} contains em-dash`);
+    assert.equal(
+      /Work-Product/i.test(content),
+      false,
+      `${rel} contains Work-Product claim`,
+    );
+    assert.equal(
+      /automatically reject|auto-rejected/i.test(content),
+      false,
+      `${rel} contains auto-reject overclaim`,
+    );
+    assert.equal(
+      /Catena OS/i.test(content),
+      false,
+      `${rel} contains Catena OS display drift`,
+    );
+    assert.equal(
+      /five stalled|five backlogged or stalled/i.test(content),
+      false,
+      `${rel} boxes buyer into stalled-only files`,
+    );
+    assert.equal(
+      /add-on/i.test(content),
+      false,
+      `${rel} uses eliminated 'add-on' wording`,
+    );
+  }
+
+  const securitySrc = readRepoFile("src/app/security/page.tsx");
+  assert.equal(/01 ·|02 ·|03 ·/.test(securitySrc), false, "/security should not use 01/02/03 prefixes");
+  assert.ok(securitySrc.includes("MSA executed"));
+  assert.ok(securitySrc.includes("HIPAA BAA signed"));
+  assert.ok(securitySrc.includes("Firm Policy Card set"));
+  assert.ok(securitySrc.includes("Start window agreed"));
+
+  const foundingSrc = readRepoFile("src/app/founding-firms/page.tsx");
+  assert.ok(foundingSrc.includes("$1,000"));
+  assert.ok(foundingSrc.includes("+$350"));
+  assert.ok(foundingSrc.includes("30 / 30 / 40"));
+  assert.ok(foundingSrc.includes("Catena carries"));
+  assert.ok(foundingSrc.includes("Your firm exclusively"));
+
+  const rtdSrc = readRepoFile("src/app/records-to-demand/page.tsx");
+  assert.ok(rtdSrc.includes("MATTER_2048_AUGUST_28_BRIDGE"));
+  assert.ok(rtdSrc.includes("Catena carries"));
+  assert.ok(rtdSrc.includes("Your firm exclusively"));
+});
+
 test("QR and mailer attribution keys (qr_batch, qr_firm, r, ref) survive route navigation in sessionStorage", async () => {
   const { getAttribution, trackSiteEvent } = await import(
     "../src/lib/posthog.ts"

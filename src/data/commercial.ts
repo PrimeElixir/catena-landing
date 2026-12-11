@@ -136,7 +136,7 @@ export const COMMERCIAL = {
     reworkCost: "$0 for any rework caused by Catena.",
   },
   optionalUpstreamIntake: {
-    name: "Optional upstream add-on: Intake and Case Assessment",
+    name: "Optional Case Assessment",
     fee: "+$350/matter · $1,350 founding / $1,600 standard full stack",
     note: "Crash report retrieval, coverage verification, draft limitation deadlines, firm accept/decline screen, LORs, and claim-opening packets.",
   },

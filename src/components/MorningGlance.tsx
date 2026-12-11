@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { MONDAY_MEMO } from "@/data/sample-matters";
 import { trackSiteEvent } from "@/lib/posthog";
 import { useDialogFocusTrap } from "./proof/useDialogFocusTrap";
@@ -234,78 +235,81 @@ export function MorningGlance() {
         </div>
       </div>
 
-      {activeDrawerItem && (
-        <div
-          className="modal-backdrop"
-          onClick={(event) => {
-            if (event.target === event.currentTarget) closeDrawer();
-          }}
-        >
-          <aside
-            ref={drawerRef}
-            className="drawer"
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="decision-drawer-title"
+      {activeDrawerItem &&
+        typeof document !== "undefined" &&
+        createPortal(
+          <div
+            className="modal-backdrop"
+            onClick={(event) => {
+              if (event.target === event.currentTarget) closeDrawer();
+            }}
           >
-            <div className="drawer-header">
-              <div>
-                <div className="drawer-kicker">
-                  {activeDrawerItem.matterCode} · {activeDrawerItem.owner} (
-                  {activeDrawerItem.roleClass}) · Simulated
+            <aside
+              ref={drawerRef}
+              className="drawer"
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="decision-drawer-title"
+            >
+              <div className="drawer-header">
+                <div>
+                  <div className="drawer-kicker">
+                    {activeDrawerItem.matterCode} · {activeDrawerItem.owner} (
+                    {activeDrawerItem.roleClass}) · Simulated
+                  </div>
+                  <h3 id="decision-drawer-title">{activeDrawerItem.headline}</h3>
                 </div>
-                <h3 id="decision-drawer-title">{activeDrawerItem.headline}</h3>
+                <button
+                  type="button"
+                  className="drawer-close"
+                  onClick={closeDrawer}
+                  aria-label="Close decision drawer"
+                >
+                  &times;
+                </button>
               </div>
-              <button
-                type="button"
-                className="drawer-close"
-                onClick={closeDrawer}
-                aria-label="Close decision drawer"
-              >
-                &times;
-              </button>
-            </div>
 
-            <div className="drawer-body">
-              <div className="decision-detail-box">
-                <div className="decision-prompt-box">
-                  <strong>Decision needed</strong>
-                  <p>{activeDrawerItem.decisionPrompt}</p>
-                </div>
-                <div className="decision-fact">
-                  <strong>
-                    Underlying proof ({activeDrawerItem.proofCitation})
-                  </strong>
-                  {activeDrawerItem.proofExcerpt}
-                </div>
-                <div className="decision-fact">
-                  <strong>Firm boundary</strong>
-                  {activeDrawerItem.firmRule}
-                </div>
-                <div className="decision-choice-row">
-                  {activeDrawerItem.options.map((opt, idx) => (
-                    <button
-                      key={opt.id}
-                      type="button"
-                      className={
-                        idx === 0
-                          ? "btn-primary btn-primary-sm"
-                          : "btn-outline-sm"
-                      }
-                      onClick={() => {
-                        recordDecision(activeDrawerItem.id, opt);
-                        closeDrawer();
-                      }}
-                    >
-                      {opt.label}
-                    </button>
-                  ))}
+              <div className="drawer-body">
+                <div className="decision-detail-box">
+                  <div className="decision-prompt-box">
+                    <strong>Decision needed</strong>
+                    <p>{activeDrawerItem.decisionPrompt}</p>
+                  </div>
+                  <div className="decision-fact">
+                    <strong>
+                      Underlying proof ({activeDrawerItem.proofCitation})
+                    </strong>
+                    {activeDrawerItem.proofExcerpt}
+                  </div>
+                  <div className="decision-fact">
+                    <strong>Firm boundary</strong>
+                    {activeDrawerItem.firmRule}
+                  </div>
+                  <div className="decision-choice-row">
+                    {activeDrawerItem.options.map((opt, idx) => (
+                      <button
+                        key={opt.id}
+                        type="button"
+                        className={
+                          idx === 0
+                            ? "btn-primary btn-primary-sm"
+                            : "btn-outline-sm"
+                        }
+                        onClick={() => {
+                          recordDecision(activeDrawerItem.id, opt);
+                          closeDrawer();
+                        }}
+                      >
+                        {opt.label}
+                      </button>
+                    ))}
+                  </div>
                 </div>
               </div>
-            </div>
-          </aside>
-        </div>
-      )}
+            </aside>
+          </div>,
+          document.body,
+        )}
     </>
   );
 }

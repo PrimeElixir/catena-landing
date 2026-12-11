@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { MorningGlance } from "@/components/MorningGlance";
 import { RouteTelemetry, TrackedLink } from "@/components/RouteTelemetry";
 
 export const metadata: Metadata = {
-  title: "Keep Five Stalled Files Moving While You Hire",
+  title: "Keep Five Files Moving While You Hire",
   description:
-    "Keep five stalled pre-suit files moving while you fill an open paralegal seat, without interrupting your existing team or onboarding workflow.",
+    "Keep five active or backlogged pre-suit files moving while you fill an open paralegal seat, without interrupting your existing team or onboarding workflow.",
   alternates: { canonical: "/hiring" },
 };
 
@@ -14,46 +15,53 @@ export default function HiringPage() {
     <>
       <RouteTelemetry route="hiring" />
       <main id="main-content" tabIndex={-1}>
-        <section className="hero-section hero-has-horizon">
+        <section className="hero-section subpage-hero">
           <div className="container">
-            <div className="hero-editorial-split">
-              <h1>
-                Keep five stalled files moving while you fill the open seat.
-              </h1>
-              <div className="hero-editorial-right">
-                <p className="hero-subcopy">
-                  Recruiting and training the right pre-litigation paralegal
-                  takes time. Assign five backlogged files at $1,000 fixed per
-                  matter (billed 30/30/40 on delivery) so treatment continuity,
-                  billing audits, and demand preparation keep progressing during
-                  the vacancy.
-                </p>
-                <div className="hero-editorial-actions">
-                  <TrackedLink
-                    href="/records-to-demand"
-                    className="btn-primary"
-                    ctaName="hiring_inspect_brief"
-                    eventName="brief_inspection_clicked"
-                  >
-                    Inspect a simulated demand package
-                  </TrackedLink>
+            <div className="subpage-hero-top">
+              <p className="hero-category">
+                Open paralegal seat · Continuity without disruption
+              </p>
+              <h1>Keep five files moving while you hire.</h1>
+              <p className="hero-subcopy">
+                Recruiting and training the right pre-litigation paralegal takes
+                time. Assign five active or backlogged matters (billed 30/30/40
+                on delivery with no automatic renewal) so treatment continuity,
+                itemized-bill audits, and demand preparation keep progressing
+                during the vacancy.
+              </p>
+              <div className="hero-cta-row">
+                <TrackedLink
+                  href="/records-to-demand"
+                  className="btn-primary"
+                  ctaName="hiring_inspect_brief"
+                  eventName="brief_inspection_clicked"
+                >
+                  Inspect a simulated demand package
+                </TrackedLink>
+                <div className="hero-cta-links">
                   <TrackedLink
                     href="/demo/catenamonday"
-                    className="text-link-quiet"
+                    className="text-link"
                     ctaName="hiring_watch_monday"
                     eventName="demo_cta_clicked"
                   >
                     Watch 3-min walkthrough: Ninety seconds on Monday
                   </TrackedLink>
+                  <span className="link-dot" aria-hidden="true">
+                    ·
+                  </span>
+                  <Link href="/founding-firms" className="text-link">
+                    See Founding 5-Matter Terms
+                  </Link>
                 </div>
-                <span className="cta-friction-note">
-                  No automatic renewal. Every client phone relationship stays
-                  inside your office.
-                </span>
               </div>
+              <p className="hero-reassurance">
+                No automatic renewal. Every client phone relationship stays
+                inside your office.
+              </p>
             </div>
 
-            <div aria-label="Interactive Owner Morning Glance">
+            <div className="subpage-glance-wrap" aria-label="Interactive Owner Morning Glance">
               <MorningGlance />
             </div>
           </div>
@@ -61,46 +69,48 @@ export default function HiringPage() {
 
         <section className="band-paper-alt">
           <div className="container">
-            <h2>
-              How division of work protects your team during an open req
-            </h2>
-            <div className="three-col-ledger">
-              <div className="three-col-cell">
-                <h3>What Catena carries during the vacancy</h3>
+            <div className="subpage-band-head">
+              <h2>How division of work protects your team during an open req</h2>
+              <p>
+                Your existing staff never inherits another portal to babysit,
+                and your new hire steps into clean, verified files on Day 1.
+              </p>
+            </div>
+
+            <div className="ownership-grid-3-light">
+              <article className="ownership-card-light is-catena">
+                <span className="ownership-card-eyebrow">Catena carries</span>
+                <h3>During the vacancy</h3>
                 <p>
                   Provider chasing, bare balance summary rejection,
-                  CMS-1500/UB-04 itemized bill reconciliation, encrypted
+                  CMS-1500/UB-04 itemized-bill reconciliation, zero-PHI
                   treatment check-ins, and drafting the Attorney-Ready Demand
                   Package on five overflow files.
                 </p>
-              </div>
-              <div className="three-col-cell">
-                <h3>What your current head paralegal keeps</h3>
+              </article>
+
+              <article className="ownership-card-light is-firm">
+                <span className="ownership-card-eyebrow">Your head paralegal keeps</span>
+                <h3>Client relationships &amp; sign-off</h3>
                 <p>
                   Full authority over client conversations, case management
                   system ownership, free-text client escalations, and final
                   sign-off without adding another portal to manage.
                 </p>
-              </div>
-              <div className="three-col-cell">
-                <h3>What your new hire inherits on Day 1</h3>
+              </article>
+
+              <article className="ownership-card-light is-firm">
+                <span className="ownership-card-eyebrow">Your new hire inherits</span>
+                <h3>A current file on Day 1</h3>
                 <p>
-                  An organized, page-cited evidence record inside your existing
-                  tools (or finished demand packages ready for attorney review)
-                  rather than an untouched backlog.
+                  An organized, page-cited evidence record returned in your
+                  firm&apos;s folder structure (or finished demand packages
+                  ready for attorney review) rather than an untouched backlog.
                 </p>
-              </div>
+              </article>
             </div>
 
-            <div
-              style={{
-                marginTop: "2rem",
-                display: "flex",
-                flexWrap: "wrap",
-                gap: "1.25rem",
-                alignItems: "center",
-              }}
-            >
+            <div className="subpage-light-cta-row">
               <TrackedLink
                 href="/conversation?intent=five-matters"
                 className="btn-primary"
@@ -110,15 +120,15 @@ export default function HiringPage() {
               </TrackedLink>
               <TrackedLink
                 href="/conversation?intent=loi"
-                className="text-link-quiet"
+                className="text-link"
                 ctaName="hiring_loi"
                 eventName="loi_cta_clicked"
               >
                 Request 1-Page Founding LOI
               </TrackedLink>
               <TrackedLink
-                href="/conversation?intent=sample"
-                className="text-link-quiet"
+                href="/records-to-demand#request-sample-pdf"
+                className="text-link"
                 ctaName="hiring_sample_pdf"
                 eventName="sample_request_cta_clicked"
               >
