@@ -148,10 +148,9 @@ export default function RecordsToDemandPage() {
             <div className="subpage-band-head is-dark">
               <h2>How Catena makes sure you can rely on what you just read</h2>
               <p>
-                Inspect the featured Matter #2048 August 10 interim
-                reconciliation and companion simulated scenarios (#1982 and
-                #2104) below to trace the upstream audits behind every verified
-                dollar.
+                A draft is only as reliable as the records behind it. Trace the
+                messy starting folder, what Catena caught, and the verified
+                result across three simulated matters.
               </p>
             </div>
             <div className="subpage-well">

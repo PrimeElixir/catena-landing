@@ -963,7 +963,7 @@ export const MATTER_2048_LIFECYCLE = [
 export const BRIEF_SCENARIOS = [
   {
     id: "stall",
-    tabLabel: "30+ Day Stall Rule (#2048)",
+    tabLabel: "Billing audit (#2048)",
     matterId: "Sample Matter #2048",
     caseType: "MVA Bodily Injury (Aug 10 Interim)",
     matterOwner: "Kate Mercer · Maya Torres",
@@ -990,7 +990,7 @@ export const BRIEF_SCENARIOS = [
         provider: "Briarwood Physical Therapy",
         initial: "$2,715.00 raw ledger (06/18 $75 admin + 12 visits)",
         action:
-          "Stripped $75 admin ($2,640 clinical); 11 SOAP visits verified; 07/19 #BV-07 ($220) opened 08/05 and held out Aug 10 (closed 08/20 per policy)",
+          "Stripped $75 admin ($2,640 clinical); 11 SOAP visits verified; 07/19 #BV-07 ($220) opened 08/05 and held out Aug 10 (closed 08/20 under Firm Policy Card)",
         result: "$2,420.00 verified · $220.00 held out",
       },
       {
@@ -1004,13 +1004,13 @@ export const BRIEF_SCENARIOS = [
   },
   {
     id: "defined",
-    tabLabel: "Defined Set (5-Matter Batch)",
+    tabLabel: "Vendor gaps (#1982)",
     matterId: "Sample Matter #1982",
     caseType: "Commercial Rear-End",
     matterOwner: "Kate Mercer · Maya Torres",
     readinessState: "Verified Baseline \u2192 Demand Ready",
     summary:
-      "Companion simulated file submitted in a five-matter founding overflow batch where the prior retrieval vendor closed requests on partial clinical returns.",
+      "Companion simulated file submitted in a five-matter founding batch where the prior retrieval vendor closed requests on partial clinical returns.",
     checks: [
       {
         provider: "Cedar Ridge Hospital ED",
@@ -1035,33 +1035,35 @@ export const BRIEF_SCENARIOS = [
   },
   {
     id: "caseload",
-    tabLabel: "Standing Caseload",
+    tabLabel: "Staff turnover (#2104)",
     matterId: "Sample Matter #2104",
     caseType: "Uninsured Motorist ($100k UM)",
     matterOwner: "Kate Mercer · Maya Torres",
     readinessState: "Continuity Preserved \u2192 Staged",
     summary:
-      "Companion simulated file that survived mid-case paralegal turnover with an unbroken operating record and active provider follow-ups.",
+      "Companion simulated file that survived mid-case paralegal turnover with an unbroken operating record, documented treatment continuity, and a clean Day 1 handover.",
     checks: [
       {
         provider: "Oakridge Urgent Care",
-        initial: "Intake discharge summary only",
-        action: "Reconciled initial causation visit and imaging order",
+        initial: "Discharge sheet only; no itemized bill or imaging order",
+        action:
+          "Retrieved full clinic chart and CMS-1500 bill; linked referral to downstream imaging",
         result: "Verified ($895.00 · Clinic Note p. 2)",
       },
       {
         provider: "Pinehurst Chiropractic & Spine",
-        initial: "18-day gap after missed appointments",
+        initial: "18-day treatment gap unflagged after paralegal departure",
         action:
-          "Encrypted structured check-in logged return to care without Catena calling client",
-        result: "Continuity documented by firm staff",
+          "Missed secure attendance check-in routed a call brief to staff; firm called client and documented return to care",
+        result: "Gap documented before demand",
       },
       {
-        provider: "UM Policy Limits Package",
-        initial: "Fragmented across 3 email threads",
+        provider: "UM Policy & Handover Packet",
+        initial:
+          "UM declarations and provider receipts scattered in a departed paralegal's inbox",
         action:
-          "Unified page-cited specials package staged in firm handover format",
-        result: "Handed over cleanly to new firm paralegal",
+          "Consolidated verified bills, policy declarations, and open follow-ups in firm folder format",
+        result: "Ready for new hire Day 1",
       },
     ],
   },
