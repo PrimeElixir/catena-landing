@@ -166,7 +166,12 @@ test("Redesigned homepage, proof components, and CSS pass legal and anti-overcla
     assert.equal(src.includes("$350"), false, "Homepage should not list intake price");
     assert.equal(src.includes("$1,000"), false, "Homepage should not list founding base price");
     assert.equal(/add-on/i.test(src), false, "Homepage should not use 'add-on' wording");
+    assert.equal(/earned milestone/i.test(src), false, "Use 'fixed delivery milestones' instead of 'earned milestone'");
   }
+  assert.ok(homeSrc.includes("Start from where you sit."));
+  assert.ok(homeSrc.includes("Managing Partners &amp; Attorneys"));
+  assert.ok(homeSrc.includes("Operations Managers &amp; Paralegals"));
+  assert.equal(/PI Operators|CMS ownership|free-text escalations|tenant-isolation/i.test(homeSrc), false);
 });
 
 test("Phase 2 subpages stay reconciled with homepage terminology, hygiene, and ownership grammar", () => {

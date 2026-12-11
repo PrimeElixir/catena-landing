@@ -94,7 +94,7 @@ const INTENTS: Record<IntentKey, IntentSpec> = {
     formFirst: true,
     agenda: [
       "Review non-binding Cohort 1 intent and mutual confidentiality during onboarding review.",
-      "Confirm 30/30/40 delivery-earned milestones and Month 6 handover options.",
+      "Confirm 30/30/40 fixed delivery milestones and Month 6 handover options.",
       "Agree on a start window in writing after MSA, HIPAA BAA, and Firm Policy Card execution.",
     ],
   },

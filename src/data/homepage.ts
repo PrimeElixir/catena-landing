@@ -84,7 +84,7 @@ export const HOMEPAGE_FAQS: readonly HomepageFaqItem[] = [
   {
     question: "How does the five-matter Founding Program work?",
     answer:
-      "Founding firms start with five tort-state pre-suit matters (backlogged, stalled, or active) under fixed per-matter founding terms, billed 30/30/40 on earned delivery milestones with no automatic renewal, no charge for Catena-caused rework, and provider copy fees passed through at cost. Case Assessment can be included upstream; full Cohort 1 pricing and scope details are on the Founding Program page.",
+      "Founding firms start with five tort-state pre-suit matters (backlogged, stalled, or active) under fixed per-matter founding terms, billed 30/30/40 at fixed delivery milestones with no automatic renewal, no charge for Catena-caused rework, and provider copy fees passed through at cost. Case Assessment can be included upstream; full Cohort 1 pricing and scope details are on the Founding Program page.",
   },
 ];
 

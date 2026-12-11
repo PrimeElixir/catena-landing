@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   ClientCheckinPhone,
   ClientCheckinPhoneStill,
@@ -13,7 +13,12 @@ import {
 } from "@/components/proof/ProofDrawer";
 import { WalkthroughModal } from "@/components/proof/WalkthroughModal";
 import { HOMEPAGE_FAQS } from "@/data/homepage";
-import { MATTER_2048_PROOF } from "@/data/sample-matters";
+import {
+  MATTER_2048_AUGUST_28_BRIDGE,
+  MATTER_2048_BINDER,
+  MATTER_2048_PROOF,
+  MATTER_2048_TOTALS,
+} from "@/data/sample-matters";
 import { trackSiteEvent } from "@/lib/posthog";
 
 export function HomeExperience() {
@@ -22,7 +27,40 @@ export function HomeExperience() {
   const [proofFocusId, setProofFocusId] = useState<string | null>(null);
   const [walkthroughOpen, setWalkthroughOpen] = useState(false);
   const [phonePlayTrigger, setPhonePlayTrigger] = useState(0);
+  const [rolesRevealState, setRolesRevealState] = useState<
+    "idle" | "ready" | "revealed"
+  >("idle");
   const checkinDetailsRef = useRef<HTMLDetailsElement | null>(null);
+  const rolesGridRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    const gridEl = rolesGridRef.current;
+    if (!gridEl || typeof IntersectionObserver === "undefined") return;
+    if (
+      window.matchMedia &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
+      return;
+    }
+    const rect = gridEl.getBoundingClientRect();
+    if (rect.top < window.innerHeight * 0.92) {
+      return;
+    }
+    setRolesRevealState("ready");
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          setRolesRevealState("revealed");
+          observer.disconnect();
+        }
+      },
+      { threshold: 0.01, rootMargin: "0px 0px -10px 0px" },
+    );
+    observer.observe(gridEl);
+    return () => observer.disconnect();
+  }, []);
+
+  const firstChronologyRow = MATTER_2048_BINDER.chronology[0];
 
   const openProof = (
     tab: ProofDrawerTab,
@@ -564,28 +602,67 @@ export function HomeExperience() {
         <section className="section-light roles-section" id="roles">
           <div className="container">
             <div className="section-intro">
-              <h2>Built for every seat in a plaintiff firm.</h2>
+              <h2>Start from where you sit.</h2>
               <p>
-                Start with the view that matches your role, then inspect the
-                sample proof or governance materials directly without booking a
-                meeting first.
+                Pick the view that matches your role, then inspect the sample
+                proof or governance brief without booking a meeting first.
               </p>
             </div>
 
-            <div className="roles-grid-4">
+            <div
+              ref={rolesGridRef}
+              className={`roles-grid-4${
+                rolesRevealState === "ready"
+                  ? " is-reveal-ready"
+                  : rolesRevealState === "revealed"
+                    ? " is-revealed"
+                    : ""
+              }`}
+            >
               <article className="role-col">
-                <h3>Managing Partners</h3>
+                <div className="role-artifact" aria-label="Simulated Matter #2048 specials bridge">
+                  <div className="role-artifact-head">
+                    <span className="role-artifact-kicker">
+                      Sample Matter #2048 · Simulated
+                    </span>
+                    <span className="role-chip role-chip-indigo">
+                      Attorney sign-off
+                    </span>
+                  </div>
+                  <div className="role-artifact-row">
+                    <span className="role-metric-num">
+                      {MATTER_2048_TOTALS.verified}
+                    </span>
+                    <span className="role-metric-arrow" aria-hidden="true">
+                      →
+                    </span>
+                    <span className="role-metric-num is-verified">
+                      {MATTER_2048_AUGUST_28_BRIDGE.verifiedFinal}
+                    </span>
+                    <span className="role-artifact-sub">
+                      Aug 10 interim → Aug 28 verified
+                    </span>
+                  </div>
+                </div>
+                <h3>Managing Partners &amp; Attorneys</h3>
                 <p>
                   Keep pre-lit files moving through growth or staff turnover
-                  without adding outside callers to your phone lines. Start with
-                  five matters under earned milestone terms.
+                  without anyone outside your firm calling your clients. Start
+                  with five matters billed at fixed delivery milestones, with
+                  your attorney approving every draft.
                 </p>
                 <div className="role-links">
-                  <Link className="text-link" href="/founding-firms">
-                    Explore the five-matter program
+                  <Link
+                    className="role-link-primary"
+                    href="/founding-firms"
+                  >
+                    Explore the Founding Program
+                    <span className="role-link-arrow" aria-hidden="true">
+                      →
+                    </span>
                   </Link>
                   <Link
-                    className="text-link"
+                    className="role-link-secondary"
                     href="/conversation?intent=five-matters"
                     onClick={() =>
                       trackSiteEvent("walkthrough_cta_clicked", {
@@ -595,37 +672,50 @@ export function HomeExperience() {
                   >
                     Discuss five candidate matters
                   </Link>
-                  <Link
-                    className="text-link"
-                    href="/conversation?intent=loi"
-                    onClick={() =>
-                      trackSiteEvent("loi_cta_clicked", { cta: "role_mp_loi" })
-                    }
-                  >
-                    Request 1-Page Founding LOI (no payment obligation)
-                  </Link>
                 </div>
               </article>
 
               <article className="role-col">
-                <h3>PI Operators &amp; Case Managers</h3>
+                <div className="role-artifact" aria-label="Simulated Briarwood PT $220 audit flag">
+                  <div className="role-artifact-head">
+                    <span className="role-artifact-kicker">
+                      Bill-to-note audit · Simulated
+                    </span>
+                    <span className="role-chip role-chip-crimson">
+                      Missing note · Held
+                    </span>
+                  </div>
+                  <div className="role-artifact-row">
+                    <span className="role-artifact-code">07/19</span>
+                    <span className="role-artifact-label">
+                      Briarwood PT (#BV-07)
+                    </span>
+                    <span className="role-metric-num is-crimson">
+                      {MATTER_2048_TOTALS.pending}
+                    </span>
+                  </div>
+                </div>
+                <h3>Operations Managers &amp; Paralegals</h3>
                 <p>
                   Stop chasing bare balance summaries and incomplete provider
-                  folders while keeping client conversations, CMS ownership, and
-                  free-text escalations with your team.
+                  folders while keeping client conversations, your case
+                  management system, and every client question with your team.
                 </p>
                 <div className="role-links">
                   <button
                     type="button"
-                    className="text-link-btn"
+                    className="role-link-primary role-link-btn"
                     onClick={() =>
                       openProof("gaps", "gap-bv07", "role_ops_trace_pt")
                     }
                   >
                     Trace the $220 PT charge
+                    <span className="role-link-arrow" aria-hidden="true">
+                      →
+                    </span>
                   </button>
                   <Link
-                    className="text-link"
+                    className="role-link-secondary"
                     href="/records-to-demand"
                     onClick={() =>
                       trackSiteEvent("brief_inspection_clicked", {
@@ -633,46 +723,43 @@ export function HomeExperience() {
                       })
                     }
                   >
-                    Open printable brief
-                  </Link>
-                  <Link
-                    className="text-link"
-                    href="/records-to-demand#request-sample-pdf"
-                    onClick={() =>
-                      trackSiteEvent("brief_inspection_clicked", {
-                        cta: "role_ops_sample_pdf",
-                      })
-                    }
-                  >
-                    Request simulated sample PDF
+                    Open the printable sample brief
                   </Link>
                 </div>
               </article>
 
               <article className="role-col">
+                <div className="role-artifact" aria-label="Governance and fee boundary summary">
+                  <div className="role-artifact-head">
+                    <span className="role-artifact-kicker">
+                      Governance &amp; fee boundaries
+                    </span>
+                    <span className="role-chip role-chip-teal">
+                      Zero fee share
+                    </span>
+                  </div>
+                  <div className="role-pill-row">
+                    <span className="role-mini-pill">HIPAA BAA</span>
+                    <span className="role-mini-pill">Firm-isolated data</span>
+                    <span className="role-mini-pill">Fixed fee per matter</span>
+                  </div>
+                </div>
                 <h3>Legal Ops &amp; Consultants</h3>
                 <p>
-                  Inspect a forwardable sample brief, review HIPAA BAA and
-                  tenant-isolation controls, and verify ABA Formal Op. 512 and
-                  Texas Op. 706 boundaries before recommending live files.
+                  Review our HIPAA BAA and firm-isolated data controls before
+                  recommending live files. Catena charges a fixed fee per
+                  matter, takes no share of legal fees, and leaves final
+                  approval of every draft with the firm&apos;s attorney.
                 </p>
                 <div className="role-links">
-                  <Link
-                    className="text-link"
-                    href="/records-to-demand"
-                    onClick={() =>
-                      trackSiteEvent("brief_inspection_clicked", {
-                        cta: "role_consult_brief",
-                      })
-                    }
-                  >
-                    Open printable brief to share with a firm
-                  </Link>
-                  <Link className="text-link" href="/security">
-                    Review Security &amp; Governance
+                  <Link className="role-link-primary" href="/security">
+                    Review security and governance
+                    <span className="role-link-arrow" aria-hidden="true">
+                      →
+                    </span>
                   </Link>
                   <Link
-                    className="text-link"
+                    className="role-link-secondary"
                     href="/conversation?intent=security"
                     onClick={() =>
                       trackSiteEvent("walkthrough_cta_clicked", {
@@ -680,25 +767,51 @@ export function HomeExperience() {
                       })
                     }
                   >
-                    Request Security &amp; BAA Packet
+                    Request the security and BAA packet
                   </Link>
                 </div>
               </article>
 
               <article className="role-col">
-                <h3>Firms Hiring for an Open Paralegal Seat</h3>
+                <div className="role-artifact" aria-label="Simulated Day 1 page-cited chronology handoff">
+                  <div className="role-artifact-head">
+                    <span className="role-artifact-kicker">
+                      Page-cited chronology · Simulated
+                    </span>
+                    <span className="role-chip role-chip-teal">
+                      Day-1 handoff
+                    </span>
+                  </div>
+                  <div className="role-artifact-row">
+                    <span className="role-artifact-code">
+                      {firstChronologyRow.date}
+                    </span>
+                    <span className="role-artifact-label">
+                      {firstChronologyRow.provider}{" "}
+                      <span className="role-artifact-cite">
+                        ({firstChronologyRow.citation})
+                      </span>
+                    </span>
+                    <span className="role-metric-num is-trailing">
+                      {firstChronologyRow.serviceFormatted}
+                    </span>
+                  </div>
+                </div>
+                <h3>Hiring for an Open Paralegal Seat</h3>
                 <p>
                   Keep five files moving while you fill the open seat, without
                   disrupting your head paralegal. Hand your new hire a current,
                   page-cited file record on Day 1.
                 </p>
                 <div className="role-links">
-                  <Link className="text-link" href="/hiring">
-                    Have an open paralegal role? Keep five files moving while
-                    you hire
+                  <Link className="role-link-primary" href="/hiring">
+                    Keep five files moving while you hire
+                    <span className="role-link-arrow" aria-hidden="true">
+                      →
+                    </span>
                   </Link>
-                  <Link className="text-link" href="/coexistence">
-                    How Catena works with your team
+                  <Link className="role-link-secondary" href="/coexistence">
+                    See how Catena works with your team
                   </Link>
                 </div>
               </article>
@@ -766,7 +879,7 @@ export function HomeExperience() {
               <p className="pricing-anchor">
                 <strong>
                   Five founding matters · fixed per-matter terms · billed
-                  30/30/40 on earned milestones · no automatic renewal ·
+                  30/30/40 at fixed delivery milestones · no automatic renewal ·
                   provider copy fees pass through at cost.
                 </strong>{" "}
                 Catena is selecting founding firms and agrees a start window in
