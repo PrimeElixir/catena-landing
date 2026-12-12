@@ -265,7 +265,16 @@ test("Redesigned homepage, proof components, and CSS pass legal and anti-overcla
     "Hero must not include a standalone hiring shortcut beneath the actions",
   );
   assert.ok(homeSrc.includes("Keep your case management system and your paralegals."));
-  assert.ok(homeSrc.includes("The provider sent a balance. Who goes back for the itemized"));
+  assert.ok(
+    homeSrc.includes("The provider sent a balance.") &&
+      homeSrc.includes("Your attorney receives a cited draft demand."),
+  );
+  assert.ok(homeSrc.includes("Catena obtains the itemized bill, reconciles every charge"));
+  assert.equal(
+    homeSrc.includes("Who goes back for the itemized"),
+    false,
+    "Section 3 headline should communicate end-to-end ownership instead of only retrieval",
+  );
   assert.ok(homeSrc.includes("Your paralegals keep the case. Catena owns the follow-through."));
   assert.ok(homeSrc.includes("Start with five matters. See what your team gets back."));
   assert.ok(homeSrc.includes("Evaluate the quality of the completed"));
@@ -288,6 +297,7 @@ test("Redesigned homepage, proof components, and CSS pass legal and anti-overcla
   assert.equal(/radicular lumbar pain persisted|pre-suit discharge/i.test(homeSrc), false);
 
   const trailSrc = readRepoFile("src/components/BillTrailSequence.tsx");
+  assert.ok(trailSrc.includes("Sample Matter #2048 · Simulated"));
   assert.ok(trailSrc.includes("See the full trail"));
   assert.ok(trailSrc.includes("ex-b-rej"));
   assert.ok(trailSrc.includes("ex-b-b1"));

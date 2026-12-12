@@ -376,12 +376,15 @@ export function HomeExperience() {
           <div className="container">
             <div className="section-intro-dark section-intro-wide">
               <h2>
-                The provider sent a balance. Who goes back for the itemized
-                bill?
+                <span className="h2-line">The provider sent a balance.</span>{" "}
+                <span className="h2-line">
+                  Your attorney receives a cited draft demand.
+                </span>
               </h2>
               <p>
-                Sample Matter #2048 (Simulated). Follow Alder Creek Orthopedics
-                through three states, or click any panel to inspect the source.
+                Catena obtains the itemized bill, reconciles every charge
+                against the treatment records and prepares the draft for your
+                attorney&apos;s review.
               </p>
             </div>
 

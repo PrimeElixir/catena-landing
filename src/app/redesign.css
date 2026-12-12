@@ -172,7 +172,8 @@ body {
   max-width: none;
 }
 
-.h1-line {
+.h1-line,
+.h2-line {
   display: block;
 }
 
@@ -646,7 +647,17 @@ body {
 
 /* SCREEN 2: Animated 3-State $4,200 Bill-to-Draft Trail */
 .bill-trail-wrap {
-  margin-top: 32px;
+  margin-top: 26px;
+}
+
+.bill-trail-sample-id {
+  margin: 0 0 10px;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: #94A3B8;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.01em;
+  max-width: none;
 }
 
 .bill-sequence-grid {

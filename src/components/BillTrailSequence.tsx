@@ -183,6 +183,7 @@ export function BillTrailSequence({ onOpenProof }: BillTrailSequenceProps) {
 
   return (
     <div ref={containerRef} className="bill-trail-wrap">
+      <p className="bill-trail-sample-id">Sample Matter #2048 · Simulated</p>
       <div
         className={`bill-sequence-grid${isPlaying ? " is-animating" : ""}`}
         aria-label="Sample Matter #2048 $4,200 bill to draft progression"
