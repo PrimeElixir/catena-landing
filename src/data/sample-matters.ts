@@ -45,25 +45,38 @@ export const MONDAY_MEMO = {
       matterCode: "Sample Matter #1894",
       headline: "Elena · Cinderbrook Neurology Group",
       rowLabel: "#1894 · Records fee approval",
+      governanceTier: "yellow" as const,
+      governanceLabel: "Yellow · Operational judgment",
       owner: "Maya Torres, Paralegal",
       recipientName: "Maya Torres",
       recipientRole: "Paralegal",
       recipientEmail: "mtorres@mercerthorne.example",
       senderName: "Catena",
       senderEmail: "decisions@catena.example",
-      emailSubject: "#1894 · Records fee approval",
+      emailSubject: "#1894 · Records fee approval needed",
       emailTimestamp: "Mon 7:02 AM",
+      emailGreeting: "Hi Maya,",
+      emailParagraphs: [
+        "Cinderbrook Neurology requested $380 for the full historical chart. We confirmed that accident-date-forward records are available for $65.",
+        "We already have the prior lumbar records on file.",
+        "Your firm's prepayment policy requires approval before we proceed.",
+      ],
+      emailQuestion: "Which records should we request?",
+      emailFollowupNote:
+        "Once approved, we'll submit the request and follow up with the provider.",
+      emailScopeNote: "This decision applies only to Matter #1894.",
+      attachmentLabel: "Cinderbrook Fee Notice · Page 1",
       roleClass: "Paralegal call",
       summary:
         "Cinderbrook Neurology Group Invoice #CN-8821 requests $380.00 prepayment for the full chart; prior lumbar records are already on file.",
       decisionPrompt:
         "Should we request records from the accident date forward for $65 or the full chart for $380?",
       whyRouted:
-        "Your firm requires approval above its prepayment threshold.",
+        "Your firm's prepayment policy requires approval before we proceed.",
       proofCitation: "Cinderbrook Fee Notice · p. 1",
       proofExcerpt:
         "Cinderbrook Fee Notice (p. 1) requests $380.00 prepayment for the full 2019-present historical chart. Prior lumbar records are already on file; the accident-date forward subset is $65.00.",
-      sourceLinkLabel: "Provider's fee notice, page 1",
+      sourceLinkLabel: "Cinderbrook Fee Notice · Page 1",
       sourcePreview: {
         docTitle: "Cinderbrook Neurology Group · Records Fee Notice (p. 1)",
         docMeta: "Invoice #CN-8821 · Matter #1894 · Simulated source excerpt",
@@ -89,26 +102,134 @@ export const MONDAY_MEMO = {
       },
       firmRule:
         "Firm Policy Card: Prepayment fees over your firm threshold require paralegal or firm approval before release.",
+      escalation: {
+        targetName: "Kate Mercer",
+        targetRole: "Attorney",
+        targetEmail: "kmercer@mercerthorne.example",
+        includedSummary: "Original request and supporting evidence",
+        forwardedSubject: "Fwd: #1894 · Records fee approval needed",
+        forwardedTimestamp: "Mon 7:05 AM",
+      },
+      policyPromotion: {
+        matchingOptionId: "elena-opt-a",
+        patternHeadline: "You've made this decision 6 times.",
+        patternSummary:
+          "Across six similar requests, you've consistently approved accident-date records when prior records were already on file.",
+        historyCaption: "6 of 6 matching decisions · Same outcome",
+        priorHistory: [
+          {
+            matter: "#1412",
+            when: "11 weeks ago",
+            fee: "$58",
+            basis: "Prior lumbar records on file · Accident-date subset",
+            outcome: "Approved subset",
+          },
+          {
+            matter: "#1509",
+            when: "9 weeks ago",
+            fee: "$62",
+            basis: "Prior lumbar records on file · Accident-date subset",
+            outcome: "Approved subset",
+          },
+          {
+            matter: "#1624",
+            when: "6 weeks ago",
+            fee: "$65",
+            basis: "Prior lumbar records on file · Accident-date subset",
+            outcome: "Approved subset",
+          },
+          {
+            matter: "#1703",
+            when: "4 weeks ago",
+            fee: "$55",
+            basis: "Prior lumbar records on file · Accident-date subset",
+            outcome: "Approved subset",
+          },
+          {
+            matter: "#1811",
+            when: "2 weeks ago",
+            fee: "$64",
+            basis: "Prior lumbar records on file · Accident-date subset",
+            outcome: "Approved subset",
+          },
+        ],
+        currentHistoryEntry: {
+          matter: "#1894",
+          when: "Today (current)",
+          fee: "$65",
+          basis: "Prior lumbar records on file · Accident-date subset",
+          outcome: "Approved subset",
+        },
+        ruleTitle: "Cinderbrook Neurology · Accident-date records subset",
+        ruleLead:
+          "Automatically request accident-date records from Cinderbrook Neurology when:",
+        provider: "Cinderbrook Neurology Group",
+        maxFee: "$65",
+        conditions: [
+          "Prior lumbar records are already on file.",
+          "The matter meets the firm's approved records-scope criteria.",
+          "The provider fee is $65 or less.",
+        ],
+        exceptionsSummary:
+          "Requests outside these conditions will continue to require review.",
+        exceptionsList: [
+          "Provider fees above $65 (including full-chart requests)",
+          "Matters without prior lumbar records verified on file",
+          "Requests outside the firm's approved records-scope criteria",
+        ],
+        authorizedByMaya:
+          "Maya Torres, Senior Paralegal (firm-delegated operational rule authority)",
+        authorizedByKate:
+          "Kate Mercer, Attorney (firm policy authority)",
+        policyApproverName: "Kate Mercer, Attorney",
+        nextMatchingRequest: {
+          title: "Cinderbrook Neurology · $60 records request",
+          matterRef: "Next simulated matter · #1938",
+          checks: [
+            "Provider matches approved rule",
+            "Required prior records are on file",
+            "Firm-approved scope criteria satisfied",
+            "Fee within authorized limit",
+          ],
+          headline: "Handled automatically under your firm's approved policy.",
+          subcopy: "No action required from your team.",
+        },
+        outOfPolicyException: {
+          title: "$95 records request · Approval required",
+          matterRef: "Simulated exception · #1944",
+          detail: "This request exceeds your firm's $65 authorization limit.",
+          routing:
+            "Routed to an authorized firm decision-maker as a Yellow review item.",
+        },
+      },
       quickOptionId: "elena-opt-a",
       quickLabel: "Request subset ($65)",
       options: [
         {
           id: "elena-opt-a",
           label: "Request subset ($65)",
+          emailButtonLabel: "Request accident-date records · $65",
+          confirmTitle: "Approved · $65 accident-date records",
+          confirmBody:
+            "Catena will submit the request and follow up with Cinderbrook Neurology.",
           targetBucket: "handling" as const,
           outcome:
-            "One-time response recorded: Request subset ($65). Matter #1894 stays in active retrieval with Catena.",
+            "Approved · $65 accident-date records. Matter #1894 stays in active retrieval with Catena.",
           nextStep:
-            "Catena will submit the accident-date forward request ($65) to Cinderbrook Neurology Group, log the statutory fee for pass-through tracking, and follow up until the 04/09-present records arrive. Matter #2012 and your firm's future prepayment rules remain unchanged.",
+            "Catena will submit the request and follow up with Cinderbrook Neurology.",
         },
         {
           id: "elena-opt-b",
           label: "Approve full chart ($380)",
+          emailButtonLabel: "Approve full chart · $380",
+          confirmTitle: "Approved · $380 full chart",
+          confirmBody:
+            "Catena will submit the full-chart request and follow up with Cinderbrook Neurology.",
           targetBucket: "handling" as const,
           outcome:
-            "One-time response recorded: Approve full chart ($380). Matter #1894 stays in active retrieval with Catena.",
+            "Approved · $380 full chart. Matter #1894 stays in active retrieval with Catena.",
           nextStep:
-            "Catena will record your one-time $380 prepayment approval, release the full-chart request to Cinderbrook Neurology Group, and track delivery on Matter #1894. Matter #2012 and your firm's future prepayment rules remain unchanged.",
+            "Catena will submit the full-chart request and follow up with Cinderbrook Neurology.",
         },
       ],
     },
@@ -118,14 +239,26 @@ export const MONDAY_MEMO = {
       matterCode: "Sample Matter #2012",
       headline: "Drew · Aldervale Physical Therapy",
       rowLabel: "#2012 · Demand timing",
+      governanceTier: "red" as const,
+      governanceLabel: "Red · Attorney judgment",
       owner: "Kate Mercer, Attorney",
       recipientName: "Kate Mercer",
       recipientRole: "Attorney",
       recipientEmail: "kmercer@mercerthorne.example",
       senderName: "Catena",
       senderEmail: "decisions@catena.example",
-      emailSubject: "#2012 · Demand timing",
+      emailSubject: "#2012 · Demand timing decision",
       emailTimestamp: "Mon 7:04 AM",
+      emailGreeting: "Hi Kate,",
+      emailParagraphs: [
+        "We've verified 14 physical therapy visits totaling $2,583.64 through July 31.",
+        "Four additional August visits are awaiting a signed treatment note. The pending documentation references a lumbar exacerbation.",
+      ],
+      emailQuestion: "How would you like us to proceed?",
+      emailFollowupNote:
+        "We'll continue the records follow-up or prepare the draft according to your direction.",
+      emailScopeNote: null,
+      attachmentLabel: "Aldervale PT Visit Ledger",
       roleClass: "Attorney boundary",
       summary:
         "The July total is $2,583.64 across 14 verified visits. Four August visits appear on the ledger, and an August note awaits signature.",
@@ -136,9 +269,9 @@ export const MONDAY_MEMO = {
       proofCitation: "Aldervale PT Ledger · p. 9 / Intake Note p. 3",
       proofExcerpt:
         "Aldervale PT Ledger (p. 9) and Intake Note (p. 3) verify 14 visits through July 31 ($2,583.64). Four August visits appear on the portal ledger with a lumbar exacerbation note awaiting therapist signature.",
-      sourceLinkLabel: "Supporting visit ledger",
+      sourceLinkLabel: "Aldervale PT Visit Ledger",
       sourcePreview: {
-        docTitle: "Aldervale Physical Therapy · Supporting Visit Ledger (p. 9)",
+        docTitle: "Aldervale Physical Therapy · Visit Ledger (p. 9)",
         docMeta: "Matter #2012 · Cross-checked against Intake Note p. 3 · Simulated",
         rows: [
           {
@@ -162,26 +295,36 @@ export const MONDAY_MEMO = {
       },
       firmRule:
         "Attorney Choice: Hold demand preparation while Catena chases the 4 August visits, or direct an interim demand draft on the July 31 cutoff ($2,583.64).",
+      escalation: null,
+      policyPromotion: null,
       quickOptionId: "drew-opt-a",
       quickLabel: "Wait for August notes",
       options: [
         {
           id: "drew-opt-a",
           label: "Wait for August notes",
+          emailButtonLabel: "Wait for August documentation",
+          confirmTitle: "Direction recorded · Wait for August documentation",
+          confirmBody:
+            "Catena will hold demand drafting on Matter #2012 and continue following up with Aldervale Physical Therapy for the signed August treatment note.",
           targetBucket: "handling" as const,
           outcome:
-            "One-time response recorded: Wait for August notes. Matter #2012 stays active with Catena while chasing the signed August note.",
+            "Direction recorded · Wait for August documentation. Matter #2012 stays active with Catena while chasing the signed August note.",
           nextStep:
-            "Catena will hold demand drafting on Matter #2012, follow up with Aldervale Physical Therapy for the signed August exacerbation note and four visit records, and route the updated ledger to counsel when reconciled. Matter #1894 and your firm's future cutoff rules remain unchanged.",
+            "Catena will hold demand drafting on Matter #2012 and continue following up with Aldervale Physical Therapy for the signed August treatment note.",
         },
         {
           id: "drew-opt-b",
           label: "Draft through July 31",
+          emailButtonLabel: "Draft through July 31",
+          confirmTitle: "Direction recorded · Draft through July 31",
+          confirmBody:
+            "Catena will prepare the interim demand draft through July 31 ($2,583.64 across 14 verified visits) and flag the four pending August visits for counsel review.",
           targetBucket: "ready" as const,
           outcome:
-            "One-time response recorded: Draft through July 31 ($2,583.64). Matter #2012 moved to Ready for demand.",
+            "Direction recorded · Draft through July 31 ($2,583.64). Matter #2012 moved to Ready for demand.",
           nextStep:
-            "Catena will prepare the interim demand package through July 31 ($2,583.64 across 14 verified visits), document the pending August PT visits on the explicit gaps list, and leave demand valuation and sending to counsel. Matter #1894 and your firm's future cutoff rules remain unchanged.",
+            "Catena will prepare the interim demand draft through July 31 ($2,583.64 across 14 verified visits) and flag the four pending August visits for counsel review.",
         },
       ],
     },

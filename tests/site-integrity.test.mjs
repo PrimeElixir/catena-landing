@@ -70,17 +70,28 @@ test("Morning Glance counter transitions only increment Ready for demand on Drew
     "ready",
   );
 
+  assert.equal(elena.governanceTier, "yellow");
+  assert.equal(drew.governanceTier, "red");
+  assert.equal(drew.policyPromotion, null, "Matter #2012 attorney legal judgment must never offer policy promotion");
+  assert.ok(elena.policyPromotion, "Matter #1894 must include simulated policy promotion data");
+  assert.equal(elena.policyPromotion.matchingOptionId, "elena-opt-a");
+  assert.equal(elena.policyPromotion.priorHistory.length, 5, "Five prior decisions + current approval = 6 matching decisions");
+
   for (const decision of MONDAY_MEMO.decisions) {
     assert.ok(
       decision.decisionPrompt.endsWith("?"),
       `${decision.id} decisionPrompt should state a clear question`,
     );
+    assert.ok(
+      decision.emailQuestion.endsWith("?"),
+      `${decision.id} emailQuestion should state a clear question`,
+    );
   }
   const morningGlanceSrc = readRepoFile("src/components/MorningGlance.tsx");
   assert.ok(
     morningGlanceSrc.includes("item.decisionPrompt") &&
-      morningGlanceSrc.includes("activeDrawerItem.decisionPrompt"),
-    "MorningGlance must render decisionPrompt in both row and drawer",
+      morningGlanceSrc.includes("activeDrawerItem.emailQuestion"),
+    "MorningGlance must render decisionPrompt on rows and emailQuestion in the email drawer",
   );
   assert.ok(
     morningGlanceSrc.includes("Open decision in email"),
@@ -88,10 +99,18 @@ test("Morning Glance counter transitions only increment Ready for demand on Drew
   );
   assert.ok(
     morningGlanceSrc.includes("Simulated email") &&
-      morningGlanceSrc.includes("Why this came to you") &&
-      morningGlanceSrc.includes("Reset simulated response") &&
+      morningGlanceSrc.includes("Escalate to attorney") &&
+      morningGlanceSrc.includes("Review &amp; approve rule") &&
+      morningGlanceSrc.includes("Approve &amp; activate rule") &&
+      morningGlanceSrc.includes("Firm rule activated") &&
+      morningGlanceSrc.includes("See how the next matching request is handled") &&
       morningGlanceSrc.includes("activeDrawerItem.sourcePreview"),
-    "MorningGlance drawer must render simulated Outlook reading pane with source preview and in-place reset",
+    "MorningGlance drawer must render flat Outlook email with escalation, source preview, rule review/activation, and future request demonstration",
+  );
+  assert.equal(
+    morningGlanceSrc.includes("outlook-email-footnote"),
+    false,
+    "Remove lengthy implementation and governance disclaimer from the email body",
   );
   assert.equal(
     morningGlanceSrc.includes("glance-intro-strip"),
