@@ -356,8 +356,20 @@ export function MorningGlance() {
       setElenaPolicyState("recommended");
       setRuleDetailsOpen(false);
       setFutureExampleOpen(false);
+    } else if (
+      mode === "policy-and-matter" &&
+      elenaPolicyState === "proposed"
+    ) {
+      setElenaPolicyState("recommended");
     }
   };
+
+  const authorityModeCaption =
+    authorityMode === "policy-and-matter"
+      ? "Can approve this fee and activate standing rules (after choosing $65)."
+      : authorityMode === "matter-only"
+        ? "Can approve this fee; standing rules must be proposed to Kate Mercer (after choosing $65)."
+        : "Cannot approve above-threshold fees; must escalate to an authorized reviewer.";
 
   const elenaPromotion = activeDrawerItem?.policyPromotion ?? null;
   const showPolicyPromotion = Boolean(
@@ -699,83 +711,93 @@ export function MorningGlance() {
 
               {/* 2. DISCREET DEMO CONTROLS (Strictly outside the email content) */}
               <div className="outlook-sim-controls">
-                {isElenaDrawer && !isForwardedView ? (
-                  <div className="outlook-authority-bar">
-                    <span className="outlook-authority-label">
-                      Maya&apos;s permissions:
-                    </span>
-                    <div
-                      className="outlook-authority-group"
-                      role="group"
-                      aria-label="Firm-configured permission level for Maya Torres"
-                    >
+                <div className="outlook-sim-controls-top">
+                  {isElenaDrawer && !isForwardedView ? (
+                    <div className="outlook-authority-bar">
+                      <span className="outlook-authority-label">
+                        Maya&apos;s permissions:
+                      </span>
+                      <div
+                        className="outlook-authority-group"
+                        role="group"
+                        aria-label="Firm-configured permission level for Maya Torres"
+                      >
+                        <button
+                          type="button"
+                          className={`outlook-auth-chip ${
+                            authorityMode === "policy-and-matter"
+                              ? "is-active"
+                              : ""
+                          }`}
+                          aria-pressed={authorityMode === "policy-and-matter"}
+                          onClick={() =>
+                            handleAuthorityModeChange("policy-and-matter")
+                          }
+                        >
+                          Policy + matter
+                        </button>
+                        <button
+                          type="button"
+                          className={`outlook-auth-chip ${
+                            authorityMode === "matter-only" ? "is-active" : ""
+                          }`}
+                          aria-pressed={authorityMode === "matter-only"}
+                          onClick={() =>
+                            handleAuthorityModeChange("matter-only")
+                          }
+                        >
+                          Matter only
+                        </button>
+                        <button
+                          type="button"
+                          className={`outlook-auth-chip ${
+                            authorityMode === "escalate-only" ? "is-active" : ""
+                          }`}
+                          aria-pressed={authorityMode === "escalate-only"}
+                          onClick={() =>
+                            handleAuthorityModeChange("escalate-only")
+                          }
+                        >
+                          Escalate only
+                        </button>
+                      </div>
+                    </div>
+                  ) : isElenaDrawer && isForwardedView ? (
+                    <div className="outlook-authority-bar">
+                      <span className="outlook-authority-label">
+                        Forwarded attorney email · Kate Mercer
+                      </span>
                       <button
                         type="button"
-                        className={`outlook-auth-chip ${
-                          authorityMode === "policy-and-matter"
-                            ? "is-active"
-                            : ""
-                        }`}
-                        aria-pressed={authorityMode === "policy-and-matter"}
-                        onClick={() =>
-                          handleAuthorityModeChange("policy-and-matter")
-                        }
+                        className="outlook-control-link"
+                        onClick={() => setViewingForwardedElena(false)}
                       >
-                        Policy + matter
-                      </button>
-                      <button
-                        type="button"
-                        className={`outlook-auth-chip ${
-                          authorityMode === "matter-only" ? "is-active" : ""
-                        }`}
-                        aria-pressed={authorityMode === "matter-only"}
-                        onClick={() => handleAuthorityModeChange("matter-only")}
-                      >
-                        Matter only
-                      </button>
-                      <button
-                        type="button"
-                        className={`outlook-auth-chip ${
-                          authorityMode === "escalate-only" ? "is-active" : ""
-                        }`}
-                        aria-pressed={authorityMode === "escalate-only"}
-                        onClick={() =>
-                          handleAuthorityModeChange("escalate-only")
-                        }
-                      >
-                        Escalate only
+                        View Maya&apos;s original email
                       </button>
                     </div>
-                  </div>
-                ) : isElenaDrawer && isForwardedView ? (
-                  <div className="outlook-authority-bar">
-                    <span className="outlook-authority-label">
-                      Forwarded attorney email · Kate Mercer
-                    </span>
+                  ) : (
+                    <div className="outlook-authority-bar">
+                      <span className="outlook-authority-label">
+                        Attorney-only legal judgment · Never automated
+                      </span>
+                    </div>
+                  )}
+
+                  {hasAnySimulationChanges && (
                     <button
                       type="button"
                       className="outlook-control-link"
-                      onClick={() => setViewingForwardedElena(false)}
+                      onClick={resetAllSimulation}
                     >
-                      View Maya&apos;s original email
+                      Reset
                     </button>
-                  </div>
-                ) : (
-                  <div className="outlook-authority-bar">
-                    <span className="outlook-authority-label">
-                      Attorney-only legal judgment · Never automated
-                    </span>
-                  </div>
-                )}
+                  )}
+                </div>
 
-                {hasAnySimulationChanges && (
-                  <button
-                    type="button"
-                    className="outlook-control-link"
-                    onClick={resetAllSimulation}
-                  >
-                    Reset
-                  </button>
+                {isElenaDrawer && !isForwardedView && (
+                  <p className="outlook-authority-caption" aria-live="polite">
+                    {authorityModeCaption}
+                  </p>
                 )}
               </div>
 

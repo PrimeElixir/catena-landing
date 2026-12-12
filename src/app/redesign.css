@@ -6135,15 +6135,28 @@ body {
 
 /* Discreet simulation authority strip (outside the email content) */
 .outlook-sim-controls {
+  display: grid;
+  gap: 5px;
+  padding: 9px 22px;
+  background: #F6F9FC;
+  border-bottom: 1px solid var(--border-hairline);
+  font-size: 0.75rem;
+}
+
+.outlook-sim-controls-top {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px 14px;
   flex-wrap: wrap;
-  padding: 8px 22px;
-  background: #F6F9FC;
-  border-bottom: 1px solid var(--border-hairline);
-  font-size: 0.75rem;
+}
+
+.outlook-authority-caption {
+  margin: 0;
+  font-size: 0.74rem;
+  line-height: 1.4;
+  color: var(--ink-muted);
+  max-width: none;
 }
 
 .outlook-authority-bar {
