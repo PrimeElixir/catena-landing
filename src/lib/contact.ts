@@ -11,6 +11,7 @@ const ROLES = {
   "pre-lit-lead": "Pre-lit lead",
   "paralegal-case-manager": "Paralegal / case manager",
   "records-specialist": "Records specialist",
+  "consultant-advisor": "Consultant / Advisor",
   other: "Other",
 } as const;
 const VOLUMES = {

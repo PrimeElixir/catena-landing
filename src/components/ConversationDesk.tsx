@@ -25,32 +25,32 @@ interface IntentSpec {
 const INTENTS: Record<IntentKey, IntentSpec> = {
   walkthrough: {
     tabLabel: "15-min walkthrough",
-    headline: "Book a 15-minute matter walkthrough",
+    headline: "Book a 15-minute walkthrough",
     subcopy:
-      "Spend 15 minutes on Microsoft Teams reviewing a simulated Morning Glance, itemized billing audit, and complete Sample Matter #2048 draft demand package. Have five candidate matters in mind. No client names or files are needed for the walkthrough.",
-    formHeading: "Prefer async review? Request a walkthrough by email",
+      "Spend 15 minutes walking through one simulated matter with Brian McLeod, Catena's founder. See what you could hand off, when your team would step in, and how published Founding Program terms apply to your firm. No preparation, client details, or case files required.",
+    formHeading: "Prefer email? Request a walkthrough",
     submitLabel: "Send walkthrough request",
     optionLabel: "Schedule a 15-minute matter walkthrough",
     formFirst: false,
     agenda: [
-      "Walk through a simulated Monday Morning Glance and direct decision view.",
-      "Trace how itemized CMS-1500/UB-04 audits catch bare balance summaries.",
-      "Inspect the complete draft demand package and File 1 handoff workflow before live files.",
+      "When a provider sends an incomplete response, who follows up?",
+      "Which decisions would reach my paralegal or attorney, and how?",
+      "What would five matters cost, including possible extras?",
     ],
   },
   "five-matters": {
     tabLabel: "Discuss five matters",
     headline: "Discuss five candidate matters",
     subcopy:
-      "Review five active, backlogged, or turnover-impacted pre-suit files against Cohort 1 terms ($1,000 fixed base including complete draft demand, 30/30/40) in 15 minutes. Have five candidate matters in mind. No client names or files are needed for the walkthrough.",
-    formHeading: "Send five-matter request without a calendar invite",
+      "For firms evaluating the paid five-matter Founding Program. Think about five possible active or backlogged pre-suit matters in general terms so we can discuss fit, scope, cost, and timing. No client names, identifying details, or case files belong in this form. The simulated walkthrough creates no free pilot or one-file offer.",
+    formHeading: "Send five-matter inquiry by email",
     submitLabel: "Submit five-matter inquiry",
     optionLabel: "Discuss five candidate pre-lit matters",
     formFirst: false,
     agenda: [
-      "Review eligibility for five tort-state, single-claimant, single-incident files.",
-      "Walk through the Days 7 to 10 Baseline Gap Inventory after matter admission.",
-      "Confirm Month 6 continuation/handover options, start window agreement, and ABA Op. 512 billing.",
+      "Discuss fit across five candidate tort-state pre-suit matters in general terms.",
+      "Review scope, included providers, milestone delivery, and start timing.",
+      "Apply published Founding Program pricing and possible extras to your firm's caseload.",
     ],
   },
   sample: {
@@ -87,14 +87,14 @@ const INTENTS: Record<IntentKey, IntentSpec> = {
     tabLabel: "1-Page Founding LOI",
     headline: "Request 1-Page Founding Partner LOI",
     subcopy:
-      "Review the plain-English one-page Founding Partner LOI from Prime Elixir LLC d/b/a Catena covering five Cohort 1 matters at $1,000 fixed base per matter and 12-month reorder rate protection from first live matter admission. No meeting required.",
+      "Review the plain-English one-page Founding Partner LOI from Prime Elixir LLC d/b/a Catena covering five Cohort 1 matters under published Founding Program terms and 12-month reorder rate protection from first live matter admission. No meeting required.",
     formHeading: "Where should we send the 1-Page Founding LOI?",
     submitLabel: "Request 1-Page Founding LOI",
     optionLabel: "Request 1-Page Founding Partner LOI (Cohort 1)",
     formFirst: true,
     agenda: [
       "Review non-binding Cohort 1 intent and mutual confidentiality during onboarding review.",
-      "Confirm 30/30/40 fixed delivery milestones and Month 6 handover options.",
+      "Confirm fixed delivery milestones and Month 6 handover options against published terms.",
       "Agree on a start window in writing after MSA, HIPAA BAA, and Firm Policy Card execution.",
     ],
   },
@@ -283,7 +283,10 @@ export function ConversationDesk() {
                 className="muted"
                 style={{ fontSize: "var(--text-sm)", marginTop: "0.45rem" }}
               >
-                {COMMERCIAL.loiReadinessNote}
+                {COMMERCIAL.loiReadinessSummary}{" "}
+                <Link className="text-link" href="/founding-firms#pricing">
+                  View pricing and terms
+                </Link>
               </p>
               <p
                 className="data-mono muted"
@@ -306,7 +309,7 @@ export function ConversationDesk() {
 
           <form className="form-grid" onSubmit={handleSubmit}>
             <div className="form-field">
-              <label htmlFor="firm-name">Firm name</label>
+              <label htmlFor="firm-name">Firm or organization</label>
               <input
                 id="firm-name"
                 name="firm"
@@ -353,6 +356,9 @@ export function ConversationDesk() {
                   Paralegal / case manager
                 </option>
                 <option value="records-specialist">Records specialist</option>
+                <option value="consultant-advisor">
+                  Consultant / Advisor
+                </option>
                 <option value="other">Other</option>
               </select>
             </div>
@@ -454,8 +460,10 @@ export function ConversationDesk() {
         style={{ marginTop: "0.45rem", fontSize: "var(--text-sm)" }}
       >
         {cfg.formFirst
-          ? "No meeting is required to request this document. If helpful after reading, choose a 15-minute Teams walkthrough below."
-          : "Hosted on Microsoft Teams. Includes a simulated Morning Glance, itemized bill verification, and complete draft demand package walkthrough."}
+          ? "No meeting is required to request this document. If helpful after reading, choose a 15-minute walkthrough below."
+          : currentIntent === "five-matters"
+            ? "Hosted on Microsoft Teams. Review fit, scope, timing, and how published Founding Program terms apply to five candidate matters. No client names or files needed."
+            : "Hosted on Microsoft Teams. Walk through one simulated file with Brian McLeod. No preparation, client details, or case files needed."}
       </p>
 
       <div className="schedule-frame-box">
@@ -469,7 +477,7 @@ export function ConversationDesk() {
           }}
         >
           <strong>Direct Founder Availability · 15 Minutes</strong>
-          <span className="data-mono">Microsoft Teams</span>
+          <span className="data-mono">Cal.com · Microsoft Teams</span>
         </div>
         <BookingCalendar />
         <div
@@ -493,7 +501,7 @@ export function ConversationDesk() {
               })
             }
           >
-            Open booking in Cal.com
+            Choose a time on Cal.com
           </a>
           <a href={`mailto:${CONTACT_EMAIL}`} className="data-mono muted">
             {CONTACT_EMAIL}
@@ -502,7 +510,11 @@ export function ConversationDesk() {
       </div>
 
       <div style={{ marginTop: "1.5rem" }}>
-        <h3>What this covers</h3>
+        <h3>
+          {currentIntent === "walkthrough"
+            ? "Questions we answer in 15 minutes"
+            : "What this covers"}
+        </h3>
         <ol
           style={{
             margin: "0.65rem 0 0",
@@ -515,6 +527,12 @@ export function ConversationDesk() {
             <li key={step}>{step}</li>
           ))}
         </ol>
+        <p className="booking-pricing-bar">
+          Want to review published amounts before we talk?{" "}
+          <Link className="text-link" href="/founding-firms#pricing">
+            View pricing and terms
+          </Link>
+        </p>
       </div>
     </div>
   );
@@ -528,6 +546,15 @@ export function ConversationDesk() {
           </p>
           <h1>{cfg.headline}</h1>
           <p className="hero-subcopy">{cfg.subcopy}</p>
+          {(currentIntent === "walkthrough" ||
+            currentIntent === "five-matters" ||
+            currentIntent === "loi") && (
+            <p className="booking-pricing-bar">
+              <Link className="text-link" href="/founding-firms#pricing">
+                View pricing and terms
+              </Link>
+            </p>
+          )}
         </div>
 
         <div className="conversation-tabs-wrap">

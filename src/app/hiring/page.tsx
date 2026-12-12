@@ -221,8 +221,9 @@ export default function HiringPage() {
                 <div className="hiring-term-item">
                   <dt>Additional costs</dt>
                   <dd>
-                    $150 per additional provider with notice. Provider retrieval
-                    and copy fees pass through at cost.
+                    {b.extraProviderAmountFormatted} per additional provider
+                    with notice. Provider retrieval and copy fees pass through
+                    at cost.
                   </dd>
                 </div>
                 <div className="hiring-term-item">
@@ -232,14 +233,14 @@ export default function HiringPage() {
                     your firm can accept a verified handover showing completed
                     work and open items, or elect to continue for{" "}
                     {COMMERCIAL.monthlyContinuationFee} per matter per month.
-                    The final $400 is earned on acceptance of the qualifying
-                    handover.
+                    The final {COMMERCIAL.milestones[2].amount} is earned on
+                    acceptance of the qualifying handover.
                   </dd>
                 </div>
               </dl>
 
               <div className="hiring-terms-foot">
-                <Link href="/founding-firms" className="text-link">
+                <Link href="/founding-firms#pricing" className="text-link">
                   Review full eligibility, milestones and terms →
                 </Link>
               </div>

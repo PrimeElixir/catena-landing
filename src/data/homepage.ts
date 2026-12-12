@@ -25,7 +25,7 @@ export const CLIENT_CHECKIN_STEPS = [
     id: "escalation" as const,
     title: "3. Escalation & call brief",
     description:
-      "A free-text question triggers a reply that Mercer & Thorne will call, pauses check-ins, and routes a call brief to Maya Torres.",
+      "A written client question triggers a reply that Mercer & Thorne will call, pauses check-ins, and routes a call brief to Maya Torres.",
     firmCaption:
       "At your firm: Check-ins paused · Call brief routed to Maya Torres, Paralegal.",
   },
@@ -43,48 +43,69 @@ export interface HomepageFaqItem {
   question: string;
   answer: string;
   defaultOpen?: boolean;
+  link?: {
+    href: string;
+    label: string;
+  };
 }
 
 /**
  * Single source of truth for both Band 5 visible <details> FAQs
- * and the homepage JSON-LD FAQPage schema (7/7 verbatim match).
+ * and the homepage JSON-LD FAQPage schema (8/8 verbatim match).
  */
 export const HOMEPAGE_FAQS: readonly HomepageFaqItem[] = [
   {
-    question: "What does my team still do?",
+    question: "What stays with my team?",
     answer:
-      "Client conversations, case system ownership, free-text client escalations, prepayment approvals above your firm threshold, lien resolution, and final attorney sign-off stay with your firm.",
+      "Your firm keeps client relationships, phone calls, case system ownership, written client escalations, prepayment approvals above your threshold, lien resolution, and final attorney judgment and sign-off.",
     defaultOpen: true,
   },
   {
     question: "Does anyone from Catena ever call our clients?",
     answer:
-      "No. Nobody from Catena ever calls your clients. Firm-configured zero-PHI SMS or email check-ins link to an encrypted structured form. Free-text replies route straight to firm staff, and at your agreed missed-response threshold, Catena prepares a concise call brief so your office makes the call.",
+      "No. No one from Catena ever calls your clients. Firm-approved written check-ins by SMS or email contain zero clinical details and link to a secure web form to confirm recent visits. Written client replies go straight to firm staff, and when a client misses check-ins past your agreed threshold, Catena sends a concise call brief so your office places the call.",
   },
   {
-    question: "Do we have to change our CMS, paralegals, or existing tools?",
+    question: "Will we need to change our existing systems or workflow?",
     answer:
-      "No. Keep your CMS and your paralegals. Before admission, we agree how your firm shares files, gets updates, and receives portable returns alongside Clio, Filevine, Litify, SmartAdvocate, CASEpeer, Neos, or shared folders, and direct connectors are scoped with founding firms before go-live. Catena handles provider retrieval end-to-end by default (or works alongside an existing retrieval vendor if you prefer), and you can also keep your own drafting tool.",
+      "No. Keep your case management system and your paralegals. Decisions arrive through the tools your team already uses, such as email, with supporting evidence attached, so there is no extra dashboard to monitor. Before admission, we agree how your firm shares files, receives updates, and gets portable returns alongside Clio, Filevine, Litify, SmartAdvocate, CASEpeer, Neos, or shared folders. Direct connectors are scoped with founding firms before go-live, and you can also keep your own drafting tool.",
+    link: {
+      href: "/coexistence",
+      label: "See how Catena fits into your existing workflow",
+    },
   },
   {
     question: "What happens if a case manager or paralegal leaves our firm?",
     answer:
-      "The record stays attached to the matter and returns in your firm's folder structure, so a handoff starts from a current file.",
+      "The operating record stays attached to the matter and returns in your firm's folder structure, so a replacement or colleague can pick up from a current file without rebuilding what has been requested or collected.",
   },
   {
     question: "How does Catena prevent unverified numbers from reaching a demand?",
     answer:
-      "Follow-ups reject bare one-line balance summaries, reconcile CMS-1500 and UB-04 billing lines against signed clinical notes, strip non-clinical administrative fees, and hold out unverified visits until signed clinical records arrive.",
+      "Catena follows up on bare balance summaries until itemized CMS-1500 or UB-04 billing arrives, reconciles every charge against signed treatment notes, removes non-clinical administrative fees, and holds out unsupported visits until signed records confirm them.",
   },
   {
-    question: "What security, privacy, and bar governance gates apply before live work?",
+    question: "How does Catena protect client information and preserve attorney oversight?",
     answer:
-      "Before live work, both sides sign the MSA, HIPAA BAA, and Firm Policy Card and agree a start window in writing. Catena enforces per-firm tenant isolation, excludes client files from public AI model training, and aligns operations with ABA Formal Op. 512 and Texas Op. 706 while reserving all legal judgment to licensed attorneys.",
+      "Before live work begins, both sides sign the MSA, HIPAA BAA, and Firm Policy Card and agree on a start window in writing. Client records stay isolated per firm, are never used to train public AI models, and follow ABA Formal Op. 512 and Texas Op. 706 boundaries with all legal judgment reserved for licensed attorneys.",
+    link: {
+      href: "/security",
+      label: "Security & Governance",
+    },
   },
   {
     question: "How does the five-matter Founding Program work?",
     answer:
-      "Founding firms start with five tort-state pre-suit matters (backlogged, stalled, or active) under fixed per-matter founding terms, billed 30/30/40 at fixed delivery milestones with no automatic renewal, no charge for Catena-caused rework, and provider copy fees passed through at cost. Case Assessment can be included upstream; full Cohort 1 pricing and scope details are on the Founding Program page.",
+      "Choose five active tort-state pre-suit matters to evaluate Catena under a fixed base fee per matter, billed across fixed delivery milestones with no automatic renewal, zero charge for Catena-caused rework, and provider copy fees passed through at cost. Optional case assessment can be included upstream.",
+    link: {
+      href: "/founding-firms#pricing",
+      label: "View pricing and terms",
+    },
+  },
+  {
+    question: "What happens during the first conversation?",
+    answer:
+      "We'll walk through a simulated matter, explore how Catena could work alongside your team and discuss whether the Founding Program makes sense for your firm. No preparation, client information or case files required.",
   },
 ];
 
@@ -111,7 +132,7 @@ export function buildHomepageJsonLd() {
         },
         url: "https://www.catenaos.com",
         description:
-          "Managed pre-litigation operations for plaintiff injury firms. AI that works under your firm's rules, supervised by Catena operators, carries intake, treatment tracking, medical record retrieval, itemized bill verification, and attorney-ready demand preparation alongside the case system you already use.",
+          "Managed pre-litigation operations for plaintiff injury firms. Catena follows up on treatment, tracks down missing records and itemized bills, and prepares a draft demand with citations for your attorney alongside the case system you already use.",
       },
       {
         "@type": "FAQPage",

@@ -82,9 +82,25 @@ test("Morning Glance counter transitions only increment Ready for demand on Drew
       morningGlanceSrc.includes("activeDrawerItem.decisionPrompt"),
     "MorningGlance must render decisionPrompt in both row and drawer",
   );
+  assert.ok(
+    morningGlanceSrc.includes("Open decision in email"),
+    "MorningGlance rows must use 'Open decision in email' primary action",
+  );
+  assert.ok(
+    morningGlanceSrc.includes("Simulated email") &&
+      morningGlanceSrc.includes("Why this came to you") &&
+      morningGlanceSrc.includes("Reset simulated response") &&
+      morningGlanceSrc.includes("activeDrawerItem.sourcePreview"),
+    "MorningGlance drawer must render simulated Outlook reading pane with source preview and in-place reset",
+  );
+  assert.equal(
+    /free-text/i.test(morningGlanceSrc),
+    false,
+    "MorningGlance should use plain English 'written replies' instead of 'free-text'",
+  );
 });
 
-test("Homepage JSON-LD includes Organization, Service, and verbatim 7-item FAQPage", () => {
+test("Homepage JSON-LD includes Organization, Service, and verbatim 8-item FAQPage", () => {
   const graph = buildHomepageJsonLd()["@graph"];
   assert.deepEqual(
     graph.map((node) => node["@type"]),
@@ -92,7 +108,20 @@ test("Homepage JSON-LD includes Organization, Service, and verbatim 7-item FAQPa
   );
   const faqNode = graph.find((node) => node["@type"] === "FAQPage");
   assert.equal(faqNode.mainEntity.length, HOMEPAGE_FAQS.length);
-  assert.equal(HOMEPAGE_FAQS.length, 7);
+  assert.equal(HOMEPAGE_FAQS.length, 8);
+  assert.deepEqual(
+    HOMEPAGE_FAQS.map((item) => item.question),
+    [
+      "What stays with my team?",
+      "Does anyone from Catena ever call our clients?",
+      "Will we need to change our existing systems or workflow?",
+      "What happens if a case manager or paralegal leaves our firm?",
+      "How does Catena prevent unverified numbers from reaching a demand?",
+      "How does Catena protect client information and preserve attorney oversight?",
+      "How does the five-matter Founding Program work?",
+      "What happens during the first conversation?",
+    ],
+  );
   for (let i = 0; i < HOMEPAGE_FAQS.length; i += 1) {
     assert.equal(faqNode.mainEntity[i].name, HOMEPAGE_FAQS[i].question);
     assert.equal(
@@ -184,8 +213,26 @@ test("Redesigned homepage, proof components, and CSS pass legal and anti-overcla
   assert.ok(homeSrc.includes("Operations Managers &amp; Paralegals"));
   assert.ok(homeSrc.includes("Take on more cases. Absorb unexpected volume."));
   assert.ok(homeSrc.includes("The visit was billed. The treatment note is missing."));
+  assert.ok(homeSrc.includes("13 PT ledger entries"));
   assert.ok(homeSrc.includes("Know exactly what you&apos;re recommending."));
   assert.ok(homeSrc.includes("Hiring a Paralegal?"));
+  assert.ok(
+    homeSrc.indexOf("Hiring a Paralegal?") <
+      homeSrc.indexOf("Legal Ops &amp; Consultants"),
+    "Role cards must place Hiring a Paralegal? before Legal Ops & Consultants",
+  );
+  assert.ok(homeSrc.includes("Watch the 3-minute overview"));
+  assert.ok(homeSrc.includes("Keep your case management system and your paralegals."));
+  assert.ok(homeSrc.includes("The provider sent a balance. Who goes back for the itemized"));
+  assert.ok(homeSrc.includes("Your paralegals keep the case. Catena owns the follow-through."));
+  assert.ok(homeSrc.includes("Start with five matters. See what your team gets back."));
+  assert.ok(homeSrc.includes("Evaluate the quality of the completed"));
+  assert.ok(homeSrc.includes("Catena takes no share of legal fees."));
+  assert.ok(homeSrc.includes("/founding-firms#pricing"));
+  assert.ok(homeSrc.includes("View pricing and terms"));
+  assert.ok(homeSrc.includes("Would Catena fit the way your firm works?"));
+  assert.ok(homeSrc.includes("Built like payments infrastructure."));
+  assert.ok(homeSrc.includes("What would still be on your team&apos;s desk?"));
   assert.ok(homeSrc.includes("MATTER_2048_PROOF.briarwoodPtStrip.map"));
   assert.ok(homeSrc.includes("HIRING_CARD_FILES"));
   assert.ok(homeSrc.includes("Five files in progress"));
@@ -193,7 +240,9 @@ test("Redesigned homepage, proof components, and CSS pass legal and anti-overcla
   assert.ok(/No\s+automatic\s+renewal/.test(homeSrc));
   assert.equal(/No\s+ongoing\s+commitment|Ready for handoff/i.test(homeSrc), false);
   assert.equal(/work product/i.test(homeSrc), false, "Avoid attorney work-product privilege claim on vendor deliverables");
-  assert.equal(/PI Operators|CMS ownership|free-text escalations|tenant-isolation/i.test(homeSrc), false);
+  assert.equal(/free-text/i.test(homeSrc), false, "Avoid 'free-text' jargon on homepage");
+  assert.equal(/free-text/i.test(homepageDataSrc), false, "Avoid 'free-text' jargon in homepage data");
+  assert.equal(/PI Operators|CMS ownership|tenant-isolation/i.test(homeSrc), false);
   assert.equal(/radicular lumbar pain persisted|pre-suit discharge/i.test(homeSrc), false);
 
   const trailSrc = readRepoFile("src/components/BillTrailSequence.tsx");
@@ -262,11 +311,33 @@ test("Phase 2 subpages stay reconciled with homepage terminology, hygiene, and o
   assert.ok(securitySrc.includes("Start window agreed"));
 
   const foundingSrc = readRepoFile("src/app/founding-firms/page.tsx");
+  assert.ok(foundingSrc.includes('id="pricing"'));
   assert.ok(foundingSrc.includes("$1,000"));
   assert.ok(foundingSrc.includes("+$350"));
   assert.ok(foundingSrc.includes("30 / 30 / 40"));
   assert.ok(foundingSrc.includes("Catena carries"));
   assert.ok(foundingSrc.includes("Your firm exclusively"));
+
+  const conversationSrc = readRepoFile("src/components/ConversationDesk.tsx");
+  assert.equal(
+    conversationSrc.includes("$1,000"),
+    false,
+    "/conversation should link to /founding-firms#pricing instead of repeating Catena fee amounts",
+  );
+  assert.equal(
+    conversationSrc.includes("loiReadinessNote"),
+    false,
+    "/conversation should use price-free loiReadinessSummary",
+  );
+  assert.ok(conversationSrc.includes("/founding-firms#pricing"));
+  assert.ok(conversationSrc.includes("View pricing and terms"));
+  assert.ok(conversationSrc.includes("Consultant / Advisor"));
+  assert.ok(conversationSrc.includes("Firm or organization"));
+  assert.ok(
+    conversationSrc.includes(
+      "When a provider sends an incomplete response, who follows up?",
+    ),
+  );
 
   const rtdSrc = readRepoFile("src/app/records-to-demand/page.tsx");
   assert.ok(rtdSrc.includes("MATTER_2048_AUGUST_28_BRIDGE"));

@@ -25,7 +25,10 @@ export default function FoundingFirmsPage() {
               <p className="hero-category">
                 Cohort 1 · Founding five-matter engagement
               </p>
-              <h1>Start with five matters at $1,000 fixed per matter.</h1>
+              <h1>
+                Start with five matters at {COMMERCIAL.fixedBaseFeeFormatted}{" "}
+                fixed per matter.
+              </h1>
               <p className="hero-subcopy">
                 Assign five active, backlogged, or turnover-impacted tort-state
                 pre-suit files. Each matter includes treatment continuity,
@@ -69,8 +72,8 @@ export default function FoundingFirmsPage() {
             </div>
 
             <div className="subpage-terms-card">
-              <div className="subpage-terms-head">
-                <h2>Cohort 1 engagement terms</h2>
+              <div className="subpage-terms-head" id="pricing">
+                <h2>Cohort 1 pricing &amp; engagement terms</h2>
                 <span>Paid founding batch · No auto-renewal</span>
               </div>
               <dl className="subpage-terms-list">
@@ -125,10 +128,12 @@ export default function FoundingFirmsPage() {
                 <div className="subpage-term-row">
                   <dt>{COMMERCIAL.optionalUpstreamIntake.name}</dt>
                   <dd>
-                    <strong>+$350 / matter</strong>
+                    <strong>
+                      {COMMERCIAL.optionalUpstreamIntake.extraFeeFormatted} /
+                      matter
+                    </strong>
                     <span>
-                      $1,350 founding / $1,600 standard full stack (crash
-                      report, coverage, LORs, claim opening)
+                      {COMMERCIAL.optionalUpstreamIntake.fullStackSummary}
                     </span>
                   </dd>
                 </div>
