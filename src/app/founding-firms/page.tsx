@@ -121,7 +121,7 @@ export default function FoundingFirmsPage() {
                     <strong>30 / 30 / 40 delivery milestones</strong>
                     <span>
                       Calendar time alone earns nothing · Pass-through copy fees
-                      at cost
+                      at cost · No share of legal fees
                     </span>
                   </dd>
                 </div>

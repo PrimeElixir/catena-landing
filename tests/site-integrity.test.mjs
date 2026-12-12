@@ -278,7 +278,21 @@ test("Redesigned homepage, proof components, and CSS pass legal and anti-overcla
   assert.ok(homeSrc.includes("Your paralegals keep the case. Catena owns the follow-through."));
   assert.ok(homeSrc.includes("Start with five matters. See what your team gets back."));
   assert.ok(homeSrc.includes("Evaluate the quality of the completed"));
-  assert.ok(homeSrc.includes("Catena takes no share of legal fees."));
+  assert.equal(
+    homeSrc.includes("Catena takes no share of legal fees.") ||
+      homeSrc.includes("offer-fee-rule"),
+    false,
+    "Homepage Founding Program offer must omit the standalone teal fee-sharing line",
+  );
+  assert.ok(
+    homeSrc.includes("Zero fee share"),
+    "Governance checklist card must retain zero fee share disclosure",
+  );
+  assert.ok(
+    /no share of legal fees/i.test(readRepoFile("src/app/founding-firms/page.tsx")) &&
+      /no share of legal fees/i.test(boundariesSrc),
+    "Founding Program terms and Security & Governance boundaries must retain fee-sharing disclosure",
+  );
   assert.ok(homeSrc.includes("/founding-firms#pricing"));
   assert.ok(homeSrc.includes("View pricing and terms"));
   assert.ok(homeSrc.includes("Would Catena fit the way your firm works?"));

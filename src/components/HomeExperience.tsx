@@ -1011,10 +1011,6 @@ export function HomeExperience() {
                 </div>
               </dl>
 
-              <p className="offer-fee-rule">
-                Catena takes no share of legal fees.
-              </p>
-
               <div className="offer-actions">
                 <Link
                   className="btn-primary"

@@ -7402,15 +7402,8 @@ body {
   line-height: 1.45;
 }
 
-.offer-fee-rule {
-  margin-top: 18px;
-  font-size: var(--text-sm);
-  font-weight: 700;
-  color: var(--status-verified);
-}
-
 .offer-actions {
-  margin-top: 22px;
+  margin-top: 28px;
   display: flex;
   align-items: center;
   flex-wrap: wrap;

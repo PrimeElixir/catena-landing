@@ -115,7 +115,7 @@ export const BOUNDARIES = {
     {
       label: "ABA Formal Op. 512 and Texas Op. 706 hygiene",
       detail:
-        "Clear line-item invoicing, pass-through retrieval fees billed at cost, and strict human attorney authority over legal judgment.",
+        "Fixed per-matter pricing with no share of legal fees, clear line-item invoicing, pass-through retrieval fees billed at cost, and strict human attorney authority over legal judgment.",
     },
   ],
 } as const;
