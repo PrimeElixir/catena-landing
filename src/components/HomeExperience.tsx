@@ -349,12 +349,6 @@ export function HomeExperience() {
                 </button>
               </div>
             </div>
-            <p className="hero-hiring-shortcut">
-              <Link className="hero-quiet-link" href="/hiring">
-                Hiring a paralegal? See how Catena carries five files while you
-                recruit →
-              </Link>
-            </p>
             <p className="hero-reassurance">
               Your paralegals keep the client relationships. Your attorneys keep
               legal judgment. No one from Catena ever calls your clients.

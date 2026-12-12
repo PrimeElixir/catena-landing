@@ -94,6 +94,21 @@ test("Morning Glance counter transitions only increment Ready for demand on Drew
     "MorningGlance drawer must render simulated Outlook reading pane with source preview and in-place reset",
   );
   assert.equal(
+    morningGlanceSrc.includes("glance-intro-strip"),
+    false,
+    "MorningGlance must not render the gray two-column explanatory box above the stage",
+  );
+  assert.ok(
+    morningGlanceSrc.includes("AI handles routine work under your firm") &&
+      morningGlanceSrc.includes("handle exceptions within their authority."),
+    "MorningGlance must integrate the AI and operator line beneath the 200-matter headline",
+  );
+  assert.ok(
+    morningGlanceSrc.includes("Decisions delivered to your inbox") &&
+      morningGlanceSrc.includes("Supporting evidence included. No additional dashboard to"),
+    "MorningGlance must place inbox delivery messaging in the decisions header",
+  );
+  assert.equal(
     /free-text/i.test(morningGlanceSrc),
     false,
     "MorningGlance should use plain English 'written replies' instead of 'free-text'",
@@ -222,6 +237,12 @@ test("Redesigned homepage, proof components, and CSS pass legal and anti-overcla
     "Role cards must place Hiring a Paralegal? before Legal Ops & Consultants",
   );
   assert.ok(homeSrc.includes("Watch the 3-minute overview"));
+  assert.equal(
+    homeSrc.includes("hero-hiring-shortcut") ||
+      homeSrc.includes("See how Catena carries five files while you"),
+    false,
+    "Hero must not include a standalone hiring shortcut beneath the actions",
+  );
   assert.ok(homeSrc.includes("Keep your case management system and your paralegals."));
   assert.ok(homeSrc.includes("The provider sent a balance. Who goes back for the itemized"));
   assert.ok(homeSrc.includes("Your paralegals keep the case. Catena owns the follow-through."));

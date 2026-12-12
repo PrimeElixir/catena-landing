@@ -150,19 +150,6 @@ export function MorningGlance() {
 
   return (
     <>
-      <div className="glance-intro-strip">
-        <p className="glance-intro-lead">
-          When your team needs to decide, we send the question and supporting
-          evidence to your inbox. No additional dashboard to monitor.
-        </p>
-        <p className="glance-intro-explain">
-          AI handles routine follow-up under your firm&apos;s rules.
-          Catena&apos;s operators handle exceptions within the authority you
-          give them. When a decision belongs to your firm, we send it with the
-          evidence.
-        </p>
-      </div>
-
       <div className="glance-stage-v2" aria-label="Simulated Morning Glance">
         <div className="glance-topbar-v2">
           <div className="glance-topbar-left">
@@ -177,10 +164,16 @@ export function MorningGlance() {
         </div>
 
         <div className="glance-ratio-row">
-          <p className="glance-ratio">
-            {MONDAY_MEMO.totalCasesCount} pre-suit matters.{" "}
-            <span className="glance-need-inline">{topbarNeedText}</span>
-          </p>
+          <div className="glance-ratio-main">
+            <p className="glance-ratio">
+              {MONDAY_MEMO.totalCasesCount} pre-suit matters.{" "}
+              <span className="glance-need-inline">{topbarNeedText}</span>
+            </p>
+            <p className="glance-ai-note">
+              AI handles routine work under your firm&apos;s rules. Catena
+              operators handle exceptions within their authority.
+            </p>
+          </div>
           <span className="glance-ratio-sim-note">
             Simulated firm · illustrative single-day counts
           </span>
@@ -253,10 +246,15 @@ export function MorningGlance() {
 
           <div className="decision-zone">
             <div className="decision-zone-head">
-              <span className="decision-zone-label">
-                Decisions routed to your firm&apos;s inbox today (Simulated
-                firm)
-              </span>
+              <div className="decision-zone-heading">
+                <span className="decision-zone-label">
+                  Decisions delivered to your inbox
+                </span>
+                <p className="decision-zone-sub">
+                  Supporting evidence included. No additional dashboard to
+                  monitor.
+                </p>
+              </div>
               {remaining < MONDAY_MEMO.decisions.length && (
                 <button
                   type="button"

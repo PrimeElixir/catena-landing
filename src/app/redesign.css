@@ -151,7 +151,7 @@ body {
 .hero-header-v2 {
   position: relative;
   text-align: center;
-  max-width: 980px;
+  max-width: 1040px;
 }
 
 .hero-category {
@@ -210,6 +210,10 @@ body {
   max-width: 68ch;
   font-size: var(--text-sm);
   color: var(--ink-muted);
+}
+
+.hero-header-v2 .hero-reassurance {
+  max-width: none;
 }
 
 /* Morning Glance Stage v2 */
@@ -3649,6 +3653,7 @@ body {
     padding: 12px 16px;
     flex-direction: column;
     align-items: flex-start;
+    gap: 4px;
   }
 
   .glance-ratio-row {
@@ -5865,7 +5870,7 @@ body {
   }
 }
 
-/* Revision 11: Hero hierarchy, Morning Glance intro, Outlook Email Drawer, Scope SVGs, Founding Offer, Pricing Anchor */
+/* Revision 11: Hero hierarchy, Morning Glance contextual copy, Outlook Email Drawer, Scope SVGs, Founding Offer, Pricing Anchor */
 .hero-video-link {
   display: inline-flex;
   align-items: center;
@@ -5875,55 +5880,6 @@ body {
 .play-inline-icon {
   flex-shrink: 0;
   color: var(--accent);
-}
-
-.hero-hiring-shortcut {
-  margin: 10px auto 0;
-  font-size: 0.8125rem;
-  color: var(--ink-muted);
-}
-
-.hero-quiet-link {
-  color: var(--ink-muted);
-  font-weight: 600;
-  text-decoration: underline;
-  text-decoration-color: rgba(66, 84, 102, 0.36);
-  text-underline-offset: 3px;
-  transition: color 160ms var(--ease-editorial),
-    text-decoration-color 160ms var(--ease-editorial);
-}
-
-.hero-quiet-link:hover {
-  color: var(--accent);
-  text-decoration-color: var(--accent);
-}
-
-.glance-intro-strip {
-  max-width: 82ch;
-  margin: 0 auto 14px;
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 12px 28px;
-  align-items: start;
-  padding: 14px 18px;
-  background: var(--bg-paper-alt);
-  border: 1px solid var(--border-hairline);
-  border-radius: 10px;
-}
-
-.glance-intro-lead {
-  font-size: var(--text-sm);
-  font-weight: 700;
-  line-height: 1.48;
-  color: var(--ink-primary);
-  max-width: none;
-}
-
-.glance-intro-explain {
-  font-size: var(--text-sm);
-  line-height: 1.48;
-  color: var(--ink-muted);
-  max-width: none;
 }
 
 .glance-topbar-left {
@@ -5946,16 +5902,50 @@ body {
 
 .glance-ratio-row {
   display: flex;
-  align-items: baseline;
+  align-items: flex-start;
   justify-content: space-between;
-  gap: 8px 18px;
+  gap: 6px 20px;
   flex-wrap: wrap;
 }
 
+.glance-ratio-main {
+  min-width: 0;
+  flex: 1 1 540px;
+}
+
 .glance-ratio-sim-note {
+  padding-top: 10px;
   font-size: 0.78rem;
   font-weight: 600;
   color: var(--ink-muted);
+  white-space: nowrap;
+}
+
+.glance-ai-note {
+  margin: 6px 0 0;
+  font-size: var(--text-sm);
+  line-height: 1.45;
+  color: var(--ink-muted);
+  max-width: none;
+}
+
+.decision-zone-heading {
+  display: grid;
+  gap: 2px;
+}
+
+.decision-zone-heading .decision-zone-label {
+  font-weight: 700;
+  color: var(--ink-primary);
+  line-height: 1.35;
+}
+
+.decision-zone-sub {
+  margin: 0;
+  font-size: var(--text-sm);
+  line-height: 1.4;
+  color: var(--ink-muted);
+  max-width: none;
 }
 
 .btn-email-action {
@@ -6605,11 +6595,6 @@ body {
 }
 
 @media (max-width: 1020px) {
-  .glance-intro-strip {
-    grid-template-columns: 1fr;
-    gap: 8px;
-  }
-
   .scope-stage-item {
     display: flex;
     align-items: flex-start;
@@ -6651,8 +6636,13 @@ body {
 }
 
 @media (max-width: 640px) {
-  .glance-intro-strip {
-    padding: 12px 14px;
+  .glance-ratio-main {
+    flex-basis: 100%;
+  }
+
+  .glance-ratio-sim-note {
+    padding-top: 2px;
+    white-space: normal;
   }
 
   .decision-email-btn {
@@ -6735,7 +6725,6 @@ body {
 
   .btn-primary,
   .btn-email-action,
-  .hero-quiet-link,
   .outlook-close-btn,
   .outlook-source-link,
   .outlook-choice-btn,
