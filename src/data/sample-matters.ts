@@ -44,33 +44,192 @@ export const MONDAY_MEMO = {
       matterNum: "1894",
       matterCode: "Sample Matter #1894",
       headline: "Elena · Cinderbrook Neurology Group",
+      rowLabel: "#1894 · Records fee approval",
+      governanceTier: "yellow" as const,
+      governanceLabel: "Yellow · Operational judgment",
       owner: "Maya Torres, Paralegal",
+      recipientName: "Maya Torres",
+      recipientRole: "Paralegal",
+      recipientEmail: "mtorres@mercerthorne.example",
+      senderName: "Catena",
+      senderEmail: "decisions@catena.example",
+      emailSubject: "#1894 · Records fee approval needed",
+      emailTimestamp: "Mon 7:02 AM",
+      emailGreeting: "Hi Maya,",
+      emailParagraphs: [
+        "Cinderbrook Neurology requested $380 for the full historical chart. We confirmed that accident-date-forward records are available for $65.",
+        "We already have the prior lumbar records on file.",
+        "Your firm's prepayment policy requires approval before we proceed.",
+      ],
+      emailQuestion: "Which records should we request?",
+      emailFollowupNote:
+        "Once approved, we'll submit the request and follow up with the provider.",
+      emailScopeNote: "This decision applies only to Matter #1894.",
+      attachmentLabel: "Cinderbrook Fee Notice · Page 1",
       roleClass: "Paralegal call",
       summary:
-        "Invoice #CN-8821 demands $380.00 prepay for the 2019-present chart; prior lumbar records are already held.",
+        "Cinderbrook Neurology Group Invoice #CN-8821 requests $380.00 prepayment for the full chart; prior lumbar records are already on file.",
       decisionPrompt:
-        "Approve $65.00 accident-date subset or $380.00 full chart?",
+        "Should we request records from the accident date forward for $65 or the full chart for $380?",
+      whyRouted:
+        "Your firm's prepayment policy requires approval before we proceed.",
       proofCitation: "Cinderbrook Fee Notice · p. 1",
       proofExcerpt:
-        "Cinderbrook Fee Notice (p. 1) demands $380.00 prepayment for full 2019-present historical chart. Prior lumbar records are already held; statutory accident-date forward subset is $65.00.",
+        "Cinderbrook Fee Notice (p. 1) requests $380.00 prepayment for the full 2019-present historical chart. Prior lumbar records are already on file; the accident-date forward subset is $65.00.",
+      sourceLinkLabel: "Cinderbrook Fee Notice · Page 1",
+      sourcePreview: {
+        docTitle: "Cinderbrook Neurology Group · Records Fee Notice (p. 1)",
+        docMeta: "Invoice #CN-8821 · Matter #1894 · Simulated source excerpt",
+        rows: [
+          {
+            label: "Full chart (2019-present)",
+            detail: "310 estimated pages · prepayment required before release",
+            value: "$380.00",
+          },
+          {
+            label: "Accident-date forward subset",
+            detail: "04/09-present · 48 estimated pages · statutory copy rate",
+            value: "$65.00",
+          },
+          {
+            label: "Already on file at firm",
+            detail: "2021-2023 prior lumbar clinic notes & imaging verified in folder",
+            value: "Held",
+          },
+        ],
+        footnote:
+          "Catena verified the prior lumbar records already held in your file before routing this prepayment choice.",
+      },
       firmRule:
         "Firm Policy Card: Prepayment fees over your firm threshold require paralegal or firm approval before release.",
+      escalation: {
+        targetName: "Kate Mercer",
+        targetRole: "Attorney",
+        targetEmail: "kmercer@mercerthorne.example",
+        includedSummary: "Original request and supporting evidence",
+        forwardedSubject: "Fwd: #1894 · Records fee approval needed",
+        forwardedTimestamp: "Mon 7:05 AM",
+      },
+      policyPromotion: {
+        matchingOptionId: "elena-opt-a",
+        patternHeadline: "You've made this decision 6 times.",
+        patternSummary:
+          "Across six similar requests, you've consistently approved accident-date records when prior records were already on file.",
+        historyCaption: "6 of 6 matching decisions · Same outcome",
+        priorHistory: [
+          {
+            matter: "#1412",
+            when: "11 weeks ago",
+            fee: "$58",
+            basis: "Prior lumbar records on file · Accident-date subset",
+            outcome: "Approved subset",
+          },
+          {
+            matter: "#1509",
+            when: "9 weeks ago",
+            fee: "$62",
+            basis: "Prior lumbar records on file · Accident-date subset",
+            outcome: "Approved subset",
+          },
+          {
+            matter: "#1624",
+            when: "6 weeks ago",
+            fee: "$65",
+            basis: "Prior lumbar records on file · Accident-date subset",
+            outcome: "Approved subset",
+          },
+          {
+            matter: "#1703",
+            when: "4 weeks ago",
+            fee: "$55",
+            basis: "Prior lumbar records on file · Accident-date subset",
+            outcome: "Approved subset",
+          },
+          {
+            matter: "#1811",
+            when: "2 weeks ago",
+            fee: "$64",
+            basis: "Prior lumbar records on file · Accident-date subset",
+            outcome: "Approved subset",
+          },
+        ],
+        currentHistoryEntry: {
+          matter: "#1894",
+          when: "Today (current)",
+          fee: "$65",
+          basis: "Prior lumbar records on file · Accident-date subset",
+          outcome: "Approved subset",
+        },
+        ruleTitle: "Cinderbrook Neurology · Accident-date records subset",
+        ruleLead:
+          "Automatically request accident-date records from Cinderbrook Neurology when:",
+        provider: "Cinderbrook Neurology Group",
+        maxFee: "$65",
+        conditions: [
+          "Prior lumbar records are already on file.",
+          "The matter meets the firm's approved records-scope criteria.",
+          "The provider fee is $65 or less.",
+        ],
+        exceptionsSummary:
+          "Requests outside these conditions will continue to require review.",
+        exceptionsList: [
+          "Provider fees above $65 (including full-chart requests)",
+          "Matters without prior lumbar records verified on file",
+          "Requests outside the firm's approved records-scope criteria",
+        ],
+        authorizedByMaya:
+          "Maya Torres, Senior Paralegal (firm-delegated operational rule authority)",
+        authorizedByKate:
+          "Kate Mercer, Attorney (firm policy authority)",
+        policyApproverName: "Kate Mercer, Attorney",
+        nextMatchingRequest: {
+          title: "Cinderbrook Neurology · $60 records request",
+          matterRef: "Next simulated matter · #1938",
+          checks: [
+            "Provider matches approved rule",
+            "Required prior records are on file",
+            "Firm-approved scope criteria satisfied",
+            "Fee within authorized limit",
+          ],
+          headline: "Handled automatically under your firm's approved policy.",
+          subcopy: "No action required from your team.",
+        },
+        outOfPolicyException: {
+          title: "$95 records request · Approval required",
+          matterRef: "Simulated exception · #1944",
+          detail: "This request exceeds your firm's $65 authorization limit.",
+          routing:
+            "Routed to an authorized firm decision-maker as a Yellow review item.",
+        },
+      },
       quickOptionId: "elena-opt-a",
-      quickLabel: "Request $65.00 subset",
+      quickLabel: "Request subset ($65)",
       options: [
         {
           id: "elena-opt-a",
-          label: "Request accident-date forward ($65.00)",
+          label: "Request subset ($65)",
+          emailButtonLabel: "Request accident-date records · $65",
+          confirmTitle: "Approved · $65 accident-date records",
+          confirmBody:
+            "Catena will submit the request and follow up with Cinderbrook Neurology.",
           targetBucket: "handling" as const,
           outcome:
-            "Instruction recorded: Request accident-date forward ($65.00). Matter #1894 remains in Catena retrieval (Ready for demand unchanged).",
+            "Approved · $65 accident-date records. Matter #1894 stays in active retrieval with Catena.",
+          nextStep:
+            "Catena will submit the request and follow up with Cinderbrook Neurology.",
         },
         {
           id: "elena-opt-b",
-          label: "Approve full chart ($380.00)",
+          label: "Approve full chart ($380)",
+          emailButtonLabel: "Approve full chart · $380",
+          confirmTitle: "Approved · $380 full chart",
+          confirmBody:
+            "Catena will submit the full-chart request and follow up with Cinderbrook Neurology.",
           targetBucket: "handling" as const,
           outcome:
-            "Instruction recorded: Approve full chart ($380.00). Matter #1894 remains in Catena retrieval (Ready for demand unchanged).",
+            "Approved · $380 full chart. Matter #1894 stays in active retrieval with Catena.",
+          nextStep:
+            "Catena will submit the full-chart request and follow up with Cinderbrook Neurology.",
         },
       ],
     },
@@ -79,38 +238,124 @@ export const MONDAY_MEMO = {
       matterNum: "2012",
       matterCode: "Sample Matter #2012",
       headline: "Drew · Aldervale Physical Therapy",
+      rowLabel: "#2012 · Demand timing",
+      governanceTier: "red" as const,
+      governanceLabel: "Red · Attorney judgment",
       owner: "Kate Mercer, Attorney",
+      recipientName: "Kate Mercer",
+      recipientRole: "Attorney",
+      recipientEmail: "kmercer@mercerthorne.example",
+      senderName: "Catena",
+      senderEmail: "decisions@catena.example",
+      emailSubject: "#2012 · Demand timing decision",
+      emailTimestamp: "Mon 7:04 AM",
+      emailGreeting: "Hi Kate,",
+      emailParagraphs: [
+        "We've verified 14 physical therapy visits totaling $2,583.64 through July 31.",
+        "Four additional August visits are awaiting a signed treatment note. The pending documentation references a lumbar exacerbation.",
+      ],
+      emailQuestion: "How would you like us to proceed?",
+      emailFollowupNote:
+        "We'll continue the records follow-up or prepare the draft according to your direction.",
+      emailScopeNote: null,
+      attachmentLabel: "Aldervale PT Visit Ledger",
       roleClass: "Attorney boundary",
       summary:
-        "14 visits ($2,583.64) verified through July 31; 4 additional August visits have a lumbar exacerbation note pending signature.",
+        "The July total is $2,583.64 across 14 verified visits. Four August visits appear on the ledger, and an August note awaits signature.",
       decisionPrompt:
-        "Hold demand for 4 August PT visits or draft on July 31 ($2,583.64)?",
+        "Should we wait for four August PT visits or draft through July 31?",
+      whyRouted:
+        "Your firm reserves the cutoff decision for counsel.",
       proofCitation: "Aldervale PT Ledger · p. 9 / Intake Note p. 3",
       proofExcerpt:
-        "Aldervale PT Ledger (p. 9) and Intake Note (p. 3) show 14 visits verified through July 31 ($2,583.64). Provider portal shows 4 August visits with a lumbar exacerbation note pending signature.",
+        "Aldervale PT Ledger (p. 9) and Intake Note (p. 3) verify 14 visits through July 31 ($2,583.64). Four August visits appear on the portal ledger with a lumbar exacerbation note awaiting therapist signature.",
+      sourceLinkLabel: "Aldervale PT Visit Ledger",
+      sourcePreview: {
+        docTitle: "Aldervale Physical Therapy · Visit Ledger (p. 9)",
+        docMeta: "Matter #2012 · Cross-checked against Intake Note p. 3 · Simulated",
+        rows: [
+          {
+            label: "05/12 - 07/31 (14 visits)",
+            detail: "CPT 97162 / 97110 / 97140 · 14 signed daily SOAP notes matched",
+            value: "$2,583.64",
+          },
+          {
+            label: "08/04 - 08/14 (4 visits)",
+            detail: "Billed on portal ledger · 08/14 lumbar exacerbation note unsigned",
+            value: "Awaiting note",
+          },
+          {
+            label: "Audit status",
+            detail: "Unsigned August visits stay outside verified specials until signed",
+            value: "Held",
+          },
+        ],
+        footnote:
+          "Attorney judgment controls whether to wait for the signed August exacerbation note or prepare an interim draft through July 31.",
+      },
       firmRule:
         "Attorney Choice: Hold demand preparation while Catena chases the 4 August visits, or direct an interim demand draft on the July 31 cutoff ($2,583.64).",
+      escalation: null,
+      policyPromotion: null,
       quickOptionId: "drew-opt-a",
-      quickLabel: "Hold & chase August visits",
+      quickLabel: "Wait for August notes",
       options: [
         {
           id: "drew-opt-a",
-          label: "Hold demand and chase 4 August visits",
+          label: "Wait for August notes",
+          emailButtonLabel: "Wait for August documentation",
+          confirmTitle: "Direction recorded · Wait for August documentation",
+          confirmBody:
+            "Catena will hold demand drafting on Matter #2012 and continue following up with Aldervale Physical Therapy for the signed August treatment note.",
           targetBucket: "handling" as const,
           outcome:
-            "Instruction recorded: Hold demand and chase 4 August visits. Matter #2012 stays active in Catena retrieval (Ready for demand unchanged).",
+            "Direction recorded · Wait for August documentation. Matter #2012 stays active with Catena while chasing the signed August note.",
+          nextStep:
+            "Catena will hold demand drafting on Matter #2012 and continue following up with Aldervale Physical Therapy for the signed August treatment note.",
         },
         {
           id: "drew-opt-b",
-          label: "Draft demand on July 31 cutoff ($2,583.64)",
+          label: "Draft through July 31",
+          emailButtonLabel: "Draft through July 31",
+          confirmTitle: "Direction recorded · Draft through July 31",
+          confirmBody:
+            "Catena will prepare the interim demand draft through July 31 ($2,583.64 across 14 verified visits) and flag the four pending August visits for counsel review.",
           targetBucket: "ready" as const,
           outcome:
-            "Instruction recorded: Draft demand on July 31 cutoff ($2,583.64). Matter #2012 moved to Ready for demand.",
+            "Direction recorded · Draft through July 31 ($2,583.64). Matter #2012 moved to Ready for demand.",
+          nextStep:
+            "Catena will prepare the interim demand draft through July 31 ($2,583.64 across 14 verified visits) and flag the four pending August visits for counsel review.",
         },
       ],
     },
   ],
 };
+
+export interface AlderCreekExtractLine {
+  lineNo: number;
+  date: string;
+  code: string;
+  label: string;
+  cents: number;
+  amount: string;
+}
+
+export const ALDER_CREEK_14_LINES: readonly AlderCreekExtractLine[] = [
+  { lineNo: 1, date: "04/12", code: "99204", label: "Initial ortho eval", cents: 48500, amount: "$485.00" },
+  { lineNo: 2, date: "04/12", code: "72050", label: "Cervical X-rays", cents: 21000, amount: "$210.00" },
+  { lineNo: 3, date: "04/12", code: "72110", label: "Lumbar X-rays", cents: 21500, amount: "$215.00" },
+  { lineNo: 4, date: "04/12", code: "L0120", label: "Cervical collar", cents: 8500, amount: "$85.00" },
+  { lineNo: 5, date: "05/08", code: "99214", label: "MRI review", cents: 33000, amount: "$330.00" },
+  { lineNo: 6, date: "05/08", code: "L0625", label: "Lumbar orthosis", cents: 14000, amount: "$140.00" },
+  { lineNo: 7, date: "05/29", code: "99214", label: "Ortho follow-up", cents: 33000, amount: "$330.00" },
+  { lineNo: 8, date: "06/05", code: "99213", label: "Pre-proc. consult", cents: 21500, amount: "$215.00" },
+  { lineNo: 9, date: "06/12", code: "64493", label: "Facet inj. L4-L5", cents: 84000, amount: "$840.00" },
+  { lineNo: 10, date: "06/12", code: "+64494", label: "Facet inj. L5-S1", cents: 38000, amount: "$380.00" },
+  { lineNo: 11, date: "06/12", code: "J3301", label: "Triamcinolone x4", cents: 9500, amount: "$95.00" },
+  { lineNo: 12, date: "06/26", code: "99214", label: "Post-inj. check", cents: 33000, amount: "$330.00" },
+  { lineNo: 13, date: "07/14", code: "99214", label: "Progress exam", cents: 33000, amount: "$330.00" },
+  { lineNo: 14, date: "07/28", code: "99213", label: "Discharge exam", cents: 21500, amount: "$215.00" },
+];
 
 export interface LedgerExcerptRow {
   dos: string;
@@ -156,7 +401,7 @@ const MATTER_2048_LINE_ITEMS: MatterLineItem[] = [
     id: "redwood-ems",
     exhibitCode: "Ex. A",
     provider: "Redwood Valley EMS",
-    codes: "Rev 0540 / 0545 (ALS Emergency)",
+    codes: "HCPCS A0429 / A0425 (BLS Emergency & Ground Mileage)",
     rawCents: 118000,
     adminExclCents: 0,
     billedCents: 118000,
@@ -166,12 +411,12 @@ const MATTER_2048_LINE_ITEMS: MatterLineItem[] = [
     status: "Verified itemized",
     excerptTitle: "Redwood Valley EMS Scene Run Sheet (Ex. A-R1) & Bill (Ex. A-B1)",
     excerptBody:
-      "Scene response run sheet (Ex. A-R1) matched to April 9 rear-end collision at an intersection (17:18 EDT). Revenue codes 0540 and 0545 verified on itemized EMS transport bill (Ex. A-B1) against Lindenwood Regional ED arrival timestamp (17:42 EDT).",
+      "Scene response run sheet (Ex. A-R1) matched to April 9 rear-end collision at an intersection (17:18 EDT). CMS-1500 HCPCS codes A0429 (BLS Emergency) and A0425 (8 ground miles) verified on itemized EMS transport bill (Ex. A-B1) against Lindenwood Regional ED arrival timestamp (17:42 EDT).",
     supportingBill: {
-      formType: "Scene Run Sheet (Ex. A-R1) & Itemized EMS Transport Bill (Ex. A-B1)",
-      serviceWindow: "04/09 (17:18 EDT Scene -> 17:42 EDT ED)",
+      formType: "Scene Run Sheet (Ex. A-R1) & Itemized CMS-1500 EMS Bill (Ex. A-B1)",
+      serviceWindow: "04/09 (17:18 EDT Scene \u2192 17:42 EDT ED)",
       billedLines:
-        "Rev 0540 ALS Base Rate ($980.00), Rev 0545 8 Loaded Miles ($200.00)",
+        "A0429 BLS Emergency Base Rate ($980.00), A0425 Ground Mileage, 8 Miles ($200.00)",
       auditStamp: "Verified against EMS Scene Run Sheet Ex. A-R1; distinct from hospital ED.",
     },
   },
@@ -279,9 +524,10 @@ const MATTER_2048_LINE_ITEMS: MatterLineItem[] = [
         {
           dos: "07/19",
           code: "97110 x 2",
-          description: "Therapeutic Exercise (Audit Flag #BV-07)",
+          description: "Therapeutic Exercise",
           billed: "$220.00",
-          noteStatus: "NONE · Aug 5 request -> Aug 10 hold -> Aug 20 policy close",
+          noteStatus:
+            "NONE · Audit Flag #BV-07 · Aug 5 SOAP request open ($220.00 held out)",
           tone: "gap" as const,
         },
         {
@@ -318,7 +564,7 @@ const MATTER_2048_LINE_ITEMS: MatterLineItem[] = [
       billedLines:
         "Contributes $0.00 on August 10 interim draft; Catena owns active follow-through",
       auditStamp:
-        "Aug 8 Morning Glance -> Aug 10 Kate Mercer directed interim $9,640 draft, continued ED retrieval, and release hold.",
+        "Aug 8 Morning Glance \u2192 Aug 10 Kate Mercer directed interim $9,640 draft, continued ED retrieval, and release hold.",
       closingUpdate:
         "August 28 final PDF update: Following 08/25 HIM Director escalation, Catena obtained and verified Lindenwood Regional Medical Center's 04/09 ED chart (Ex. E-R1–R5) and $3,420.00 UB-04 (Ex. E-B1: Rev 0450/99284 $1,680, Rev 0350/72125 $1,540, Rev 0250 $200; employed staff, distinct from EMS) on August 27, raising verified specials from $9,640.00 to $13,060.00.",
     },
@@ -389,7 +635,7 @@ const RAW_CHRONOLOGY = [
     kind: "milestone" as const,
     internalOnly: false,
     event:
-      "Rear-end collision at an intersection (17:18 EDT); cervical collar applied for acute cervicalgia (8/10); ALS transport arriving Lindenwood Regional ED at 17:42 EDT.",
+      "Rear-end collision at an intersection (17:18 EDT); cervical collar applied for acute cervicalgia (8/10); ambulance transport arriving Lindenwood Regional ED at 17:42 EDT.",
     citation: "Ex. A-R1 · Ex. A-B1",
     status: "Verified",
     excerptTitle: "Redwood Valley EMS Scene Run Sheet (Ex. A-R1) & Bill (Ex. A-B1)",
@@ -554,12 +800,12 @@ const RAW_CHRONOLOGY = [
     kind: "flag" as const,
     internalOnly: true,
     event:
-      "Billed $220.00 (CPT 97110 x 2) lacking signed daily SOAP note. Supplemental note request opened 08/05; held out on August 10 interim draft; closed under Firm Policy Card 08/20 after 3 follow-ups.",
+      "Billed $220.00 (CPT 97110 x 2) lacking signed daily SOAP note. Supplemental note request opened 08/05; held out on August 10 interim draft.",
     citation: "Audit Exception #BV-07 · Ex. D-B1",
     status: "Held Out (-$220.00)",
     excerptTitle: "Bill-to-Visit Audit Exception #BV-07 · Ex. D-B1",
     excerptBody:
-      "On August 10, Catena's August 5 supplemental SOAP request is active and the $220.00 charge sits outside verified specials ($9,205.00 unchanged). After 3 follow-ups ended August 19, Catena closed the $220.00 exception under the Firm Policy Card on August 20 (routed with $75 admin to Maya Torres; does not establish client debt; verified totals unchanged).",
+      "On August 10, Catena's August 5 supplemental SOAP request is active and the $220.00 charge sits outside verified specials ($9,205.00 unchanged). See the August 28 closing update for final policy closure.",
   },
   {
     id: "chron-10",
@@ -612,19 +858,19 @@ export const MATTER_2048_TOTALS = {
   verified: fmtDollars(totalVerifiedCents),
   pending: fmtDollars(totalPendingCents),
   interimEd: "$0.00",
-  reconciledHeadline: `${fmtDollars(totalRawCents)} raw -> ${fmtDollars(totalBilledCents)} clinical -> ${fmtDollars(totalVerifiedCents)} verified (Lindenwood ED pending)`,
+  reconciledHeadline: `${fmtDollars(totalRawCents)} raw \u2192 ${fmtDollars(totalBilledCents)} clinical \u2192 ${fmtDollars(totalVerifiedCents)} verified (Lindenwood ED pending)`,
 };
 
 export const MATTER_2048_AUGUST_28_BRIDGE = {
   headline: "August 28 update: Lindenwood Regional ED verified ($9,640 to $13,060)",
   bridgeCopy:
-    "August 28 update. Catena obtained and verified Lindenwood Regional Medical Center's April 9 emergency department chart and $3,420 facility bill on August 27 (Exhibit E). Verified medical specials rose from $9,640 to $13,060. The revised draft is ready for the attorney to value and approve.",
+    "Catena obtained and verified Lindenwood Regional Medical Center's April 9 emergency department chart and $3,420.00 facility bill on August 27 (Exhibit E). Verified medical specials rose from $9,640.00 to $13,060.00. The revised draft is ready for the attorney to value and approve.",
   finalMathSummary:
-    "$13,355.00 raw statements less $75.00 administrative no-show fee = $13,280.00 clinical billed, less $220.00 unsupported July 19 PT visit (closed August 20 under Firm Policy Card after 08/05 to 08/19 follow-ups) = $13,060.00 verified.",
+    "$13,355.00 raw statements less $75.00 administrative no-show fee = $13,280.00 clinical billed, less $220.00 unsupported July 19 PT visit (closed August 20 under the Firm Policy Card after 08/05 to 08/19 follow-ups) = $13,060.00 verified. The combined $295.00 ($75.00 + $220.00) balance was routed to Maya Torres to confirm the provider balance before disbursement; holding a charge out of specials is an audit step, not a legal determination of client debt (counsel override optional).",
   retrievalMilestone:
     "Following August 25 HIM Director escalation, Lindenwood Regional ED chart (Ex. E-R1–R5) and UB-04 facility bill (Ex. E-B1: $3,420.00 across Rev 0450/99284, Rev 0350/72125, and Rev 0250) cleared audit on August 27 as distinct from Redwood Valley EMS.",
   packetDisclosure:
-    "The private deliverable is a ten-page simulated review packet including selected simulated source excerpts (Ex. B-REJ, Ex. B-B1, Ex. B-N8–N9, Ex. E-B1, and Ex. D-B1 with the Ex. D-S1–S11 note inventory), not a standalone full medical-records binder. A document arriving or a review date passing does not authorize release. The firm sets valuation, completes statutory terms, edits, and authorizes sending.",
+    "The private deliverable is a ten-page simulated review packet including selected simulated source excerpts (Ex. B-REJ, Ex. B-B1, Ex. B-N8–N9, Ex. E-B1, and Ex. D-B1 with the Ex. D-S1–S11 note inventory), not a standalone full medical-records binder. Nothing is sent until your attorney authorizes it.",
   rawFinal: "$13,355.00",
   adminFinal: "-$75.00",
   clinicalFinal: "$13,280.00",
@@ -782,14 +1028,14 @@ export const MATTER_2048_BINDER = {
       title:
         "07/19 Briarwood PT billed visit (#BV-07 · $220.00 CPT 97110 x 2) missing signed daily SOAP note",
       action:
-        "Aug 5 supplemental request active on Aug 10 interim ($220.00 held out of $9,640.00 verified). Later update: 3 follow-ups exhausted Aug 19; closed under Firm Policy Card Aug 20 and routed with the $75.00 no-show fee ($295.00 combined) to Maya Torres for disbursement review (an excluded charge does not establish a debt owed by the client; counsel override optional).",
+        "Aug 5 supplemental SOAP note request active on Aug 10 interim ($220.00 held out of $9,640.00 verified; $75.00 missed-visit admin fee excluded before clinical totals). See the August 28 closing update for final disposition.",
     },
     {
       code: "Gap 02",
       title:
         "Lindenwood Regional Medical Center ED chart & facility UB-04 (April 9, 17:42 EDT)",
       action:
-        "Outstanding on August 10 interim ($0.00 contributed); Kate Mercer directed interim draft, continued ED retrieval, and release hold. Later update (Aug 28 PDF): Resolved Aug 27 via Aug 25 HIM Director escalation (+$3,420.00 Ex. E-B1 -> $13,060.00 final verified).",
+        "Outstanding on August 10 interim ($0.00 contributed); Kate Mercer directed interim draft, continued ED retrieval, and release hold. See the August 28 closing update for final ED verification.",
     },
     {
       code: "Disbursement",
@@ -842,6 +1088,159 @@ export const FOUNDING_GAP_INVENTORY = [
     day10Status: "Continuity check-in active; records unified",
   },
 ];
+
+export interface HiringCatenaFile {
+  id: string;
+  code: string;
+  title: string;
+  whatCameUp: string;
+  whatHappensNext: string;
+  ownerLabel: "Catena";
+  statusTag: string;
+  cardStage: string;
+  detailHeading: string;
+  detailSummary: string;
+  detailBullets: readonly string[];
+  laterUpdateNote?: string;
+  isNewHireSpotlight?: boolean;
+  newHireView?: {
+    heading: string;
+    badge: string;
+    whatChanged: string;
+    completed: string;
+    stillOpen: string;
+    nextAction: string;
+    nextOwner: string;
+  };
+}
+
+export interface HiringFirmDecisionFile {
+  id: string;
+  code: string;
+  decisionId: "elena" | "drew";
+  whatCameUp: string;
+  whatHappensNext: string;
+  ownerLabel: "Firm paralegal" | "Firm attorney";
+  cardStage: string;
+}
+
+export const HIRING_FIVE_FILES = {
+  caption: "Simulated example · Days 7 to 10 after Catena accepts the matters",
+  catenaFiles: [
+    {
+      id: "hiring-2048",
+      code: "#2048",
+      title: "Sample Matter #2048 · Interim Draft Stage",
+      whatCameUp:
+        "The hospital chart and facility bill are outstanding. A $220 physical therapy visit lacks a signed note.",
+      whatHappensNext:
+        "Catena escalated the hospital request and kept the $220 out of the verified total.",
+      ownerLabel: "Catena" as const,
+      statusTag: "Catena handling",
+      cardStage: "Catena",
+      detailHeading: "Matter #2048 · Simulated interim status (August 10)",
+      detailSummary:
+        "Four providers are reconciled to signed records ($9,640.00 verified interim specials). The $220.00 July 19 physical therapy visit is held separately while Catena pursues the missing signed note, and emergency department retrieval remains active.",
+      detailBullets: [
+        "Interim verified specials: $9,640.00 across four reconciled providers.",
+        "Separate held charge: $220.00 physical therapy visit (07/19) excluded pending signed daily note.",
+        "Active escalation: Lindenwood Regional emergency department chart and facility bill ($0.00 interim).",
+      ],
+      laterUpdateNote:
+        "Later update (August 28): Hospital escalation returned the $3,420.00 facility bill, bringing verified specials from $9,640.00 to $13,060.00. The $220.00 held charge remained separate.",
+    },
+    {
+      id: "hiring-1982",
+      code: "#1982",
+      title: "Sample Matter #1982 · Provider Follow-Up",
+      whatCameUp:
+        "The hospital sent records without an itemized facility bill. A pain clinic's portal showed three denials.",
+      whatHappensNext:
+        "Catena sent correction requests and is tracking both responses.",
+      ownerLabel: "Catena" as const,
+      statusTag: "Catena handling",
+      cardStage: "Catena",
+      detailHeading: "Matter #1982 · Simulated follow-up status",
+      detailSummary:
+        "Baseline review caught a partial hospital production and three quiet portal rejections before the file moved toward demand.",
+      detailBullets: [
+        "Cedar Ridge Hospital ED: Clinical chart received without itemized facility billing; billing request dispatched.",
+        "Summit Interventional Pain Clinic: Three portal denials flagged for corrected authorization follow-through.",
+        "Owner: Catena tracks both provider queues and updates the folder as verified documents arrive.",
+      ],
+    },
+    {
+      id: "hiring-2104",
+      code: "#2104",
+      title: "Sample Matter #2104 · New-Hire Continuity View",
+      whatCameUp:
+        "A staffing change left an 18-day gap in the treatment history and policy documents across separate threads.",
+      whatHappensNext:
+        "Catena brought the records together and started a treatment check-in.",
+      ownerLabel: "Catena" as const,
+      statusTag: "Catena handling",
+      cardStage: "Catena",
+      detailHeading: "Matter #2104 · Simulated status update",
+      detailSummary:
+        "Continuity update showing what a newly hired paralegal sees on Day 1 while Catena keeps working the open items.",
+      detailBullets: [
+        "Scattered records and uninsured motorist policy documents consolidated in one place.",
+        "Treatment check-in active to clarify the 18-day gap.",
+      ],
+      isNewHireSpotlight: true,
+      newHireView: {
+        heading: "Your new paralegal starts Monday. Where does this file stand?",
+        badge: "Matter #2104 · Simulated status update",
+        whatChanged:
+          "A paralegal transition left an 18-day gap in the treatment history. The uninsured motorist policy documents were split across several threads.",
+        completed:
+          "Collected the scattered records in one place and started a treatment check-in.",
+        stillOpen:
+          "The gap in the treatment history needs clarification.",
+        nextAction:
+          "Catena tracks the check-in. If the client asks a question or a call is needed, your team handles it.",
+        nextOwner: "Catena (client calls or questions route to your team)",
+      },
+    },
+  ] as readonly HiringCatenaFile[],
+  firmDecisionFiles: [
+    {
+      id: "hiring-1894",
+      code: "#1894",
+      decisionId: "elena" as const,
+      whatCameUp:
+        "Neurology quoted $380 for the full chart. Records from the accident date forward cost $65.",
+      whatHappensNext:
+        "Choose which records to request under the firm's policy.",
+      ownerLabel: "Firm paralegal" as const,
+      cardStage: "Paralegal",
+    },
+    {
+      id: "hiring-2012",
+      code: "#2012",
+      decisionId: "drew" as const,
+      whatCameUp:
+        "Four August visits followed the 14 verified through July 31. A signed note is pending.",
+      whatHappensNext:
+        "Decide whether to wait or draft using the July 31 cutoff.",
+      ownerLabel: "Firm attorney" as const,
+      cardStage: "Attorney",
+    },
+  ] as readonly HiringFirmDecisionFile[],
+};
+
+export const HIRING_CARD_FILES = [
+  ...HIRING_FIVE_FILES.catenaFiles.map((file) => ({
+    code: file.code,
+    stage: file.cardStage,
+    tone: "indigo" as const,
+  })),
+  ...HIRING_FIVE_FILES.firmDecisionFiles.map((file) => ({
+    code: file.code,
+    stage: file.cardStage,
+    tone: "coral" as const,
+  })),
+] as const;
 
 export const MATTER_2048_LIFECYCLE = [
   {
@@ -962,12 +1361,12 @@ export const MATTER_2048_LIFECYCLE = [
 export const BRIEF_SCENARIOS = [
   {
     id: "stall",
-    tabLabel: "30+ Day Stall Rule (#2048)",
+    tabLabel: "Billing audit (#2048)",
     matterId: "Sample Matter #2048",
     caseType: "MVA Bodily Injury (Aug 10 Interim)",
     matterOwner: "Kate Mercer · Maya Torres",
     readinessState:
-      "$9,935 raw -> $9,860 clinical -> $9,640 verified ($220 held out · ED pending)",
+      "$9,935 raw \u2192 $9,860 clinical \u2192 $9,640 verified ($220 held out · ED pending)",
     summary:
       "August 10 interim state while Lindenwood ED retrieval is active: Catena rejected Alder Creek balance summary #BS-401, stripped a $75.00 PT admin fee, and held out a $220.00 July 19 visit lacking a signed SOAP note.",
     checks: [
@@ -989,7 +1388,7 @@ export const BRIEF_SCENARIOS = [
         provider: "Briarwood Physical Therapy",
         initial: "$2,715.00 raw ledger (06/18 $75 admin + 12 visits)",
         action:
-          "Stripped $75 admin ($2,640 clinical); 11 SOAP visits verified; 07/19 #BV-07 ($220) opened 08/05 and held out Aug 10 (closed 08/20 per policy)",
+          "Stripped $75 admin ($2,640 clinical); 11 SOAP visits verified; 07/19 #BV-07 ($220) opened 08/05 and held out Aug 10 (closed 08/20 under Firm Policy Card)",
         result: "$2,420.00 verified · $220.00 held out",
       },
       {
@@ -1003,13 +1402,13 @@ export const BRIEF_SCENARIOS = [
   },
   {
     id: "defined",
-    tabLabel: "Defined Set (5-Matter Batch)",
+    tabLabel: "Vendor gaps (#1982)",
     matterId: "Sample Matter #1982",
     caseType: "Commercial Rear-End",
     matterOwner: "Kate Mercer · Maya Torres",
-    readinessState: "Verified Baseline -> Demand Ready",
+    readinessState: "Verified Baseline \u2192 Demand Ready",
     summary:
-      "Companion simulated file submitted in a five-matter founding overflow batch where the prior retrieval vendor closed requests on partial clinical returns.",
+      "Companion simulated file submitted in a five-matter founding batch where the prior retrieval vendor closed requests on partial clinical returns.",
     checks: [
       {
         provider: "Cedar Ridge Hospital ED",
@@ -1034,33 +1433,35 @@ export const BRIEF_SCENARIOS = [
   },
   {
     id: "caseload",
-    tabLabel: "Standing Caseload",
+    tabLabel: "Staff turnover (#2104)",
     matterId: "Sample Matter #2104",
     caseType: "Uninsured Motorist ($100k UM)",
     matterOwner: "Kate Mercer · Maya Torres",
-    readinessState: "Continuity Preserved -> Staged",
+    readinessState: "Continuity Preserved \u2192 Staged",
     summary:
-      "Companion simulated file that survived mid-case paralegal turnover with an unbroken operating record and active provider follow-ups.",
+      "Companion simulated file that survived mid-case paralegal turnover with an unbroken operating record, documented treatment continuity, and a clean Day 1 handover.",
     checks: [
       {
         provider: "Oakridge Urgent Care",
-        initial: "Intake discharge summary only",
-        action: "Reconciled initial causation visit and imaging order",
+        initial: "Discharge sheet only; no itemized bill or imaging order",
+        action:
+          "Retrieved full clinic chart and CMS-1500 bill; linked referral to downstream imaging",
         result: "Verified ($895.00 · Clinic Note p. 2)",
       },
       {
         provider: "Pinehurst Chiropractic & Spine",
-        initial: "18-day gap after missed appointments",
+        initial: "18-day treatment gap unflagged after paralegal departure",
         action:
-          "Encrypted structured check-in logged return to care without Catena calling client",
-        result: "Continuity documented by firm staff",
+          "Missed treatment check-in routed a call brief to staff; firm called client and documented return to care",
+        result: "Gap documented before demand",
       },
       {
-        provider: "UM Policy Limits Package",
-        initial: "Fragmented across 3 email threads",
+        provider: "UM Policy & Handover Packet",
+        initial:
+          "UM declarations and provider receipts scattered in a departed paralegal's inbox",
         action:
-          "Unified page-cited specials package staged in firm handover format",
-        result: "Handed over cleanly to new firm paralegal",
+          "Consolidated verified bills, policy declarations, and open follow-ups in firm folder format",
+        result: "Ready for new hire Day 1",
       },
     ],
   },
@@ -1215,7 +1616,7 @@ export const MATTER_2048_PROOF = {
     counselReviewBox: {
       heading: "DRAFT FOR COUNSEL REVIEW",
       detail:
-        "Not signed or authorized for release. Attorney sets demand figure, selects statutory release terms, confirms delivery method, and authorizes service.",
+        "Not signed or authorized for release. Attorney sets demand figure, selects statutory release terms, confirms delivery method, and authorizes sending.",
     },
   },
   drawerChronology: [
@@ -1401,18 +1802,40 @@ export const MATTER_2048_PROOF = {
     { id: "pt-0728", date: "07/28", amount: "$220", soap: "S11", result: "OK", kind: "ok" },
   ] as BriarwoodPtVisit[],
   scopeBoundaries: {
-    included: [
-      "Firm-configured zero-PHI check-in links and secure structured attendance forms.",
-      "Provider record retrieval follow-ups, balance-summary rejections, and release-hold escalation.",
-      "CMS-1500 and UB-04 bill-to-visit reconciliation against signed clinical notes.",
-      "Complete draft demand in your firm's format, or clean reconciled evidence packet for external drafting tools.",
-    ],
-    reserved: [
-      "Every client phone call and every free-text client question.",
-      "Prepayment fee approvals above your firm threshold.",
-      "Case management system ownership and retrieval vendor selection.",
-      "Medical and legal evaluation, settlement demand figure, statutory offer terms, final edits, and authorization to send.",
-      "Carrier negotiation, subrogation lien resolution, and final settlement disbursement.",
+    firmPolicyCardDefinition:
+      "Firm Policy Card: your firm's written operating rules, signed before File 1 moves, setting prepayment thresholds, check-in cadence, undocumented-charge exclusions, and escalation triggers.",
+    governanceNote:
+      "Catena charges flat service fees and takes no share of legal fees. Your attorney reviews and approves every AI-assisted draft before anything is sent. Governance and bar-ethics details are at catenaos.com/security.",
+    rows: [
+      {
+        fn: "Provider retrieval & stack ownership",
+        catena:
+          "Portal checks, provider follow-ups, bare-summary rejections, and provider deficiency escalations.",
+        firm: "Case management system ownership, retrieval vendor selection, and prepayment approvals above your firm threshold.",
+      },
+      {
+        fn: "Itemized billing reconciliation",
+        catena:
+          "Cross-checks CMS-1500 and UB-04 codes against signed visit notes, applies your Firm Policy Card to undocumented charges, and flags exceptions.",
+        firm: "Sets the inclusion policy rules, overrides any exclusion, and finalizes disputed medical specials.",
+      },
+      {
+        fn: "Client treatment continuity",
+        catena:
+          "Sends written SMS/email check-ins under your firm's name (never phone calls, with no medical or provider details in the message) linking to a secure web form to confirm recent visits, and prepares call briefs at your missed-response threshold.",
+        firm: "Every client phone call, missed-response call, and written client question.",
+      },
+      {
+        fn: "Demand package preparation",
+        catena:
+          "Prepares complete draft demand letter (page-cited chronology, reconciled specials, exhibits, and gaps) in your firm's format, or an evidence packet ready for your own drafting tool.",
+        firm: "Medical and legal evaluation, settlement demand figure, statutory offer terms, final edits, and authorization to send.",
+      },
+      {
+        fn: "Valuation, liens & settlement",
+        catena: "None (Catena stops at accepted handover).",
+        firm: "Exclusively firm-owned: legal advice, demand valuation, carrier negotiation, subrogation lien resolution, and final settlement disbursement.",
+      },
     ],
   },
 };

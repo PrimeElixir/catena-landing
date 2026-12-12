@@ -12,7 +12,7 @@ export const metadata: Metadata = {
     url: "/conversation",
     title: "Book a 15-Minute Catena Walkthrough",
     description:
-      "Discuss five stalled matters, inspect a Sample Deliverable, or schedule 15 minutes on Microsoft Teams.",
+      "Discuss five candidate matters, inspect a Sample Deliverable, or schedule 15 minutes on Microsoft Teams.",
     images: [{ url: "/catena-social.png", width: 1200, height: 630 }],
   },
 };

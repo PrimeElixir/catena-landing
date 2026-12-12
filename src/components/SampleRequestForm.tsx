@@ -153,9 +153,7 @@ export function SampleRequestForm({
         className="muted"
         style={{ marginTop: "0.45rem", fontSize: "var(--text-sm)" }}
       >
-        Reviewed by Brian McLeod ({COMMERCIAL.contractingParty}). Business
-        contact details only. Do not include client names, patient identities,
-        or matter details.
+        Reviewed by Brian McLeod ({COMMERCIAL.contractingParty}).
       </p>
 
       <form className="form-grid" onSubmit={handleSubmit} noValidate>

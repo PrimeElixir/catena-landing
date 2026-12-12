@@ -10,6 +10,9 @@ import {
   buildHomepageJsonLd,
 } from "../src/data/homepage.ts";
 import {
+  ALDER_CREEK_14_LINES,
+  HIRING_CARD_FILES,
+  HIRING_FIVE_FILES,
   MATTER_2048_AUGUST_28_BRIDGE,
   MATTER_2048_PROOF,
   MATTER_2048_TOTALS,
@@ -37,6 +40,13 @@ test("Matter #2048 single-source specials arithmetic and Briarwood PT 13-date st
   assert.equal(strip.filter((v) => v.kind === "admin").length, 1);
   assert.equal(strip.filter((v) => v.kind === "gap").length, 1);
   assert.equal(strip.find((v) => v.kind === "gap")?.date, "07/19");
+
+  assert.equal(ALDER_CREEK_14_LINES.length, 14);
+  assert.equal(
+    ALDER_CREEK_14_LINES.reduce((sum, line) => sum + line.cents, 0),
+    420000,
+    "Alder Creek 14 itemized lines must sum to exactly $4,200.00",
+  );
 });
 
 test("Morning Glance counter transitions only increment Ready for demand on Drew July 31 cutoff", () => {
@@ -60,21 +70,73 @@ test("Morning Glance counter transitions only increment Ready for demand on Drew
     "ready",
   );
 
+  assert.equal(elena.governanceTier, "yellow");
+  assert.equal(drew.governanceTier, "red");
+  assert.equal(drew.policyPromotion, null, "Matter #2012 attorney legal judgment must never offer policy promotion");
+  assert.ok(elena.policyPromotion, "Matter #1894 must include simulated policy promotion data");
+  assert.equal(elena.policyPromotion.matchingOptionId, "elena-opt-a");
+  assert.equal(elena.policyPromotion.priorHistory.length, 5, "Five prior decisions + current approval = 6 matching decisions");
+
   for (const decision of MONDAY_MEMO.decisions) {
     assert.ok(
       decision.decisionPrompt.endsWith("?"),
       `${decision.id} decisionPrompt should state a clear question`,
     );
+    assert.ok(
+      decision.emailQuestion.endsWith("?"),
+      `${decision.id} emailQuestion should state a clear question`,
+    );
   }
   const morningGlanceSrc = readRepoFile("src/components/MorningGlance.tsx");
   assert.ok(
     morningGlanceSrc.includes("item.decisionPrompt") &&
-      morningGlanceSrc.includes("activeDrawerItem.decisionPrompt"),
-    "MorningGlance must render decisionPrompt in both row and drawer",
+      morningGlanceSrc.includes("activeDrawerItem.emailQuestion"),
+    "MorningGlance must render decisionPrompt on rows and emailQuestion in the email drawer",
+  );
+  assert.ok(
+    morningGlanceSrc.includes("Open decision in email"),
+    "MorningGlance rows must use 'Open decision in email' primary action",
+  );
+  assert.ok(
+    morningGlanceSrc.includes("Simulated email") &&
+      morningGlanceSrc.includes("Catena Decision Desk") &&
+      morningGlanceSrc.includes("Verified via SSO") &&
+      morningGlanceSrc.includes("Escalate to attorney") &&
+      morningGlanceSrc.includes("Review &amp; approve rule") &&
+      morningGlanceSrc.includes("Approve &amp; activate rule") &&
+      morningGlanceSrc.includes("Firm rule activated") &&
+      morningGlanceSrc.includes("See how the next matching request is handled") &&
+      morningGlanceSrc.includes("activeDrawerItem.sourcePreview"),
+    "MorningGlance drawer must render 2-step Outlook email to Catena Decision Desk flow with escalation, source preview, rule review/activation, and future request demonstration",
+  );
+  assert.equal(
+    morningGlanceSrc.includes("outlook-email-footnote"),
+    false,
+    "Remove lengthy implementation and governance disclaimer from the email body",
+  );
+  assert.equal(
+    morningGlanceSrc.includes("glance-intro-strip"),
+    false,
+    "MorningGlance must not render the gray two-column explanatory box above the stage",
+  );
+  assert.ok(
+    morningGlanceSrc.includes("AI handles routine work under your firm") &&
+      morningGlanceSrc.includes("handle exceptions within their authority."),
+    "MorningGlance must integrate the AI and operator line beneath the 200-matter headline",
+  );
+  assert.ok(
+    morningGlanceSrc.includes("Decisions delivered to your inbox") &&
+      morningGlanceSrc.includes("Supporting evidence included. No additional dashboard to"),
+    "MorningGlance must place inbox delivery messaging in the decisions header",
+  );
+  assert.equal(
+    /free-text/i.test(morningGlanceSrc),
+    false,
+    "MorningGlance should use plain English 'written replies' instead of 'free-text'",
   );
 });
 
-test("Homepage JSON-LD includes Organization, Service, and verbatim 7-item FAQPage", () => {
+test("Homepage JSON-LD includes Organization, Service, and verbatim 8-item FAQPage", () => {
   const graph = buildHomepageJsonLd()["@graph"];
   assert.deepEqual(
     graph.map((node) => node["@type"]),
@@ -82,7 +144,20 @@ test("Homepage JSON-LD includes Organization, Service, and verbatim 7-item FAQPa
   );
   const faqNode = graph.find((node) => node["@type"] === "FAQPage");
   assert.equal(faqNode.mainEntity.length, HOMEPAGE_FAQS.length);
-  assert.equal(HOMEPAGE_FAQS.length, 7);
+  assert.equal(HOMEPAGE_FAQS.length, 8);
+  assert.deepEqual(
+    HOMEPAGE_FAQS.map((item) => item.question),
+    [
+      "What stays with my team?",
+      "Does anyone from Catena ever call our clients?",
+      "Will we need to change our existing systems or workflow?",
+      "What happens if a case manager or paralegal leaves our firm?",
+      "How does Catena prevent unverified numbers from reaching a demand?",
+      "How does Catena protect client information and preserve attorney oversight?",
+      "How does the five-matter Founding Program work?",
+      "What happens during the first conversation?",
+    ],
+  );
   for (let i = 0; i < HOMEPAGE_FAQS.length; i += 1) {
     assert.equal(faqNode.mainEntity[i].name, HOMEPAGE_FAQS[i].question);
     assert.equal(
@@ -115,6 +190,7 @@ test("/privacy Section 4 matches self-hosted Newsreader and Plus Jakarta Sans fo
 test("Redesigned homepage, proof components, and CSS pass legal and anti-overclaim hygiene checks", () => {
   const files = [
     "src/components/HomeExperience.tsx",
+    "src/components/BillTrailSequence.tsx",
     "src/components/MorningGlance.tsx",
     "src/components/ClientCheckinPhone.tsx",
     "src/components/proof/ProofDrawer.tsx",
@@ -166,6 +242,244 @@ test("Redesigned homepage, proof components, and CSS pass legal and anti-overcla
     assert.equal(src.includes("$350"), false, "Homepage should not list intake price");
     assert.equal(src.includes("$1,000"), false, "Homepage should not list founding base price");
     assert.equal(/add-on/i.test(src), false, "Homepage should not use 'add-on' wording");
+    assert.equal(/earned milestone/i.test(src), false, "Use 'fixed delivery milestones' instead of 'earned milestone'");
+  }
+  assert.ok(homeSrc.includes("Start from where you sit."));
+  assert.ok(homeSrc.includes("Managing Partners &amp; Attorneys"));
+  assert.ok(homeSrc.includes("Operations Managers &amp; Paralegals"));
+  assert.ok(homeSrc.includes("Take on more cases. Absorb unexpected volume."));
+  assert.ok(homeSrc.includes("The visit was billed. The treatment note is missing."));
+  assert.ok(homeSrc.includes("13 PT ledger entries"));
+  assert.ok(homeSrc.includes("Know exactly what you&apos;re recommending."));
+  assert.ok(homeSrc.includes("Hiring a Paralegal?"));
+  assert.ok(
+    homeSrc.indexOf("Hiring a Paralegal?") <
+      homeSrc.indexOf("Legal Ops &amp; Consultants"),
+    "Role cards must place Hiring a Paralegal? before Legal Ops & Consultants",
+  );
+  assert.ok(homeSrc.includes("Watch the 3-minute overview"));
+  assert.equal(
+    homeSrc.includes("hero-hiring-shortcut") ||
+      homeSrc.includes("See how Catena carries five files while you"),
+    false,
+    "Hero must not include a standalone hiring shortcut beneath the actions",
+  );
+  assert.ok(homeSrc.includes("Keep your case management system and your paralegals."));
+  assert.ok(
+    homeSrc.includes("The provider sent a balance.") &&
+      homeSrc.includes("Your attorney receives a cited draft demand."),
+  );
+  assert.ok(homeSrc.includes("Catena obtains the itemized bill, reconciles every charge"));
+  assert.equal(
+    homeSrc.includes("Who goes back for the itemized"),
+    false,
+    "Section 3 headline should communicate end-to-end ownership instead of only retrieval",
+  );
+  assert.ok(homeSrc.includes("Your paralegals keep the case. Catena owns the follow-through."));
+  assert.ok(homeSrc.includes("Start with five matters. See what your team gets back."));
+  assert.ok(homeSrc.includes("Evaluate the quality of the completed"));
+  assert.equal(
+    homeSrc.includes("Catena takes no share of legal fees.") ||
+      homeSrc.includes("offer-fee-rule"),
+    false,
+    "Homepage Founding Program offer must omit the standalone teal fee-sharing line",
+  );
+  assert.ok(
+    homeSrc.includes("Zero fee share"),
+    "Governance checklist card must retain zero fee share disclosure",
+  );
+  assert.ok(
+    /no share of legal fees/i.test(readRepoFile("src/app/founding-firms/page.tsx")) &&
+      /no share of legal fees/i.test(boundariesSrc),
+    "Founding Program terms and Security & Governance boundaries must retain fee-sharing disclosure",
+  );
+  assert.ok(homeSrc.includes("/founding-firms#pricing"));
+  assert.ok(homeSrc.includes("View pricing and terms"));
+  assert.ok(homeSrc.includes("Would Catena fit the way your firm works?"));
+  assert.ok(homeSrc.includes("Built like payments infrastructure."));
+  assert.ok(homeSrc.includes("What would still be on your team&apos;s desk?"));
+  assert.ok(homeSrc.includes("MATTER_2048_PROOF.briarwoodPtStrip.map"));
+  assert.ok(homeSrc.includes("HIRING_CARD_FILES"));
+  assert.ok(homeSrc.includes("Five files in progress"));
+  assert.ok(homeSrc.includes("3 with Catena · 2 need your team"));
+  assert.ok(/No\s+automatic\s+renewal/.test(homeSrc));
+  assert.equal(/No\s+ongoing\s+commitment|Ready for handoff/i.test(homeSrc), false);
+  assert.equal(/work product/i.test(homeSrc), false, "Avoid attorney work-product privilege claim on vendor deliverables");
+  assert.equal(/free-text/i.test(homeSrc), false, "Avoid 'free-text' jargon on homepage");
+  assert.equal(/free-text/i.test(homepageDataSrc), false, "Avoid 'free-text' jargon in homepage data");
+  assert.equal(/PI Operators|CMS ownership|tenant-isolation/i.test(homeSrc), false);
+  assert.equal(/radicular lumbar pain persisted|pre-suit discharge/i.test(homeSrc), false);
+
+  const trailSrc = readRepoFile("src/components/BillTrailSequence.tsx");
+  assert.ok(trailSrc.includes("Sample Matter #2048 · Simulated"));
+  assert.ok(trailSrc.includes("See the full trail"));
+  assert.ok(trailSrc.includes("ex-b-rej"));
+  assert.ok(trailSrc.includes("ex-b-b1"));
+  assert.ok(trailSrc.includes("letter-alder-creek"));
+  assert.equal(/radicular lumbar pain persisted|pre-suit discharge/i.test(trailSrc), false);
+
+  const drawerSrc = readRepoFile("src/components/proof/ProofDrawer.tsx");
+  assert.ok(drawerSrc.includes("Interim Draft Package"));
+  assert.equal(drawerSrc.includes("Attorney-Ready Demand Package"), false);
+  assert.equal(drawerSrc.includes("excluded charges do not establish client debt"), false);
+});
+
+test("Phase 2 subpages stay reconciled with homepage terminology, hygiene, and ownership grammar", () => {
+  const phase2Files = [
+    "src/app/founding-firms/page.tsx",
+    "src/app/coexistence/page.tsx",
+    "src/app/hiring/page.tsx",
+    "src/app/security/page.tsx",
+    "src/app/conversation/page.tsx",
+    "src/app/records-to-demand/page.tsx",
+    "src/components/HiringFiveFilesBoard.tsx",
+    "src/components/GapInventory.tsx",
+    "src/components/ScenarioBrowser.tsx",
+    "src/components/ConversationDesk.tsx",
+    "src/data/commercial.ts",
+  ];
+
+  for (const rel of phase2Files) {
+    const content = readRepoFile(rel);
+    assert.equal(content.includes("\u2014"), false, `${rel} contains em-dash`);
+    assert.equal(
+      /Work-Product/i.test(content),
+      false,
+      `${rel} contains Work-Product claim`,
+    );
+    assert.equal(
+      /automatically reject|auto-rejected/i.test(content),
+      false,
+      `${rel} contains auto-reject overclaim`,
+    );
+    assert.equal(
+      /Catena OS/i.test(content),
+      false,
+      `${rel} contains Catena OS display drift`,
+    );
+    assert.equal(
+      /five stalled|five backlogged or stalled/i.test(content),
+      false,
+      `${rel} boxes buyer into stalled-only files`,
+    );
+    assert.equal(
+      /add-on/i.test(content),
+      false,
+      `${rel} uses eliminated 'add-on' wording`,
+    );
+  }
+
+  const securitySrc = readRepoFile("src/app/security/page.tsx");
+  assert.equal(/01 ·|02 ·|03 ·/.test(securitySrc), false, "/security should not use 01/02/03 prefixes");
+  assert.ok(securitySrc.includes("MSA executed"));
+  assert.ok(securitySrc.includes("HIPAA BAA signed"));
+  assert.ok(securitySrc.includes("Firm Policy Card set"));
+  assert.ok(securitySrc.includes("Start window agreed"));
+
+  const foundingSrc = readRepoFile("src/app/founding-firms/page.tsx");
+  assert.ok(foundingSrc.includes('id="pricing"'));
+  assert.ok(foundingSrc.includes("$1,000"));
+  assert.ok(foundingSrc.includes("+$350"));
+  assert.ok(foundingSrc.includes("30 / 30 / 40"));
+  assert.ok(foundingSrc.includes("Catena carries"));
+  assert.ok(foundingSrc.includes("Your firm exclusively"));
+
+  const conversationSrc = readRepoFile("src/components/ConversationDesk.tsx");
+  assert.equal(
+    conversationSrc.includes("$1,000"),
+    false,
+    "/conversation should link to /founding-firms#pricing instead of repeating Catena fee amounts",
+  );
+  assert.equal(
+    conversationSrc.includes("loiReadinessNote"),
+    false,
+    "/conversation should use price-free loiReadinessSummary",
+  );
+  assert.ok(conversationSrc.includes("/founding-firms#pricing"));
+  assert.ok(conversationSrc.includes("View pricing and terms"));
+  assert.ok(conversationSrc.includes("Consultant / Advisor"));
+  assert.ok(conversationSrc.includes("Firm or organization"));
+  assert.ok(
+    conversationSrc.includes(
+      "When a provider sends an incomplete response, who follows up?",
+    ),
+  );
+
+  const rtdSrc = readRepoFile("src/app/records-to-demand/page.tsx");
+  assert.ok(rtdSrc.includes("MATTER_2048_AUGUST_28_BRIDGE"));
+  assert.ok(rtdSrc.includes("ScopeBoundariesView"));
+  assert.ok(
+    rtdSrc.includes("subpage-hero-top no-print"),
+    "/records-to-demand web hero must be hidden in print",
+  );
+  assert.ok(
+    rtdSrc.includes("band-obsidian no-print"),
+    "/records-to-demand interactive ScenarioBrowser band must be hidden in print",
+  );
+  assert.ok(
+    rtdSrc.includes("print-only print-request-note"),
+    "/records-to-demand must provide a print-only replacement for the hidden PDF request form",
+  );
+
+  const binderSrc = readRepoFile("src/components/DemandBinder.tsx");
+  for (const part of ["Part I ·", "Part II ·", "Part III ·", "Part IV ·"]) {
+    assert.ok(binderSrc.includes(part), `DemandBinder print layout missing ${part}`);
+  }
+  assert.ok(
+    binderSrc.includes("MATTER_2048_BINDER.exhibits.map"),
+    "DemandBinder Part IV must render the Exhibits Index table",
+  );
+
+  const sampleSrc = readRepoFile("src/data/sample-matters.ts");
+  assert.ok(sampleSrc.includes("A0429"), "Redwood EMS must use ground BLS code A0429");
+  assert.ok(sampleSrc.includes("A0425"), "Redwood EMS must use ground mileage code A0425");
+  assert.equal(sampleSrc.includes("0545"), false, "Redwood EMS must not use air-ambulance code 0545");
+  assert.equal(sampleSrc.includes("authorizes service"), false, "Use 'authorizes sending' consistently");
+  assert.equal(
+    MATTER_2048_TOTALS.reconciledHeadline.includes("->"),
+    false,
+    "Use typographic arrow in reconciledHeadline",
+  );
+
+  const scopeSrc = readRepoFile("src/components/proof/ScopeBoundariesView.tsx");
+  assert.ok(scopeSrc.includes("firmPolicyCardDefinition"));
+  assert.ok(scopeSrc.includes("governanceNote"));
+
+  const globalsSrc = readRepoFile("src/app/globals.css");
+  assert.ok(globalsSrc.includes("SIMULATED SAMPLE DATA"));
+  assert.ok(globalsSrc.includes("Prime Elixir LLC d/b/a Catena"));
+  assert.ok(globalsSrc.includes("@page :first"));
+  assert.ok(globalsSrc.includes("max-width: none !important"));
+});
+
+test("/hiring five-file board, new-hire #2104 view, and hiring copy align with commercial terms", () => {
+  assert.equal(HIRING_FIVE_FILES.catenaFiles.length, 3);
+  assert.equal(HIRING_FIVE_FILES.firmDecisionFiles.length, 2);
+  assert.equal(HIRING_CARD_FILES.length, 5);
+  assert.deepEqual(
+    HIRING_CARD_FILES.map((f) => f.code),
+    ["#2048", "#1982", "#2104", "#1894", "#2012"],
+  );
+  assert.deepEqual(
+    HIRING_FIVE_FILES.firmDecisionFiles.map((f) => f.ownerLabel),
+    ["Firm paralegal", "Firm attorney"],
+  );
+
+  const hiringPageSrc = readRepoFile("src/app/hiring/page.tsx");
+  const hiringBoardSrc = readRepoFile("src/components/HiringFiveFilesBoard.tsx");
+
+  assert.equal(hiringPageSrc.includes("MorningGlance"), false, "/hiring must not embed the 200-matter MorningGlance");
+  assert.ok(hiringPageSrc.includes("HiringFiveFilesBoard"));
+  assert.ok(hiringPageSrc.includes('id="five-files"'));
+  assert.ok(hiringPageSrc.includes('id="pricing"'));
+  assert.ok(hiringPageSrc.includes("/conversation?intent=five-matters"));
+  assert.ok(hiringPageSrc.includes("/founding-firms"));
+  assert.ok(hiringBoardSrc.includes("/records-to-demand"));
+  assert.ok(hiringBoardSrc.includes("Simulated"));
+
+  for (const src of [hiringPageSrc, hiringBoardSrc]) {
+    assert.equal(/open req|portal to babysit|free-text|ongoing commitment/i.test(src), false);
+    assert.equal(/week three|early-return|recommended policy/i.test(src), false, "Internal commercial policy notes must stay off public pages");
   }
 });
 

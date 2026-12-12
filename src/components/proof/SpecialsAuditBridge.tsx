@@ -149,7 +149,15 @@ export function SpecialsAuditBridge({
         className="facsimile-split"
         aria-label="Provider facsimile versus Catena audit clearance for Alder Creek Orthopedics"
       >
-        <div className="facsimile-panel">
+        <div
+          id="ex-b-rej"
+          className={[
+            "facsimile-panel highlightable-row",
+            highlightedId === "ex-b-rej" ? "is-highlighted" : "",
+          ]
+            .filter(Boolean)
+            .join(" ")}
+        >
           <span className="facsimile-kicker">
             Provider facsimile · Ex. B-REJ (08/02)
           </span>

@@ -1,10 +1,16 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { DemandBinder } from "@/components/DemandBinder";
+import { ScopeBoundariesView } from "@/components/proof/ScopeBoundariesView";
 import { RouteTelemetry, TrackedLink } from "@/components/RouteTelemetry";
 import { SampleRequestForm } from "@/components/SampleRequestForm";
 import { ScenarioBrowser } from "@/components/ScenarioBrowser";
-import { MATTER_2048_AUGUST_28_BRIDGE } from "@/data/sample-matters";
+import { COMMERCIAL } from "@/data/commercial";
+import {
+  MATTER_2048_AUGUST_28_BRIDGE,
+  MATTER_2048_TOTALS,
+} from "@/data/sample-matters";
+import { CONTACT_EMAIL } from "@/lib/booking";
 
 export const metadata: Metadata = {
   title: "Records-to-Demand | Printable Operating Brief",
@@ -25,182 +31,160 @@ export default function RecordsToDemandPage() {
     <>
       <RouteTelemetry route="records-to-demand" />
       <main id="main-content" tabIndex={-1}>
-        <section className="hero-section hero-has-horizon">
+        <section className="hero-section subpage-hero">
           <div className="container">
-            <div className="hero-editorial-split">
+            <div className="subpage-hero-top no-print">
+              <p className="hero-category">
+                Printable operating brief · Simulated Matter #2048
+              </p>
               <h1>From active treatment to a complete draft demand.</h1>
-              <div className="hero-editorial-right">
-                <p className="hero-subcopy">
-                  Catena tracks treatment, gets missing records and itemized bills
-                  corrected, and prepares the demand in your firm&apos;s format.
-                  Your attorney receives the draft with a page-cited chronology,
-                  reconciled medical specials, indexed exhibits, and an explicit
-                  list of gaps. Your firm sets the demand amount, makes final
-                  edits, and decides when to send.
-                </p>
-                <div className="hero-editorial-actions">
-                  <a href="#rtd-demand-binder" className="btn-primary">
-                    Inspect August 10 interim draft
-                  </a>
+              <p className="hero-subcopy">
+                Catena tracks treatment, gets missing records and itemized bills
+                corrected, and prepares the demand in your firm&apos;s format.
+                Your attorney receives the draft with a page-cited chronology,
+                reconciled medical specials, indexed exhibits, and an explicit
+                list of gaps. Your firm sets the demand amount, makes final
+                edits, and decides when to send.
+              </p>
+              <div className="hero-cta-row">
+                <a href="#rtd-demand-binder" className="btn-primary">
+                  Inspect August 10 interim draft
+                </a>
+                <div className="hero-cta-links">
                   <TrackedLink
                     href="/conversation?intent=walkthrough"
-                    className="text-link-quiet"
+                    className="text-link"
                     ctaName="brief_walkthrough"
                     eventName="walkthrough_cta_clicked"
                   >
                     Book a matter walkthrough
                   </TrackedLink>
+                  <span className="link-dot" aria-hidden="true">
+                    ·
+                  </span>
+                  <a href="#request-sample-pdf" className="text-link">
+                    Request 10-page August 28 PDF
+                  </a>
                 </div>
               </div>
             </div>
 
-            <DemandBinder
-              id="rtd-demand-binder"
-              theme="light"
-              showBoundaryStrip={false}
-              showPrintAction
-            />
+            <div className="subpage-binder-wrap">
+              <DemandBinder
+                id="rtd-demand-binder"
+                theme="light"
+                showBoundaryStrip={false}
+                showPrintAction
+              />
+            </div>
           </div>
         </section>
 
         {/* August 28 Closing Update Bridge & Ten-Page Simulated PDF Request */}
         <section id="request-sample-pdf" className="band-paper-alt">
-          <div className="container split-grid">
+          <div className="container subpage-hero-grid">
             <div>
-              <span className="data-mono muted">
-                SIMULATED MATTER #2048 · AUGUST 28 CLOSING UPDATE
-              </span>
-              <h2 style={{ marginTop: "0.6rem" }}>
-                {MATTER_2048_AUGUST_28_BRIDGE.headline}
-              </h2>
-              <p style={{ marginTop: "1.1rem" }}>
-                <strong>{MATTER_2048_AUGUST_28_BRIDGE.bridgeCopy}</strong>
+              <p className="hero-category">
+                Simulated Matter #2048 · Post-interim closing update
               </p>
-              <p
-                className="muted"
-                style={{ marginTop: "0.85rem", fontSize: "var(--text-sm)" }}
+              <h2>{MATTER_2048_AUGUST_28_BRIDGE.headline}</h2>
+              <p className="rtd-bridge-lead">
+                {MATTER_2048_AUGUST_28_BRIDGE.bridgeCopy}
+              </p>
+
+              <div
+                className="rtd-bridge-strip"
+                aria-label="August 10 to August 28 specials reconciliation"
               >
+                <div className="rtd-bridge-cell">
+                  <span>Aug 10 interim</span>
+                  <strong>{MATTER_2048_TOTALS.verified}</strong>
+                  <small>Ex. E pending · $220 held</small>
+                </div>
+                <div className="rtd-bridge-cell is-accent">
+                  <span>Aug 27 ED verified</span>
+                  <strong>{MATTER_2048_AUGUST_28_BRIDGE.edFinal}</strong>
+                  <small>Ex. E-B1 UB-04 cleared</small>
+                </div>
+                <div className="rtd-bridge-cell is-verified">
+                  <span>Aug 28 revised PDF</span>
+                  <strong>{MATTER_2048_AUGUST_28_BRIDGE.verifiedFinal}</strong>
+                  <small>#BV-07 closed Aug 20</small>
+                </div>
+              </div>
+
+              <p className="rtd-bridge-detail">
                 {MATTER_2048_AUGUST_28_BRIDGE.finalMathSummary}
               </p>
-              <p
-                className="muted"
-                style={{ marginTop: "0.75rem", fontSize: "var(--text-sm)" }}
-              >
+              <p className="rtd-bridge-detail">
                 {MATTER_2048_AUGUST_28_BRIDGE.retrievalMilestone}
               </p>
-              <p
-                className="muted"
-                style={{ marginTop: "0.75rem", fontSize: "var(--text-sm)" }}
-              >
+              <p className="rtd-bridge-detail">
                 {MATTER_2048_AUGUST_28_BRIDGE.packetDisclosure}
               </p>
             </div>
 
-            <div className="panel-surface no-print">
+            <div className="subpage-terms-card no-print">
               <SampleRequestForm source="brief" />
+            </div>
+
+            <div className="print-only print-request-note">
+              <strong>
+                Request the ten-page August 28 simulated demand package (PDF)
+              </strong>
+              <p>
+                Visit
+                https://www.catenaos.com/records-to-demand#request-sample-pdf or
+                email Brian McLeod ({COMMERCIAL.contractingParty}) at{" "}
+                {CONTACT_EMAIL}. No meeting required.
+              </p>
             </div>
           </div>
         </section>
 
-        {/* Dark Band: Interactive Scenarios (1 Featured Interim Draft + Companion Scenarios) */}
-        <section className="band-obsidian">
+        {/* Dark Band: Interactive Scenarios (screen-only web widget) */}
+        <section className="band-obsidian no-print">
           <div className="container">
-            <h2>
-              How Catena makes sure you can rely on what you just read
-            </h2>
-            <p className="muted" style={{ marginTop: "1rem" }}>
-              Inspect the featured Matter #2048 August 10 interim reconciliation
-              and companion simulated scenarios (#1982 and #2104) below to trace
-              the upstream audits behind every verified dollar.
-            </p>
-            <div style={{ marginTop: "1.75rem" }}>
+            <div className="subpage-band-head is-dark">
+              <h2>How Catena makes sure you can rely on what you just read</h2>
+              <p>
+                A draft is only as reliable as the records behind it. Trace the
+                messy starting folder, what Catena caught, and the verified
+                result across three simulated matters.
+              </p>
+            </div>
+            <div className="subpage-well">
               <ScenarioBrowser />
             </div>
           </div>
         </section>
 
-        {/* Governance & Authority Split */}
-        <section className="band-paper">
+        {/* Governance & Authority Split (single-source ScopeBoundariesView) */}
+        <section className="band-paper ownership-matrix-section">
           <div className="container">
-            <h2>Delegated to Catena vs. reserved to your firm</h2>
-            <table className="editorial-table">
-              <thead>
-                <tr>
-                  <th>Pre-litigation function</th>
-                  <th>Carried by Catena</th>
-                  <th>Reserved to firm attorney or paralegal</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td>Provider retrieval &amp; status chasing</td>
-                  <td>
-                    Automated portal checks, follow-ups, and deficiency
-                    escalations
-                  </td>
-                  <td>Approving unusual prepayment fees over firm threshold</td>
-                </tr>
-                <tr>
-                  <td>Itemized billing reconciliation</td>
-                  <td>Cross-checks CMS-1500 / UB-04 codes against visit notes</td>
-                  <td>Final medical specials inclusion on disputed care</td>
-                </tr>
-                <tr>
-                  <td>Client treatment continuity</td>
-                  <td>
-                    Firm-configured zero-PHI SMS/email check-ins linking to
-                    encrypted dynamic forms, plus call briefs at the agreed
-                    missed-response threshold
-                  </td>
-                  <td>
-                    All client phone calls, missed-response calls, and every
-                    free-text client reply
-                  </td>
-                </tr>
-                <tr>
-                  <td>Demand package preparation</td>
-                  <td>
-                    Prepares complete draft demand letter (chronology, specials,
-                    exhibits, gaps) in your format, or clean reconciled package
-                  </td>
-                  <td>
-                    Legal/clinical evaluation, demand figure, final edits, and
-                    decision to send
-                  </td>
-                </tr>
-                <tr>
-                  <td>Demand valuation, negotiation &amp; settlement</td>
-                  <td>None (Catena stops at accepted handover)</td>
-                  <td>
-                    All client phone calls, medical/treatment judgment, demand
-                    figure, insurer negotiation, lien resolution, and settlement
-                  </td>
-                </tr>
-              </tbody>
-            </table>
+            <div className="subpage-band-head">
+              <h2>Operating scope: Catena carries vs. your firm</h2>
+              <p>
+                Clear operational separation across every stage from provider
+                retrieval through attorney valuation and settlement.
+              </p>
+            </div>
 
-            <div
-              className="no-print"
-              style={{
-                marginTop: "2.5rem",
-                display: "flex",
-                flexWrap: "wrap",
-                gap: "1.25rem",
-                alignItems: "center",
-              }}
-            >
+            <ScopeBoundariesView variant="section" />
+
+            <div className="subpage-light-cta-row no-print">
               <Link href="/founding-firms" className="btn-primary">
                 See Founding 5-Matter Terms
               </Link>
               <TrackedLink
                 href="/conversation?intent=loi"
-                className="text-link-quiet"
+                className="text-link"
                 ctaName="brief_loi"
                 eventName="loi_cta_clicked"
               >
                 Request 1-Page Founding LOI
               </TrackedLink>
-              <a href="#request-sample-pdf" className="text-link-quiet">
+              <a href="#request-sample-pdf" className="text-link">
                 Request 10-page simulated PDF
               </a>
             </div>

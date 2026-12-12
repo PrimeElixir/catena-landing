@@ -83,6 +83,7 @@ for (const [role, label] of [
   ["pre-lit-lead", "Pre-lit lead"],
   ["paralegal-case-manager", "Paralegal / case manager"],
   ["records-specialist", "Records specialist"],
+  ["consultant-advisor", "Consultant / Advisor"],
 ]) {
   test(`practitioner inquiry accepts ${role} and preserves its email label with volume omitted`, async () => {
     const { calls, dependencies } = harness();

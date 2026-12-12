@@ -93,7 +93,7 @@ export function ProofDrawer({
             <div className="drawer-kicker">
               Sample Matter #2048 · Simulated (Aug 10 interim)
             </div>
-            <h3 id="proof-drawer-title">Attorney-Ready Demand Package</h3>
+            <h3 id="proof-drawer-title">Interim Draft Package</h3>
           </div>
           <button
             type="button"
@@ -134,7 +134,12 @@ export function ProofDrawer({
         </div>
 
         <div className="drawer-body">
-          {activeTab === "demand" && <DraftDemandLetterView showPartBanner />}
+          {activeTab === "demand" && (
+            <DraftDemandLetterView
+              highlightedId={focusTargetId}
+              showPartBanner
+            />
+          )}
 
           {activeTab === "chronology" && (
             <div>
@@ -241,10 +246,11 @@ export function ProofDrawer({
                     outside {MATTER_2048_PROOF.totals.verified} interim specials
                     while follow-ups run. In the completed August 28 sample PDF,
                     three follow-ups exhaust August 19 and Catena closes the
-                    exclusion under Firm Policy Card on August 20, routing the
-                    combined $295.00 question to Maya Torres (excluded charges
-                    do not establish client debt; counsel override remains
-                    optional).
+                    exclusion under the Firm Policy Card on August 20, routing
+                    the combined $295.00 balance to Maya Torres to confirm with
+                    the provider before disbursement; holding a charge out of
+                    specials is an audit step, not a legal determination of
+                    client debt (counsel override optional).
                   </p>
                 </div>
 

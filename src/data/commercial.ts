@@ -27,6 +27,8 @@ export const COMMERCIAL = {
     "The founding LOI records your firm's intent to participate. Signing creates no payment obligation. It includes confidentiality for non-public information shared during onboarding review.",
   loiReadinessNote:
     "The $1,000 per-matter reorder rate runs for 12 months from first live matter admission. Before any live work begins, both parties sign the MSA, HIPAA BAA, and Firm Policy Card, agree on a start window in writing, and Catena completes production and compliance readiness.",
+  loiReadinessSummary:
+    "Cohort 1 reorder rate protection runs for 12 months from first live matter admission. Before any live work begins, both parties sign the MSA, HIPAA BAA, and Firm Policy Card, agree on a start window in writing, and Catena completes production and compliance readiness.",
   buyerOffset: {
     standaloneDemandLow: "$500",
     standaloneDemandHigh: "$800",
@@ -129,6 +131,7 @@ export const COMMERCIAL = {
     pagesIncluded: "Up to 1,500 relevant pages",
     durationIncluded: "Up to 6 months",
     renewalPolicy: "No automatic renewal",
+    extraProviderAmountFormatted: "$150",
     extraProviderFee: "+$150 per additional provider (with firm notice)",
     continuationFee: "$167 monthly continuation past Month 6 (elective)",
     passThroughFees:
@@ -136,7 +139,10 @@ export const COMMERCIAL = {
     reworkCost: "$0 for any rework caused by Catena.",
   },
   optionalUpstreamIntake: {
-    name: "Optional upstream add-on: Intake and Case Assessment",
+    name: "Optional Case Assessment",
+    extraFeeFormatted: "+$350",
+    fullStackSummary:
+      "$1,350 founding / $1,600 standard full stack (crash report, coverage, LORs, claim opening)",
     fee: "+$350/matter · $1,350 founding / $1,600 standard full stack",
     note: "Crash report retrieval, coverage verification, draft limitation deadlines, firm accept/decline screen, LORs, and claim-opening packets.",
   },

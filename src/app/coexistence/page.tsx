@@ -4,34 +4,54 @@ import { ClientContactFlow } from "@/components/ClientContactFlow";
 import { RouteTelemetry, TrackedLink } from "@/components/RouteTelemetry";
 
 export const metadata: Metadata = {
-  title: "Works With Your CMS, Paralegals, and Retrieval Vendor",
+  title: "Works With Your CMS and Paralegals",
   description:
-    "Keep your case management system, your paralegals, and your retrieval vendor. Catena operates behind the scenes with zero client phone calls and clean line-item invoicing.",
+    "Keep your case management system and your paralegals. Catena handles provider retrieval end-to-end by default (or alongside an existing vendor if you prefer) with zero client phone calls.",
   alternates: { canonical: "/coexistence" },
 };
+
+const STACK_LAYERS = [
+  {
+    eyebrow: "Case Management System · No migration",
+    title: "Your existing CMS stays in place",
+    detail:
+      "Works alongside Clio, Filevine, Litify, SmartAdvocate, CASEpeer, Neos, or shared folders through agreed intake handoffs, status updates, and portable folder returns. Direct connectors are scoped with founding firms before go-live.",
+    tone: "firm" as const,
+  },
+  {
+    eyebrow: "Retrieval · End-to-end by default",
+    title: "Catena handles retrieval end-to-end",
+    detail:
+      "You do not need a separate retrieval vendor. If you are under contract with one or prefer to keep yours in place, optional Firm-Vendor Mode audits what returns, flags bare balance summaries or missing films, and routes follow-ups through them.",
+    tone: "catena" as const,
+  },
+  {
+    eyebrow: "Paralegals & Accounting · Clean boundaries",
+    title: "Your head paralegal and billing stay clean",
+    detail:
+      "No extra portal babysitting and zero competing phone calls to clients. Provider copy fees pass through at cost on line-item invoices, and Catena charges flat service fees with no share of legal fees.",
+    tone: "firm" as const,
+  },
+] as const;
 
 export default function CoexistencePage() {
   return (
     <>
       <RouteTelemetry route="coexistence" />
       <main id="main-content" tabIndex={-1}>
-        <section className="hero-section">
-          <div
-            className="container split-grid"
-            style={{ alignItems: "center" }}
-          >
+        {/* Band 1: Stack Coexistence & Optional Firm-Vendor Mode */}
+        <section className="hero-section subpage-hero">
+          <div className="container subpage-hero-grid">
             <div className="hero-left">
-              <h1>
-                Keep your CMS. Keep your paralegals. Keep your retrieval vendor.
-              </h1>
+              <p className="hero-category">
+                Coexistence · Alongside your existing stack
+              </p>
+              <h1>Keep your CMS. Keep your paralegals.</h1>
               <p className="hero-subcopy">
-                Catena operates alongside your existing stack in Firm-Vendor
-                Mode (Clio is first in the production connector plan, with
-                agreed handoffs and portable returns across firm workflows).
-                No one from Catena ever calls your clients: firm-configured
-                zero-PHI SMS/email check-ins link to encrypted forms, free-text
-                replies go to firm staff, and at the missed-response threshold
-                Catena prepares a call brief while your firm makes the call.
+                Catena operates alongside the case system and team you already
+                have with zero migration. Catena handles provider retrieval
+                end-to-end by default, and can also run in optional Firm-Vendor
+                Mode if you want to keep an existing retrieval vendor in place.
               </p>
               <div className="hero-cta-group">
                 <TrackedLink
@@ -42,81 +62,87 @@ export default function CoexistencePage() {
                 >
                   Book a matter walkthrough
                 </TrackedLink>
-                <span className="cta-friction-note">
+                <div className="subpage-inline-links">
+                  <TrackedLink
+                    href="/records-to-demand"
+                    className="text-link"
+                    ctaName="coex_inspect_brief"
+                    eventName="brief_inspection_clicked"
+                  >
+                    Inspect a simulated demand package
+                  </TrackedLink>
+                  <span className="link-dot" aria-hidden="true">
+                    ·
+                  </span>
+                  <Link href="/security" className="text-link">
+                    Security &amp; BAA Brief
+                  </Link>
+                </div>
+                <p className="hero-reassurance">
                   15 minutes. Built for managing partners, head paralegals, and
                   ops advisors.
-                </span>
-                <TrackedLink
-                  href="/records-to-demand"
-                  className="text-link-quiet"
-                  ctaName="coex_inspect_brief"
-                  eventName="brief_inspection_clicked"
-                >
-                  Inspect a simulated demand package
-                </TrackedLink>
+                </p>
               </div>
             </div>
 
-            <ClientContactFlow />
+            <div
+              className="stack-map-card"
+              aria-label="How Catena fits alongside your existing stack"
+            >
+              <div className="stack-map-head">
+                <h2>How Catena fits alongside your stack</h2>
+                <span>Nothing ripped out before File 1</span>
+              </div>
+              <div className="stack-map-list">
+                {STACK_LAYERS.map((layer) => (
+                  <div
+                    key={layer.title}
+                    className={`stack-map-row is-${layer.tone}`}
+                  >
+                    <span className="stack-map-eyebrow">{layer.eyebrow}</span>
+                    <h3>{layer.title}</h3>
+                    <p>{layer.detail}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
           </div>
         </section>
 
-        <section className="band-obsidian">
+        {/* Band 2: Dedicated Client Relationship & Check-In Walkthrough */}
+        <section className="band-paper-alt">
           <div className="container">
-            <h2>How Firm-Vendor Mode fits alongside every existing partner</h2>
-            <div
-              className="three-col-ledger"
-              style={{
-                borderTopColor: "var(--border-obsidian)",
-                borderBottomColor: "var(--border-obsidian)",
-              }}
-            >
-              <div
-                className="three-col-cell"
-                style={{ borderRightColor: "var(--border-obsidian)" }}
-              >
-                <h3>Your retrieval vendor stays in place</h3>
-                <p className="muted">
-                  Catena audits what returns, flags bare balance summaries or
-                  missing radiology films, and routes follow-up requirements
-                  through your existing vendor relationship or authorized
-                  fallback.
-                </p>
-              </div>
-              <div
-                className="three-col-cell"
-                style={{ borderRightColor: "var(--border-obsidian)" }}
-              >
-                <h3>Your head paralegal stays in charge</h3>
-                <p className="muted">
-                  No portal babysitting and zero competing phone calls to
-                  clients. Free-text client messages halt automation immediately
-                  and land directly with your firm&apos;s staff.
-                </p>
-              </div>
-              <div className="three-col-cell">
-                <h3>Your accounting &amp; bar rules stay clean</h3>
-                <p className="muted">
-                  Retrieval and copy costs pass through at cost on line-item
-                  invoices aligned with ABA Formal Op. 512 and Texas Op. 706
-                  ethics standards.
-                </p>
-              </div>
+            <div className="subpage-band-head">
+              <p className="hero-category">
+                Client relationships · 0 calls placed by Catena
+              </p>
+              <h2>Your paralegals keep every client relationship.</h2>
+              <p>
+                No one from Catena ever calls your clients. Catena sends written
+                SMS/email check-ins under your firm&apos;s name (with no medical
+                or provider details in the message) linking to a secure web form
+                to confirm recent visits, and pauses immediately for your staff
+                whenever a client asks a question or misses a check-in.
+              </p>
             </div>
 
-            <div
-              style={{
-                marginTop: "2.5rem",
-                display: "flex",
-                flexWrap: "wrap",
-                gap: "1.25rem",
-                alignItems: "center",
-              }}
-            >
-              <Link href="/security" className="btn-secondary">
+            <div className="subpage-well coex-phone-well">
+              <ClientContactFlow />
+            </div>
+
+            <div className="subpage-light-cta-row">
+              <TrackedLink
+                href="/conversation?intent=walkthrough"
+                className="btn-primary"
+                ctaName="coex_bottom_walkthrough"
+                eventName="walkthrough_cta_clicked"
+              >
+                Book a 15-minute walkthrough
+              </TrackedLink>
+              <Link href="/security" className="text-link">
                 Read Data Handling &amp; Governance Brief
               </Link>
-              <Link href="/founding-firms" className="text-link-quiet">
+              <Link href="/founding-firms" className="text-link">
                 See Founding 5-Matter Offer
               </Link>
             </div>

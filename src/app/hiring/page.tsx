@@ -1,129 +1,317 @@
 import type { Metadata } from "next";
-import { MorningGlance } from "@/components/MorningGlance";
+import Link from "next/link";
+import { HiringFiveFilesBoard } from "@/components/HiringFiveFilesBoard";
 import { RouteTelemetry, TrackedLink } from "@/components/RouteTelemetry";
+import { COMMERCIAL } from "@/data/commercial";
+import { HIRING_FIVE_FILES } from "@/data/sample-matters";
 
 export const metadata: Metadata = {
-  title: "Keep Five Stalled Files Moving While You Hire",
+  title: "Keep Five Files Moving While You Hire",
   description:
-    "Keep five stalled pre-suit files moving while you fill an open paralegal seat, without interrupting your existing team or onboarding workflow.",
+    "Keep five active or backlogged pre-suit matters moving while you recruit and onboard a pre-litigation paralegal. $1,000 fixed base per matter, billed by milestone, with no automatic renewal.",
   alternates: { canonical: "/hiring" },
 };
 
+const HIRING_FAQS = [
+  {
+    question: "What if we fill the position in two weeks?",
+    defaultOpen: true,
+    paragraphs: [
+      "Catena can keep working on the five matters while your new hire gets up to speed. Your team can review progress and open items without taking on all five files at once.",
+    ],
+  },
+  {
+    question: "How quickly can you start?",
+    defaultOpen: false,
+    paragraphs: [
+      "We'll discuss your hiring timeline and agree on a start window in writing. Before live work begins, both parties sign the service agreement, HIPAA business associate agreement, and Firm Policy Card, and Catena completes its production and compliance checks.",
+      "Once we accept the matters, you receive an initial review of what's missing across all five files in days 7 to 10.",
+    ],
+  },
+  {
+    question: "Which matters should we bring to the conversation?",
+    defaultOpen: false,
+    paragraphs: [
+      "Think of five eligible pre-suit cases where provider follow-up, missing bills, a staffing change, or demand preparation could use attention. We can discuss fit without client names or documents.",
+    ],
+  },
+  {
+    question: "What will our current staff still need to do?",
+    defaultOpen: false,
+    paragraphs: [
+      "Your team shares the agreed records, sets the rules for check-ins and provider expenses, and handles client calls, questions, and escalations. Your attorneys make the legal decisions and approve the demand.",
+    ],
+  },
+  {
+    question: "Can we take a matter back early?",
+    defaultOpen: false,
+    paragraphs: [
+      "If you cancel early, you owe only the milestones already earned. If you expect to bring a file back in-house, we'll review the work completed and discuss what the transition would involve.",
+    ],
+    linkHref: "/founding-firms",
+    linkLabel: "Review full Founding Program terms",
+  },
+] as const;
+
 export default function HiringPage() {
+  const b = COMMERCIAL.scopeBounds;
+
   return (
     <>
       <RouteTelemetry route="hiring" />
       <main id="main-content" tabIndex={-1}>
-        <section className="hero-section hero-has-horizon">
+        {/* BAND 1: HIRING DECISION HERO */}
+        <section className="hero-section subpage-hero hiring-hero">
           <div className="container">
-            <div className="hero-editorial-split">
-              <h1>
-                Keep five stalled files moving while you fill the open seat.
-              </h1>
-              <div className="hero-editorial-right">
-                <p className="hero-subcopy">
-                  Recruiting and training the right pre-litigation paralegal
-                  takes time. Assign five backlogged files at $1,000 fixed per
-                  matter (billed 30/30/40 on delivery) so treatment continuity,
-                  billing audits, and demand preparation keep progressing during
-                  the vacancy.
-                </p>
-                <div className="hero-editorial-actions">
-                  <TrackedLink
-                    href="/records-to-demand"
-                    className="btn-primary"
-                    ctaName="hiring_inspect_brief"
-                    eventName="brief_inspection_clicked"
-                  >
-                    Inspect a simulated demand package
-                  </TrackedLink>
-                  <TrackedLink
-                    href="/demo/catenamonday"
-                    className="text-link-quiet"
-                    ctaName="hiring_watch_monday"
-                    eventName="demo_cta_clicked"
-                  >
-                    Watch 3-min walkthrough: Ninety seconds on Monday
-                  </TrackedLink>
-                </div>
-                <span className="cta-friction-note">
-                  No automatic renewal. Every client phone relationship stays
-                  inside your office.
-                </span>
-              </div>
-            </div>
+            <div className="hiring-hero-inner">
+              <p className="hero-category">
+                For PI firms hiring a pre-litigation paralegal
+              </p>
+              <h1>Keep five files moving while you hire.</h1>
+              <p className="hero-subcopy">
+                Choose five active or backlogged matters. Catena checks in on
+                treatment, follows up with providers, reconciles medical bills,
+                and prepares a draft demand for your attorney to review.
+              </p>
+              <p className="hiring-hero-continuation">
+                When your new paralegal starts, Catena can keep working on those
+                files while they get up to speed.
+              </p>
 
-            <div aria-label="Interactive Owner Morning Glance">
-              <MorningGlance />
+              <div className="hero-cta-row">
+                <TrackedLink
+                  href="/conversation?intent=five-matters"
+                  className="btn-primary"
+                  ctaName="hiring_hero_five_matters"
+                  eventName="walkthrough_cta_clicked"
+                >
+                  Discuss five candidate matters
+                </TrackedLink>
+                <a href="#five-files" className="text-link">
+                  See the five files in progress ↓
+                </a>
+              </div>
+
+              <div className="hiring-hero-meta">
+                <p className="hero-reassurance">
+                  15 minutes. No client names or files needed.
+                </p>
+                <p className="hiring-hero-pricing-line">
+                  <span>
+                    {COMMERCIAL.fixedBaseFeeFormatted} base per matter · Billed
+                    by milestone · {b.renewalPolicy}
+                  </span>
+                  <a href="#pricing" className="text-link">
+                    See pricing and scope
+                  </a>
+                </p>
+              </div>
             </div>
           </div>
         </section>
 
-        <section className="band-paper-alt">
+        {/* BAND 2: INTERACTIVE FIVE-FILE BOARD + INLINE #2104 NEW-HIRE VIEW */}
+        <section className="band-paper-alt hiring-board-band" id="five-files">
           <div className="container">
-            <h2>
-              How division of work protects your team during an open req
-            </h2>
-            <div className="three-col-ledger">
-              <div className="three-col-cell">
-                <h3>What Catena carries during the vacancy</h3>
-                <p>
-                  Provider chasing, bare balance summary rejection,
-                  CMS-1500/UB-04 itemized bill reconciliation, encrypted
-                  treatment check-ins, and drafting the Attorney-Ready Demand
-                  Package on five overflow files.
-                </p>
-              </div>
-              <div className="three-col-cell">
-                <h3>What your current head paralegal keeps</h3>
-                <p>
-                  Full authority over client conversations, case management
-                  system ownership, free-text client escalations, and final
-                  sign-off without adding another portal to manage.
-                </p>
-              </div>
-              <div className="three-col-cell">
-                <h3>What your new hire inherits on Day 1</h3>
-                <p>
-                  An organized, page-cited evidence record inside your existing
-                  tools (or finished demand packages ready for attorney review)
-                  rather than an untouched backlog.
-                </p>
-              </div>
+            <div className="subpage-band-head">
+              <p className="hiring-section-caption">
+                {HIRING_FIVE_FILES.caption}
+              </p>
+              <h2>Five files in progress. Two decisions for your team.</h2>
+              <p>
+                Here&apos;s what Catena found, what we&apos;re following up on,
+                and where we need your team&apos;s input.
+              </p>
             </div>
 
-            <div
-              style={{
-                marginTop: "2rem",
-                display: "flex",
-                flexWrap: "wrap",
-                gap: "1.25rem",
-                alignItems: "center",
-              }}
-            >
+            <HiringFiveFilesBoard />
+          </div>
+        </section>
+
+        {/* BAND 3: OWNERSHIP IN THREE SHORT BLOCKS */}
+        <section className="band-paper">
+          <div className="container">
+            <div className="subpage-band-head">
+              <h2>Who handles what while you hire?</h2>
+            </div>
+
+            <div className="ownership-grid-3-light">
+              <article className="ownership-card-light is-catena">
+                <span className="ownership-card-eyebrow">Catena carries</span>
+                <h3>Catena handles the follow-up</h3>
+                <p>
+                  We send firm-approved treatment check-ins by text or email,
+                  follow up on missing records, match itemized bills to visits,
+                  and prepare a draft demand in your firm&apos;s format.
+                </p>
+              </article>
+
+              <article className="ownership-card-light is-firm">
+                <span className="ownership-card-eyebrow">Your firm keeps</span>
+                <h3>Your firm keeps the decisions</h3>
+                <p>
+                  Your staff handles client calls and written questions in your
+                  existing workflow. Catena never calls your clients. Your
+                  attorneys set the demand amount, make final edits, and decide
+                  when to send.
+                </p>
+              </article>
+
+              <article className="ownership-card-light is-firm">
+                <span className="ownership-card-eyebrow">
+                  New-hire continuity
+                </span>
+                <h3>Your new hire sees where things stand</h3>
+                <p>
+                  Your new paralegal can see the work completed, outstanding
+                  requests, and next steps in your firm&apos;s folder structure.
+                  Catena can continue working on those five matters as your new
+                  hire settles in.
+                </p>
+              </article>
+            </div>
+          </div>
+        </section>
+
+        {/* BAND 4: ECONOMICS & MILESTONES */}
+        <section className="band-paper-alt" id="pricing">
+          <div className="container">
+            <div className="subpage-band-head">
+              <h2>
+                Five matters. {COMMERCIAL.foundingBatchTotalFormatted} total
+                base fee.
+              </h2>
+              <p>
+                The founding rate is {COMMERCIAL.fixedBaseFeeFormatted} per
+                matter. You pay as Catena delivers each stage. There&apos;s no
+                automatic renewal.
+              </p>
+            </div>
+
+            <div className="milestone-grid-3">
+              {COMMERCIAL.milestones.map((m, idx) => (
+                <article
+                  key={m.index}
+                  className={`milestone-card ${idx === 2 ? "is-final" : ""}`}
+                >
+                  <div className="milestone-top">
+                    <span className="milestone-share">{m.amount}</span>
+                    <span className="milestone-amount">
+                      Per matter · {m.share}
+                    </span>
+                  </div>
+                  <h3>{m.title}</h3>
+                  <p className="milestone-timing">{m.timing}</p>
+                  <p className="milestone-body">{m.deliverable}</p>
+                  <p className="milestone-rule">{m.rule}</p>
+                </article>
+              ))}
+            </div>
+
+            <div className="hiring-terms-panel">
+              <dl className="hiring-terms-grid">
+                <div className="hiring-term-item">
+                  <dt>Standard scope</dt>
+                  <dd>
+                    Covers one claimant and one incident per eligible tort-state
+                    pre-suit bodily injury matter, up to five providers, 1,500
+                    relevant pages, and six months.
+                  </dd>
+                </div>
+                <div className="hiring-term-item">
+                  <dt>Additional costs</dt>
+                  <dd>
+                    {b.extraProviderAmountFormatted} per additional provider
+                    with notice. Provider retrieval and copy fees pass through
+                    at cost.
+                  </dd>
+                </div>
+                <div className="hiring-term-item">
+                  <dt>At six months</dt>
+                  <dd>
+                    If treatment continues or records are still outstanding,
+                    your firm can accept a verified handover showing completed
+                    work and open items, or elect to continue for{" "}
+                    {COMMERCIAL.monthlyContinuationFee} per matter per month.
+                    The final {COMMERCIAL.milestones[2].amount} is earned on
+                    acceptance of the qualifying handover.
+                  </dd>
+                </div>
+              </dl>
+
+              <div className="hiring-terms-foot">
+                <Link href="/founding-firms#pricing" className="text-link">
+                  Review full eligibility, milestones and terms →
+                </Link>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* BAND 5: HIRING-SPECIFIC FAQS */}
+        <section className="band-paper" id="hiring-faq">
+          <div className="container faq-layout">
+            <div className="faq-intro">
+              <h2>Questions hiring firms ask.</h2>
+              <p>
+                Straight answers on timing, staff responsibilities, and how the
+                five-matter engagement fits your hiring schedule.
+              </p>
+            </div>
+
+            <div className="faq-list">
+              {HIRING_FAQS.map((item) => (
+                <details key={item.question} open={item.defaultOpen}>
+                  <summary>{item.question}</summary>
+                  <div className="hiring-faq-body">
+                    {item.paragraphs.map((text) => (
+                      <p key={text}>{text}</p>
+                    ))}
+                    {"linkHref" in item && (
+                      <p>
+                        <Link href={item.linkHref} className="text-link">
+                          {item.linkLabel} →
+                        </Link>
+                      </p>
+                    )}
+                  </div>
+                </details>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* BAND 6: HIRING-SPECIFIC CLOSING CTA */}
+        <section className="band-obsidian">
+          <div className="container">
+            <div className="subpage-band-head is-dark">
+              <h2>Which five files would you like help with while you hire?</h2>
+              <p>
+                In 15 minutes, we&apos;ll review fit, timing, and what your team
+                would still handle. No client names or documents needed.
+              </p>
+            </div>
+
+            <div className="subpage-dark-cta-row">
               <TrackedLink
                 href="/conversation?intent=five-matters"
                 className="btn-primary"
-                ctaName="hiring_five"
+                ctaName="hiring_bottom_five_matters"
+                eventName="walkthrough_cta_clicked"
               >
-                Discuss five candidate files
+                Discuss five candidate matters →
               </TrackedLink>
               <TrackedLink
-                href="/conversation?intent=loi"
-                className="text-link-quiet"
-                ctaName="hiring_loi"
-                eventName="loi_cta_clicked"
+                href="/records-to-demand"
+                className="text-link-on-dark"
+                ctaName="hiring_bottom_demand"
+                eventName="brief_inspection_clicked"
               >
-                Request 1-Page Founding LOI
+                Inspect a simulated demand package
               </TrackedLink>
-              <TrackedLink
-                href="/conversation?intent=sample"
-                className="text-link-quiet"
-                ctaName="hiring_sample_pdf"
-                eventName="sample_request_cta_clicked"
-              >
-                Request 10-page sample PDF
-              </TrackedLink>
+              <Link href="/founding-firms" className="text-link-on-dark">
+                Review full founding terms
+              </Link>
             </div>
           </div>
         </section>

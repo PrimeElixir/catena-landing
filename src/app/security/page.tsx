@@ -11,120 +11,199 @@ export const metadata: Metadata = {
   alternates: { canonical: "/security" },
 };
 
+const PREWORK_GATES = [
+  {
+    label: "MSA executed",
+    detail: "Scope, confidentiality, and firm ownership terms signed.",
+  },
+  {
+    label: "HIPAA BAA signed",
+    detail: "Business Associate obligations locked before any PHI moves.",
+  },
+  {
+    label: "Firm Policy Card set",
+    detail: "Prepay thresholds, check-in cadence, and escalation rules fixed.",
+  },
+  {
+    label: "Start window agreed",
+    detail: "Written start window confirmed prior to File 1 admission.",
+  },
+] as const;
+
 export default function SecurityPage() {
   return (
     <>
       <RouteTelemetry route="security" />
       <main id="main-content" tabIndex={-1}>
-        <section className="hero-section">
-          <div className="container hero-left">
-            <h1>Data handling, privilege boundaries, and bar governance</h1>
-            <p className="hero-subcopy">
-              Clear operational architecture for managing partners, firm
-              counsel, and IT reviewers evaluating how Catena handles live
-              matter files.
-            </p>
+        <section className="hero-section subpage-hero">
+          <div className="container">
+            <div className="subpage-hero-top">
+              <p className="hero-category">
+                Security, HIPAA &amp; bar governance
+              </p>
+              <h1>Data handling, privilege boundaries, and bar governance.</h1>
+              <p className="hero-subcopy">
+                Clear operational architecture for managing partners, firm
+                counsel, and IT reviewers evaluating how{" "}
+                {COMMERCIAL.contractingParty} handles live matter files.
+              </p>
+            </div>
+
+            <div className="gate-strip" aria-label="Pre-work authorization gates before live files move">
+              <div className="gate-strip-label">
+                Required before any live file moves
+              </div>
+              <div className="gate-strip-grid">
+                {PREWORK_GATES.map((gate) => (
+                  <div key={gate.label} className="gate-step">
+                    <strong>{gate.label}</strong>
+                    <span>{gate.detail}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
           </div>
         </section>
 
         <section className="band-paper-alt">
           <div className="container">
-            <h2>Three structural isolation guarantees</h2>
-            <div className="security-flow-grid">
-              <div className="security-stage-card">
-                <span className="data-mono">01 · Isolated Tenant Storage</span>
-                <h3 style={{ marginTop: "0.45rem" }}>
-                  Firm records never cross tenant boundaries
-                </h3>
+            <div className="subpage-band-head">
+              <h2>Three structural isolation guarantees</h2>
+              <p>
+                Built for plaintiff medical records, strict firm boundaries, and
+                clean revocation on handover.
+              </p>
+            </div>
+
+            <div className="ownership-grid-3-light">
+              <article className="ownership-card-light is-catena">
+                <span className="ownership-card-eyebrow">
+                  Isolated Tenant Storage
+                </span>
+                <h3>Firm records never cross tenant boundaries</h3>
                 <p>
                   Each law firm&apos;s medical scans, correspondence, billing
                   ledgers, and operating preferences stay isolated per firm.
                 </p>
-              </div>
-              <div className="security-stage-card">
-                <span className="data-mono">02 · Zero Model Training</span>
-                <h3 style={{ marginTop: "0.45rem" }}>
-                  No public AI training on client files
-                </h3>
+              </article>
+
+              <article className="ownership-card-light is-catena">
+                <span className="ownership-card-eyebrow">
+                  Zero Public Model Training
+                </span>
+                <h3>No public AI training on client files</h3>
                 <p>
                   Protected health information, demand narratives, and medical
                   records are never retained or used to train public models.
                 </p>
-              </div>
-              <div className="security-stage-card">
-                <span className="data-mono">03 · Attorney Authority Lock</span>
-                <h3 style={{ marginTop: "0.45rem" }}>
-                  Legal judgment never leaves your firm
-                </h3>
+              </article>
+
+              <article className="ownership-card-light is-firm">
+                <span className="ownership-card-eyebrow">
+                  Attorney Authority Lock
+                </span>
+                <h3>Legal judgment never leaves your firm</h3>
                 <p>
                   Catena never sets demand figures, advises clients, places
                   client phone calls, or negotiates with insurance carriers.
                 </p>
+              </article>
+            </div>
+
+            <div className="subpage-section-spacer">
+              <div className="subpage-band-head">
+                <h2>Core technical and ethical controls</h2>
+              </div>
+              <div className="controls-grid-2">
+                {BOUNDARIES.securityAndBarEthics.map((item) => (
+                  <article key={item.label} className="control-card">
+                    <h3>{item.label}</h3>
+                    <p>{item.detail}</p>
+                  </article>
+                ))}
               </div>
             </div>
 
-            <h2 style={{ marginTop: "3.5rem" }}>
-              Engagement controls and CMS workflows, in plain language
-            </h2>
-            <div className="two-col-rule-list">
-              <div className="rule-row">
-                <h3>How file one moves before live admission</h3>
+            <div className="subpage-section-spacer">
+              <div className="subpage-band-head">
+                <h2>Engagement controls and CMS workflows</h2>
                 <p>
-                  {COMMERCIAL.fileOneHandoffNote} Clio is first in the
-                  production connector plan; broader CMS workflows (Filevine,
-                  SmartAdvocate, Litify, CasePeer, Neos, or firm shared folders)
-                  operate through agreed intake handoffs and portable returns
-                  without claiming live native integration on every system today.
+                  Open any operational clause below for pre-admission handoff,
+                  access scope, audit trail, and credential revocation details.
                 </p>
               </div>
-              <div className="rule-row">
-                <h3>Scoped access limited to assigned files</h3>
-                <p>
-                  Operators and automated workflows interact strictly with
-                  matters your firm delegates. Unassigned client files and
-                  firm-wide accounting remain outside scope. Before live work,{" "}
-                  {COMMERCIAL.contractingParty} and your firm execute the MSA,
-                  HIPAA BAA, and Firm Policy Card and agree on a start window in
-                  writing.
-                </p>
-              </div>
-              <div className="rule-row">
-                <h3>Direct audit trail on every return</h3>
-                <p>
-                  Every retrieved bill line, clinical citation, and Morning
-                  Glance approval carries a timestamp and responsible firm
-                  reviewer name so your partner can verify origin quickly.
-                </p>
-              </div>
-              <div className="rule-row">
-                <h3>Clean revocation upon completion or cancellation</h3>
-                <p>
-                  Upon final handover or cancellation notice, all records and
-                  chronologies return in your firm&apos;s folder structure and
-                  Catena workspace credentials revoke cleanly.
-                </p>
-              </div>
-            </div>
 
-            <h2 style={{ marginTop: "3.5rem" }}>
-              Core technical and ethical controls
-            </h2>
-            <div className="two-col-rule-list">
-              {BOUNDARIES.securityAndBarEthics.map((item) => (
-                <div key={item.label} className="rule-row">
-                  <h3>{item.label}</h3>
-                  <p>{item.detail}</p>
-                </div>
-              ))}
+              <div className="subpage-disclosures-wide">
+                <details className="subpage-disclosure">
+                  <summary>
+                    <span>How file one moves before live admission</span>
+                    <span className="topic-chevron" aria-hidden="true" />
+                  </summary>
+                  <div className="subpage-disclosure-body">
+                    <p>
+                      {COMMERCIAL.fileOneHandoffNote} Works alongside Clio,
+                      Filevine, SmartAdvocate, Litify, CASEpeer, Neos, or firm
+                      shared folders through agreed intake handoffs, status
+                      updates, and portable folder returns. Direct connectors
+                      are scoped with founding firms before go-live.
+                    </p>
+                  </div>
+                </details>
+
+                <details className="subpage-disclosure">
+                  <summary>
+                    <span>Scoped access limited strictly to assigned files</span>
+                    <span className="topic-chevron" aria-hidden="true" />
+                  </summary>
+                  <div className="subpage-disclosure-body">
+                    <p>
+                      Operators and automated workflows interact strictly with
+                      matters your firm delegates. Unassigned client files and
+                      firm-wide accounting remain outside scope. Before live
+                      work, {COMMERCIAL.contractingParty} and your firm execute
+                      the MSA, HIPAA BAA, and Firm Policy Card and agree on a
+                      start window in writing.
+                    </p>
+                  </div>
+                </details>
+
+                <details className="subpage-disclosure">
+                  <summary>
+                    <span>Direct audit trail on every retrieved return</span>
+                    <span className="topic-chevron" aria-hidden="true" />
+                  </summary>
+                  <div className="subpage-disclosure-body">
+                    <p>
+                      Every retrieved bill line, clinical citation, and Morning
+                      Glance approval carries a timestamp and responsible firm
+                      reviewer name so your partner can verify origin quickly.
+                    </p>
+                  </div>
+                </details>
+
+                <details className="subpage-disclosure">
+                  <summary>
+                    <span>Clean revocation upon completion or cancellation</span>
+                    <span className="topic-chevron" aria-hidden="true" />
+                  </summary>
+                  <div className="subpage-disclosure-body">
+                    <p>
+                      Upon final handover or cancellation notice, all records
+                      and chronologies return in your firm&apos;s folder
+                      structure and Catena workspace credentials revoke cleanly.
+                    </p>
+                  </div>
+                </details>
+              </div>
             </div>
           </div>
         </section>
 
         <section className="band-paper">
-          <div className="container split-grid">
+          <div className="container subpage-closing-split">
             <div>
               <h2>Attorney-only legal judgment boundary</h2>
-              <p style={{ marginTop: "1.15rem" }}>
+              <p className="subpage-closing-copy">
                 Catena&apos;s AI agents and operators never provide legal
                 advice, make case-acceptance decisions, waive rights, set demand
                 figures, or negotiate with insurers. Every demand package,
@@ -132,22 +211,14 @@ export default function SecurityPage() {
                 page citations for licensed attorney review.
               </p>
             </div>
-            <div className="panel-surface">
+            <div className="subpage-terms-card">
               <h3>Obtain current security materials and BAA summary</h3>
-              <p className="muted" style={{ marginTop: "0.75rem" }}>
+              <p className="subpage-card-copy">
                 Reviewing partners and firm counsel can request our current BAA
                 template, tenant isolation architecture sheet, and CMS workflow
                 checklist directly before scheduling a live call.
               </p>
-              <div
-                style={{
-                  marginTop: "1.5rem",
-                  display: "flex",
-                  flexWrap: "wrap",
-                  gap: "1.25rem",
-                  alignItems: "center",
-                }}
-              >
+              <div className="subpage-light-cta-row">
                 <TrackedLink
                   href="/conversation?intent=security"
                   className="btn-primary"
@@ -156,7 +227,7 @@ export default function SecurityPage() {
                 >
                   Request Security &amp; BAA Packet
                 </TrackedLink>
-                <Link href="/privacy" className="text-link-quiet">
+                <Link href="/privacy" className="text-link">
                   Website Privacy Notice
                 </Link>
               </div>
