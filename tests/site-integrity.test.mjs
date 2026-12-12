@@ -180,10 +180,13 @@ test("Redesigned homepage, proof components, and CSS pass legal and anti-overcla
   assert.ok(homeSrc.includes("Start from where you sit."));
   assert.ok(homeSrc.includes("Managing Partners &amp; Attorneys"));
   assert.ok(homeSrc.includes("Operations Managers &amp; Paralegals"));
-  assert.ok(homeSrc.includes("Verified medical bills"));
-  assert.ok(homeSrc.includes("Attorney decides"));
+  assert.ok(homeSrc.includes("Take on more cases. Absorb unexpected volume."));
+  assert.ok(homeSrc.includes("The visit was billed. The treatment note is missing."));
+  assert.ok(homeSrc.includes("Know exactly what you&apos;re recommending."));
+  assert.ok(homeSrc.includes("Hiring a Paralegal?"));
   assert.ok(homeSrc.includes("MATTER_2048_PROOF.briarwoodPtStrip.map"));
-  assert.ok(homeSrc.includes("FOUNDING_GAP_INVENTORY"));
+  assert.ok(homeSrc.includes("HIRING_HANDOFF_FILES"));
+  assert.equal(/work product/i.test(homeSrc), false, "Avoid attorney work-product privilege claim on vendor deliverables");
   assert.equal(/PI Operators|CMS ownership|free-text escalations|tenant-isolation/i.test(homeSrc), false);
   assert.equal(/radicular lumbar pain persisted|pre-suit discharge/i.test(homeSrc), false);
 

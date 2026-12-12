@@ -15,12 +15,18 @@ import {
 import { WalkthroughModal } from "@/components/proof/WalkthroughModal";
 import { HOMEPAGE_FAQS } from "@/data/homepage";
 import {
-  FOUNDING_GAP_INVENTORY,
-  MATTER_2048_AUGUST_28_BRIDGE,
   MATTER_2048_PROOF,
   MATTER_2048_TOTALS,
 } from "@/data/sample-matters";
 import { trackSiteEvent } from "@/lib/posthog";
+
+const HIRING_HANDOFF_FILES = [
+  { code: "#2048", stage: "Demand ready", tone: "teal" },
+  { code: "#1982", stage: "Records open", tone: "slate" },
+  { code: "#2012", stage: "Bills verified", tone: "teal" },
+  { code: "#1894", stage: "Records open", tone: "slate" },
+  { code: "#2104", stage: "Treating", tone: "indigo" },
+] as const;
 
 export function HomeExperience() {
   const [proofOpen, setProofOpen] = useState(false);
@@ -60,10 +66,6 @@ export function HomeExperience() {
     observer.observe(gridEl);
     return () => observer.disconnect();
   }, []);
-
-  const hiringMatterCodes = FOUNDING_GAP_INVENTORY.map((item) =>
-    item.matterId.replace("Sample Matter ", ""),
-  );
 
   const openProof = (
     tab: ProofDrawerTab,
@@ -503,44 +505,48 @@ export function HomeExperience() {
               <article className="role-col">
                 <div
                   className="role-artifact"
-                  aria-label="Simulated verified medical bills bridge from $9,640.00 to $13,060.00"
+                  aria-label="Simulated five founding matters capacity overview: 2 in treatment follow-up, 1 records pending, 2 demand ready for attorney review"
                 >
                   <div className="role-artifact-head">
                     <span className="role-artifact-kicker">
-                      Verified medical bills · Simulated
+                      Five founding matters · Simulated
                     </span>
                     <span className="role-chip role-chip-indigo">
-                      Attorney decides
+                      Attorney review
                     </span>
                   </div>
-                  <div className="role-bridge-grid">
-                    <div className="role-bridge-box">
-                      <span className="role-bridge-date">Aug 10 interim</span>
-                      <strong className="role-bridge-val">
-                        {MATTER_2048_TOTALS.verified}
-                      </strong>
+                  <div className="role-capacity-grid">
+                    <div className="role-cap-col">
+                      <strong className="role-cap-count">2 matters</strong>
+                      <span className="role-cap-stage">Treatment follow-up</span>
+                      <span className="role-cap-owner">Catena handling</span>
                     </div>
-                    <div className="role-bridge-delta" aria-hidden="true">
-                      <span className="role-bridge-plus">
-                        {MATTER_2048_AUGUST_28_BRIDGE.edFinal.replace(".00", "")} ED
+                    <div className="role-cap-col">
+                      <strong className="role-cap-count">1 matter</strong>
+                      <span className="role-cap-stage">Records pending</span>
+                      <span className="role-cap-owner">Catena handling</span>
+                    </div>
+                    <div className="role-cap-col is-ready">
+                      <strong className="role-cap-count is-verified">
+                        2 matters
+                      </strong>
+                      <span className="role-cap-stage">Demand ready</span>
+                      <span className="role-cap-owner is-ready">
+                        Attorney review
                       </span>
-                      <span className="role-bridge-arrow">→</span>
-                    </div>
-                    <div className="role-bridge-box is-final">
-                      <span className="role-bridge-date">Aug 28 verified</span>
-                      <strong className="role-bridge-val is-verified">
-                        {MATTER_2048_AUGUST_28_BRIDGE.verifiedFinal}
-                      </strong>
                     </div>
                   </div>
                 </div>
                 <h3>Managing Partners &amp; Attorneys</h3>
-                <p>
-                  Keep pre-lit files moving through growth or staff turnover
-                  without anyone outside your firm calling your clients. Start
-                  with five matters at a fixed fee per matter, billed as each
-                  stage is delivered, and an attorney at your firm approves
-                  every draft.
+                <p className="role-lead">
+                  Take on more cases. Absorb unexpected volume. Give your
+                  existing team room to breathe.
+                </p>
+                <p className="role-body">
+                  Catena carries pre-lit work from treatment follow-up through
+                  an attorney-ready demand package at a fixed fee per matter,
+                  billed as each stage is delivered. Your firm keeps every
+                  client relationship and approves every draft.
                 </p>
                 <div className="role-links">
                   <Link
@@ -598,10 +604,15 @@ export function HomeExperience() {
                   </div>
                 </div>
                 <h3>Operations Managers &amp; Paralegals</h3>
-                <p>
-                  Stop chasing bare balance summaries and incomplete provider
-                  folders while keeping client conversations, your case
-                  management system, and every client question with your team.
+                <p className="role-lead">
+                  The visit was billed. The treatment note is missing. Catena
+                  takes it from there.
+                </p>
+                <p className="role-body">
+                  We follow up with providers, reconcile bills against treatment
+                  notes, and prepare the demand package. Your team keeps the
+                  cases, the client conversations, and the case management
+                  system you already use.
                 </p>
                 <div className="role-links">
                   <button
@@ -650,12 +661,14 @@ export function HomeExperience() {
                   </div>
                 </div>
                 <h3>Legal Ops &amp; Consultants</h3>
-                <p>
-                  Review our HIPAA BAA and firm-isolated data controls before
-                  recommending live files. Catena charges a fixed fee per
-                  matter, billed as each stage is delivered, takes no share of
-                  legal fees, and leaves final approval of every draft with an
-                  attorney at your firm.
+                <p className="role-lead">
+                  Know exactly what you&apos;re recommending.
+                </p>
+                <p className="role-body">
+                  See how Catena works alongside a firm&apos;s existing team and
+                  systems, protects client information, and preserves attorney
+                  control. Review the safeguards, pricing, and sample
+                  deliverables before recommending a single matter.
                 </p>
                 <div className="role-links">
                   <Link className="role-link-primary" href="/security">
@@ -681,33 +694,47 @@ export function HomeExperience() {
               <article className="role-col">
                 <div
                   className="role-artifact"
-                  aria-label="Simulated five active files current for Day 1 handoff to a new paralegal"
+                  aria-label="Simulated five active matters at different lifecycle stages ready for handoff to a new paralegal"
                 >
                   <div className="role-artifact-head">
                     <span className="role-artifact-kicker">
-                      5 files · Current for Day 1 · Simulated
+                      5 matters · Simulated
                     </span>
                     <span className="role-chip role-chip-teal">
-                      Ready to hand off
+                      Ready for handoff
                     </span>
                   </div>
                   <div className="role-file-strip">
-                    {hiringMatterCodes.map((code) => (
-                      <span key={code} className="role-file-tile">
-                        <span className="role-file-dot" aria-hidden="true" />
-                        <span>{code}</span>
-                      </span>
+                    {HIRING_HANDOFF_FILES.map((file) => (
+                      <div key={file.code} className="role-file-tile">
+                        <span className="role-file-top">
+                          <span
+                            className={`role-file-dot is-${file.tone}`}
+                            aria-hidden="true"
+                          />
+                          <strong>{file.code}</strong>
+                        </span>
+                        <span className="role-file-stage">{file.stage}</span>
+                      </div>
                     ))}
                   </div>
                   <div className="role-artifact-foot">
-                    <span>Records, bills &amp; page-cited chronologies ready for Day 1</span>
+                    <span>
+                      Each file includes documented progress, outstanding items,
+                      and next steps
+                    </span>
                   </div>
                 </div>
-                <h3>Hiring for an Open Paralegal Seat</h3>
-                <p>
-                  Keep five files moving while you fill the open seat, without
-                  disrupting your head paralegal. Hand your new hire a current,
-                  page-cited file record on Day 1.
+                <h3>Hiring a Paralegal?</h3>
+                <p className="role-lead">
+                  Take the time to hire the right person. We&apos;ll keep the
+                  files moving.
+                </p>
+                <p className="role-body">
+                  Catena carries five pre-lit matters while you recruit and
+                  onboard. Your new hire starts with current records, reconciled
+                  bills, and a clear view of what&apos;s outstanding. Fixed fee
+                  per matter. No ongoing commitment.
                 </p>
                 <div className="role-links">
                   <Link className="role-link-primary" href="/hiring">
