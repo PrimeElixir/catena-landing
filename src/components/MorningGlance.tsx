@@ -543,9 +543,6 @@ export function MorningGlance() {
               operators handle exceptions within their authority.
             </p>
           </div>
-          <span className="glance-ratio-sim-note">
-            Simulated firm · illustrative single-day counts
-          </span>
         </div>
 
         <div

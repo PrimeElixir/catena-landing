@@ -119,6 +119,12 @@ test("Morning Glance counter transitions only increment Ready for demand on Drew
     false,
     "MorningGlance must not render the gray two-column explanatory box above the stage",
   );
+  assert.equal(
+    morningGlanceSrc.includes("illustrative single-day counts") ||
+      morningGlanceSrc.includes("glance-ratio-sim-note"),
+    false,
+    "MorningGlance must not repeat 'Simulated firm · illustrative single-day counts' beside the 200-matter headline",
+  );
   assert.ok(
     morningGlanceSrc.includes("AI handles routine work under your firm") &&
       morningGlanceSrc.includes("handle exceptions within their authority."),
