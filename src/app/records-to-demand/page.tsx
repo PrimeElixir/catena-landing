@@ -11,24 +11,30 @@ import {
   MATTER_2048_TOTALS,
 } from "@/data/sample-matters";
 import { CONTACT_EMAIL } from "@/lib/booking";
+import { buildBreadcrumbJsonLd, buildPageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildPageMetadata({
+  path: "/records-to-demand",
   title: "Records-to-Demand | Printable Operating Brief",
   description:
     "Inspect Sample Matter #2048 (August 10 interim draft) with page-cited chronology, itemized billing audit, exhibits, and companion simulated scenarios, or request the ten-page August 28 simulated PDF.",
-  alternates: { canonical: "/records-to-demand" },
-  openGraph: {
-    url: "/records-to-demand",
-    title: "Records-to-Demand | Printable Operating Brief | Catena",
-    description:
-      "Inspect Matter #2048 (August 10 interim draft) and companion simulated scenarios, or request the ten-page August 28 simulated demand package.",
-    images: [{ url: "/catena-social.png", width: 1200, height: 630 }],
-  },
-};
+  ogTitle: "Records-to-Demand | Printable Operating Brief | Catena",
+  ogDescription:
+    "Inspect Matter #2048 (August 10 interim draft) and companion simulated scenarios, or request the ten-page August 28 simulated demand package.",
+});
+
+const breadcrumbJsonLd = buildBreadcrumbJsonLd([
+  { name: "Home", path: "/" },
+  { name: "Records-to-Demand", path: "/records-to-demand" },
+]);
 
 export default function RecordsToDemandPage() {
   return (
     <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
+      />
       <RouteTelemetry route="records-to-demand" />
       <main id="main-content" tabIndex={-1}>
         <section className="hero-section subpage-hero">

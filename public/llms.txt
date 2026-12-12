@@ -1,0 +1,25 @@
+# Catena
+
+> Managed pre-litigation operations for plaintiff personal injury law firms. Catena handles treatment follow-up, provider records retrieval, itemized bill verification, and cited draft demand preparation alongside the case management system and paralegals a firm already uses.
+
+Operated by Prime Elixir LLC d/b/a Catena. Led by Brian McLeod, former Director of Engineering in Payments at Disney Streaming with prior engineering leadership at Payspan healthcare payment networks.
+
+## Operating Boundaries
+
+- Your firm keeps client relationships, phone calls, case management system ownership, legal advice, valuation, negotiation, lien resolution, and final attorney sign-off.
+- No one from Catena ever calls your clients. Written check-ins contain zero clinical details and route written client replies to firm staff.
+- Decisions arrive through tools your team already uses, such as email, with supporting evidence attached and no extra dashboard to monitor.
+- Bare balance summaries are flagged and followed up until itemized CMS-1500 or UB-04 billing and signed treatment notes reconcile every charge.
+- Fixed per-matter service fees with no share of legal fees. Before live work begins, both parties sign an MSA, HIPAA BAA, and Firm Policy Card.
+
+## Core Pages
+
+- [Home](https://www.catenaos.com): Overview of Catena pre-litigation operations, interactive Morning Glance simulation, simulated Matter #2048 bill-to-draft progression, five-stage scope boundary, role views, and FAQs.
+- [Records-to-Demand Operating Brief](https://www.catenaos.com/records-to-demand): Printable sample deliverable for simulated Matter #2048 (August 10 interim draft, $9,640.00 verified specials, $220.00 PT hold, $75.00 excluded admin fee, and August 28 update bridge to $13,060.00).
+- [Founding Program & Pricing](https://www.catenaos.com/founding-firms): Five-matter Cohort 1 engagement terms, $1,000 fixed base fee per matter billed on 30/30/40 delivery milestones, optional $350 upstream Case Assessment, pass-through copy fees at cost, and no automatic renewal.
+- [Hiring a Paralegal?](https://www.catenaos.com/hiring): Keep five active pre-suit matters moving while recruiting and onboarding a pre-litigation paralegal, with clean visibility for the incoming hire.
+- [CMS & Team Coexistence](https://www.catenaos.com/coexistence): How Catena works alongside Clio, Filevine, Litify, SmartAdvocate, CASEpeer, Neos, or shared folders, and alongside existing staff or retrieval vendors.
+- [Security & Bar Governance](https://www.catenaos.com/security): HIPAA BAA obligations, firm-isolated data handling, zero public AI model training, ABA Formal Op. 512 and Texas Op. 706 hygiene, and attorney authority lock.
+- [3-Minute Overview Demo](https://www.catenaos.com/demo/catenamonday): Self-guided walkthrough of how Catena surfaces decisions and reconciles pre-litigation files.
+- [Book a 15-Minute Walkthrough](https://www.catenaos.com/conversation): Schedule a 15-minute founder walkthrough, discuss five candidate matters, or request sample deliverables and security packets with no client files required.
+- [Website Privacy Notice](https://www.catenaos.com/privacy): Plain-language disclosure of website analytics, self-hosted fonts, scheduling, and inquiry delivery.

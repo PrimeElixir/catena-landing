@@ -28,7 +28,7 @@ export const metadata: Metadata = {
     template: "%s | Catena",
   },
   description:
-    "Managed pre-litigation operations for plaintiff injury firms. AI that works under your firm's rules, supervised by Catena operators, carries intake, treatment tracking, records, itemized bills and demand prep alongside the case system you already use.",
+    "Managed pre-litigation operations for plaintiff injury firms. Catena handles treatment follow-up, records, itemized bills, and cited draft demands.",
   alternates: { canonical: "/" },
   openGraph: {
     type: "website",

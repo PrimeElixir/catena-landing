@@ -4,13 +4,19 @@ import { HiringFiveFilesBoard } from "@/components/HiringFiveFilesBoard";
 import { RouteTelemetry, TrackedLink } from "@/components/RouteTelemetry";
 import { COMMERCIAL } from "@/data/commercial";
 import { HIRING_FIVE_FILES } from "@/data/sample-matters";
+import { buildBreadcrumbJsonLd, buildPageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildPageMetadata({
+  path: "/hiring",
   title: "Keep Five Files Moving While You Hire",
   description:
     "Keep five active or backlogged pre-suit matters moving while you recruit and onboard a pre-litigation paralegal. $1,000 fixed base per matter, billed by milestone, with no automatic renewal.",
-  alternates: { canonical: "/hiring" },
-};
+});
+
+const breadcrumbJsonLd = buildBreadcrumbJsonLd([
+  { name: "Home", path: "/" },
+  { name: "Hiring a Paralegal?", path: "/hiring" },
+]);
 
 const HIRING_FAQS = [
   {
@@ -58,6 +64,10 @@ export default function HiringPage() {
 
   return (
     <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
+      />
       <RouteTelemetry route="hiring" />
       <main id="main-content" tabIndex={-1}>
         {/* BAND 1: HIRING DECISION HERO */}

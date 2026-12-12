@@ -2,13 +2,19 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ClientContactFlow } from "@/components/ClientContactFlow";
 import { RouteTelemetry, TrackedLink } from "@/components/RouteTelemetry";
+import { buildBreadcrumbJsonLd, buildPageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildPageMetadata({
+  path: "/coexistence",
   title: "Works With Your CMS and Paralegals",
   description:
     "Keep your case management system and your paralegals. Catena handles provider retrieval end-to-end by default (or alongside an existing vendor if you prefer) with zero client phone calls.",
-  alternates: { canonical: "/coexistence" },
-};
+});
+
+const breadcrumbJsonLd = buildBreadcrumbJsonLd([
+  { name: "Home", path: "/" },
+  { name: "CMS & Team Coexistence", path: "/coexistence" },
+]);
 
 const STACK_LAYERS = [
   {
@@ -37,6 +43,10 @@ const STACK_LAYERS = [
 export default function CoexistencePage() {
   return (
     <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
+      />
       <RouteTelemetry route="coexistence" />
       <main id="main-content" tabIndex={-1}>
         {/* Band 1: Stack Coexistence & Optional Firm-Vendor Mode */}

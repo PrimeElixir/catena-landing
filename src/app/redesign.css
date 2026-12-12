@@ -5924,14 +5924,6 @@ body {
   flex: 1 1 540px;
 }
 
-.glance-ratio-sim-note {
-  padding-top: 10px;
-  font-size: 0.78rem;
-  font-weight: 600;
-  color: var(--ink-muted);
-  white-space: nowrap;
-}
-
 .glance-ai-note {
   margin: 6px 0 0;
   font-size: var(--text-sm);
@@ -7491,11 +7483,6 @@ body {
 @media (max-width: 640px) {
   .glance-ratio-main {
     flex-basis: 100%;
-  }
-
-  .glance-ratio-sim-note {
-    padding-top: 2px;
-    white-space: normal;
   }
 
   .decision-email-btn {
