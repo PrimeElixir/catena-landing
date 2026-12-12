@@ -870,6 +870,159 @@ export const FOUNDING_GAP_INVENTORY = [
   },
 ];
 
+export interface HiringCatenaFile {
+  id: string;
+  code: string;
+  title: string;
+  whatCameUp: string;
+  whatHappensNext: string;
+  ownerLabel: "Catena";
+  statusTag: string;
+  cardStage: string;
+  detailHeading: string;
+  detailSummary: string;
+  detailBullets: readonly string[];
+  laterUpdateNote?: string;
+  isNewHireSpotlight?: boolean;
+  newHireView?: {
+    heading: string;
+    badge: string;
+    whatChanged: string;
+    completed: string;
+    stillOpen: string;
+    nextAction: string;
+    nextOwner: string;
+  };
+}
+
+export interface HiringFirmDecisionFile {
+  id: string;
+  code: string;
+  decisionId: "elena" | "drew";
+  whatCameUp: string;
+  whatHappensNext: string;
+  ownerLabel: "Firm paralegal" | "Firm attorney";
+  cardStage: string;
+}
+
+export const HIRING_FIVE_FILES = {
+  caption: "Simulated example · Days 7 to 10 after Catena accepts the matters",
+  catenaFiles: [
+    {
+      id: "hiring-2048",
+      code: "#2048",
+      title: "Sample Matter #2048 · Interim Draft Stage",
+      whatCameUp:
+        "The hospital chart and facility bill are outstanding. A $220 physical therapy visit lacks a signed note.",
+      whatHappensNext:
+        "Catena escalated the hospital request and kept the $220 out of the verified total.",
+      ownerLabel: "Catena" as const,
+      statusTag: "Catena handling",
+      cardStage: "Catena",
+      detailHeading: "Matter #2048 · Simulated interim status (August 10)",
+      detailSummary:
+        "Four providers are reconciled to signed records ($9,640.00 verified interim specials). The $220.00 July 19 physical therapy visit is held separately while Catena pursues the missing signed note, and emergency department retrieval remains active.",
+      detailBullets: [
+        "Interim verified specials: $9,640.00 across four reconciled providers.",
+        "Separate held charge: $220.00 physical therapy visit (07/19) excluded pending signed daily note.",
+        "Active escalation: Lindenwood Regional emergency department chart and facility bill ($0.00 interim).",
+      ],
+      laterUpdateNote:
+        "Later update (August 28): Hospital escalation returned the $3,420.00 facility bill, bringing verified specials from $9,640.00 to $13,060.00. The $220.00 held charge remained separate.",
+    },
+    {
+      id: "hiring-1982",
+      code: "#1982",
+      title: "Sample Matter #1982 · Provider Follow-Up",
+      whatCameUp:
+        "The hospital sent records without an itemized facility bill. A pain clinic's portal showed three denials.",
+      whatHappensNext:
+        "Catena sent correction requests and is tracking both responses.",
+      ownerLabel: "Catena" as const,
+      statusTag: "Catena handling",
+      cardStage: "Catena",
+      detailHeading: "Matter #1982 · Simulated follow-up status",
+      detailSummary:
+        "Baseline review caught a partial hospital production and three quiet portal rejections before the file moved toward demand.",
+      detailBullets: [
+        "Cedar Ridge Hospital ED: Clinical chart received without itemized facility billing; billing request dispatched.",
+        "Summit Interventional Pain Clinic: Three portal denials flagged for corrected authorization follow-through.",
+        "Owner: Catena tracks both provider queues and updates the folder as verified documents arrive.",
+      ],
+    },
+    {
+      id: "hiring-2104",
+      code: "#2104",
+      title: "Sample Matter #2104 · New-Hire Continuity View",
+      whatCameUp:
+        "A staffing change left an 18-day gap in the treatment history and policy documents across separate threads.",
+      whatHappensNext:
+        "Catena brought the records together and started a treatment check-in.",
+      ownerLabel: "Catena" as const,
+      statusTag: "Catena handling",
+      cardStage: "Catena",
+      detailHeading: "Matter #2104 · Simulated status update",
+      detailSummary:
+        "Continuity update showing what a newly hired paralegal sees on Day 1 while Catena keeps working the open items.",
+      detailBullets: [
+        "Scattered records and uninsured motorist policy documents consolidated in one place.",
+        "Treatment check-in active to clarify the 18-day gap.",
+      ],
+      isNewHireSpotlight: true,
+      newHireView: {
+        heading: "Your new paralegal starts Monday. Where does this file stand?",
+        badge: "Matter #2104 · Simulated status update",
+        whatChanged:
+          "A paralegal transition left an 18-day gap in the treatment history. The uninsured motorist policy documents were split across several threads.",
+        completed:
+          "Collected the scattered records in one place and started a treatment check-in.",
+        stillOpen:
+          "The gap in the treatment history needs clarification.",
+        nextAction:
+          "Catena tracks the check-in. If the client asks a question or a call is needed, your team handles it.",
+        nextOwner: "Catena (client calls or questions route to your team)",
+      },
+    },
+  ] as readonly HiringCatenaFile[],
+  firmDecisionFiles: [
+    {
+      id: "hiring-1894",
+      code: "#1894",
+      decisionId: "elena" as const,
+      whatCameUp:
+        "Neurology quoted $380 for the full chart. Records from the accident date forward cost $65.",
+      whatHappensNext:
+        "Choose which records to request under the firm's policy.",
+      ownerLabel: "Firm paralegal" as const,
+      cardStage: "Paralegal",
+    },
+    {
+      id: "hiring-2012",
+      code: "#2012",
+      decisionId: "drew" as const,
+      whatCameUp:
+        "Four August visits followed the 14 verified through July 31. A signed note is pending.",
+      whatHappensNext:
+        "Decide whether to wait or draft using the July 31 cutoff.",
+      ownerLabel: "Firm attorney" as const,
+      cardStage: "Attorney",
+    },
+  ] as readonly HiringFirmDecisionFile[],
+};
+
+export const HIRING_CARD_FILES = [
+  ...HIRING_FIVE_FILES.catenaFiles.map((file) => ({
+    code: file.code,
+    stage: file.cardStage,
+    tone: "indigo" as const,
+  })),
+  ...HIRING_FIVE_FILES.firmDecisionFiles.map((file) => ({
+    code: file.code,
+    stage: file.cardStage,
+    tone: "coral" as const,
+  })),
+] as const;
+
 export const MATTER_2048_LIFECYCLE = [
   {
     id: "intake",

@@ -11,6 +11,8 @@ import {
 } from "../src/data/homepage.ts";
 import {
   ALDER_CREEK_14_LINES,
+  HIRING_CARD_FILES,
+  HIRING_FIVE_FILES,
   MATTER_2048_AUGUST_28_BRIDGE,
   MATTER_2048_PROOF,
   MATTER_2048_TOTALS,
@@ -185,7 +187,11 @@ test("Redesigned homepage, proof components, and CSS pass legal and anti-overcla
   assert.ok(homeSrc.includes("Know exactly what you&apos;re recommending."));
   assert.ok(homeSrc.includes("Hiring a Paralegal?"));
   assert.ok(homeSrc.includes("MATTER_2048_PROOF.briarwoodPtStrip.map"));
-  assert.ok(homeSrc.includes("HIRING_HANDOFF_FILES"));
+  assert.ok(homeSrc.includes("HIRING_CARD_FILES"));
+  assert.ok(homeSrc.includes("Five files in progress"));
+  assert.ok(homeSrc.includes("3 with Catena · 2 need your team"));
+  assert.ok(/No\s+automatic\s+renewal/.test(homeSrc));
+  assert.equal(/No\s+ongoing\s+commitment|Ready for handoff/i.test(homeSrc), false);
   assert.equal(/work product/i.test(homeSrc), false, "Avoid attorney work-product privilege claim on vendor deliverables");
   assert.equal(/PI Operators|CMS ownership|free-text escalations|tenant-isolation/i.test(homeSrc), false);
   assert.equal(/radicular lumbar pain persisted|pre-suit discharge/i.test(homeSrc), false);
@@ -211,6 +217,7 @@ test("Phase 2 subpages stay reconciled with homepage terminology, hygiene, and o
     "src/app/security/page.tsx",
     "src/app/conversation/page.tsx",
     "src/app/records-to-demand/page.tsx",
+    "src/components/HiringFiveFilesBoard.tsx",
     "src/components/GapInventory.tsx",
     "src/components/ScenarioBrowser.tsx",
     "src/components/ConversationDesk.tsx",
@@ -306,6 +313,37 @@ test("Phase 2 subpages stay reconciled with homepage terminology, hygiene, and o
   assert.ok(globalsSrc.includes("Prime Elixir LLC d/b/a Catena"));
   assert.ok(globalsSrc.includes("@page :first"));
   assert.ok(globalsSrc.includes("max-width: none !important"));
+});
+
+test("/hiring five-file board, new-hire #2104 view, and hiring copy align with commercial terms", () => {
+  assert.equal(HIRING_FIVE_FILES.catenaFiles.length, 3);
+  assert.equal(HIRING_FIVE_FILES.firmDecisionFiles.length, 2);
+  assert.equal(HIRING_CARD_FILES.length, 5);
+  assert.deepEqual(
+    HIRING_CARD_FILES.map((f) => f.code),
+    ["#2048", "#1982", "#2104", "#1894", "#2012"],
+  );
+  assert.deepEqual(
+    HIRING_FIVE_FILES.firmDecisionFiles.map((f) => f.ownerLabel),
+    ["Firm paralegal", "Firm attorney"],
+  );
+
+  const hiringPageSrc = readRepoFile("src/app/hiring/page.tsx");
+  const hiringBoardSrc = readRepoFile("src/components/HiringFiveFilesBoard.tsx");
+
+  assert.equal(hiringPageSrc.includes("MorningGlance"), false, "/hiring must not embed the 200-matter MorningGlance");
+  assert.ok(hiringPageSrc.includes("HiringFiveFilesBoard"));
+  assert.ok(hiringPageSrc.includes('id="five-files"'));
+  assert.ok(hiringPageSrc.includes('id="pricing"'));
+  assert.ok(hiringPageSrc.includes("/conversation?intent=five-matters"));
+  assert.ok(hiringPageSrc.includes("/founding-firms"));
+  assert.ok(hiringBoardSrc.includes("/records-to-demand"));
+  assert.ok(hiringBoardSrc.includes("Simulated"));
+
+  for (const src of [hiringPageSrc, hiringBoardSrc]) {
+    assert.equal(/open req|portal to babysit|free-text|ongoing commitment/i.test(src), false);
+    assert.equal(/week three|early-return|recommended policy/i.test(src), false, "Internal commercial policy notes must stay off public pages");
+  }
 });
 
 test("QR and mailer attribution keys (qr_batch, qr_firm, r, ref) survive route navigation in sessionStorage", async () => {

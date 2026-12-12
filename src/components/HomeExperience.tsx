@@ -15,18 +15,11 @@ import {
 import { WalkthroughModal } from "@/components/proof/WalkthroughModal";
 import { HOMEPAGE_FAQS } from "@/data/homepage";
 import {
+  HIRING_CARD_FILES,
   MATTER_2048_PROOF,
   MATTER_2048_TOTALS,
 } from "@/data/sample-matters";
 import { trackSiteEvent } from "@/lib/posthog";
-
-const HIRING_HANDOFF_FILES = [
-  { code: "#2048", stage: "Demand ready", tone: "teal" },
-  { code: "#1982", stage: "Records open", tone: "slate" },
-  { code: "#2012", stage: "Bills verified", tone: "teal" },
-  { code: "#1894", stage: "Records open", tone: "slate" },
-  { code: "#2104", stage: "Treating", tone: "indigo" },
-] as const;
 
 export function HomeExperience() {
   const [proofOpen, setProofOpen] = useState(false);
@@ -694,19 +687,22 @@ export function HomeExperience() {
               <article className="role-col">
                 <div
                   className="role-artifact"
-                  aria-label="Simulated five active matters at different lifecycle stages ready for handoff to a new paralegal"
+                  aria-label="Simulated five files in progress: 3 with Catena (#2048, #1982, #2104) and 2 needing your team (#1894 paralegal, #2012 attorney)"
                 >
                   <div className="role-artifact-head">
                     <span className="role-artifact-kicker">
-                      5 matters · Simulated
+                      Five files in progress · Simulated
                     </span>
-                    <span className="role-chip role-chip-teal">
-                      Ready for handoff
+                    <span className="role-chip role-chip-indigo">
+                      3 with Catena · 2 need your team
                     </span>
                   </div>
                   <div className="role-file-strip">
-                    {HIRING_HANDOFF_FILES.map((file) => (
-                      <div key={file.code} className="role-file-tile">
+                    {HIRING_CARD_FILES.map((file) => (
+                      <div
+                        key={file.code}
+                        className={`role-file-tile${file.tone === "coral" ? " is-firm-decision" : ""}`}
+                      >
                         <span className="role-file-top">
                           <span
                             className={`role-file-dot is-${file.tone}`}
@@ -719,10 +715,7 @@ export function HomeExperience() {
                     ))}
                   </div>
                   <div className="role-artifact-foot">
-                    <span>
-                      Each file includes documented progress, outstanding items,
-                      and next steps
-                    </span>
+                    <span>See what&apos;s pending and who acts next.</span>
                   </div>
                 </div>
                 <h3>Hiring a Paralegal?</h3>
@@ -731,10 +724,11 @@ export function HomeExperience() {
                   files moving.
                 </p>
                 <p className="role-body">
-                  Catena carries five pre-lit matters while you recruit and
-                  onboard. Your new hire starts with current records, reconciled
-                  bills, and a clear view of what&apos;s outstanding. Fixed fee
-                  per matter. No ongoing commitment.
+                  Catena handles treatment follow-up, records, bills, and demand
+                  preparation on five matters while you recruit and onboard.
+                  Your new hire can see what&apos;s done, what&apos;s pending,
+                  and what Catena is still handling. Fixed fee per matter. No
+                  automatic renewal.
                 </p>
                 <div className="role-links">
                   <Link className="role-link-primary" href="/hiring">
