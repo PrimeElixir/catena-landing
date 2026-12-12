@@ -6133,6 +6133,115 @@ body {
   border-color: rgba(255, 255, 255, 0.45);
 }
 
+.outlook-chrome-bar.is-desk-chrome {
+  background: #122B4A;
+  border-bottom: 1px solid rgba(165, 180, 252, 0.22);
+}
+
+.desk-brand-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 26px;
+  border-radius: 6px;
+  background: rgba(79, 70, 229, 0.28);
+  color: #FFFFFF;
+  flex-shrink: 0;
+}
+
+.desk-session-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 14px;
+  flex-wrap: wrap;
+  padding-bottom: 7px;
+  border-bottom: 1px solid var(--border-hairline);
+}
+
+.desk-back-link {
+  background: none;
+  border: 0;
+  padding: 0;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--accent);
+  cursor: pointer;
+  transition: color 160ms var(--ease-editorial);
+}
+
+.desk-back-link:hover {
+  color: var(--accent-hover);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.desk-sso-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #0F766E;
+  background: #F0FDFA;
+  border: 1px solid rgba(13, 148, 136, 0.28);
+  border-radius: 999px;
+  padding: 2px 9px;
+}
+
+.desk-matter-header {
+  padding: 18px 26px 15px;
+  background: #FAFBFD;
+  border-bottom: 1px solid var(--border-hairline);
+}
+
+.desk-matter-kicker {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--ink-muted);
+  margin-bottom: 4px;
+}
+
+.desk-matter-question {
+  margin: 10px 0 0;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.45;
+  color: var(--ink-primary);
+  max-width: none;
+}
+
+.desk-body-prose {
+  padding-top: 18px;
+}
+
+.desk-evidence-section {
+  margin-bottom: 4px;
+}
+
+.outlook-attach-secure-hint {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.outlook-desk-return-banner {
+  margin-top: 16px;
+  padding: 10px 14px;
+  background: #F0FDFA;
+  border: 1px solid rgba(13, 148, 136, 0.3);
+  border-radius: 7px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: #0F766E;
+}
+
 /* Discreet simulation authority strip (outside the email content) */
 .outlook-sim-controls {
   display: grid;
@@ -7401,7 +7510,8 @@ body {
     padding: 8px 14px;
   }
 
-  .outlook-message-header {
+  .outlook-message-header,
+  .desk-matter-header {
     padding: 14px 16px 13px;
   }
 
@@ -7470,6 +7580,7 @@ body {
   .btn-primary,
   .btn-email-action,
   .outlook-close-btn,
+  .desk-back-link,
   .outlook-auth-chip,
   .outlook-attachment-chip,
   .outlook-choice-btn,

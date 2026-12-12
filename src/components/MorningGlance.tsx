@@ -9,6 +9,7 @@ import { useDialogFocusTrap } from "./proof/useDialogFocusTrap";
 
 type DecisionItem = (typeof MONDAY_MEMO.decisions)[number];
 type DecisionOption = DecisionItem["options"][number];
+type DrawerSurface = "outlook" | "desk";
 type AuthorityMode = "policy-and-matter" | "matter-only" | "escalate-only";
 type PolicyState =
   | "recommended"
@@ -47,6 +48,61 @@ function MailEnvelopeIcon() {
         strokeWidth="1.4"
         strokeLinecap="round"
         strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
+function CatenaDeskMark() {
+  return (
+    <svg
+      width="18"
+      height="14"
+      viewBox="0 0 22 16"
+      fill="none"
+      aria-hidden="true"
+    >
+      <circle
+        cx="7.5"
+        cy="8"
+        r="5.25"
+        stroke="currentColor"
+        strokeWidth="1.75"
+      />
+      <circle
+        cx="14.5"
+        cy="8"
+        r="5.25"
+        stroke="#A5B4FC"
+        strokeWidth="1.75"
+      />
+    </svg>
+  );
+}
+
+function LockSmallIcon() {
+  return (
+    <svg
+      width="12"
+      height="12"
+      viewBox="0 0 14 14"
+      fill="none"
+      aria-hidden="true"
+    >
+      <rect
+        x="2.75"
+        y="6.25"
+        width="8.5"
+        height="6"
+        rx="1.5"
+        stroke="currentColor"
+        strokeWidth="1.3"
+      />
+      <path
+        d="M4.5 6.25V4.5C4.5 3.12 5.62 2 7 2C8.38 2 9.5 3.12 9.5 4.5V6.25"
+        stroke="currentColor"
+        strokeWidth="1.3"
+        strokeLinecap="round"
       />
     </svg>
   );
@@ -172,6 +228,7 @@ export function MorningGlance() {
     Record<string, DecisionOption | undefined>
   >({});
   const [drawerDecisionId, setDrawerDecisionId] = useState<string | null>(null);
+  const [drawerSurface, setDrawerSurface] = useState<DrawerSurface>("outlook");
   const [sourceOpen, setSourceOpen] = useState(false);
 
   // Operational authority, escalation & intelligent policy promotion state (local & reversible)
@@ -196,6 +253,7 @@ export function MorningGlance() {
 
   const closeDrawer = useCallback(() => {
     setDrawerDecisionId(null);
+    setDrawerSurface("outlook");
     setSourceOpen(false);
     setEscalationFormOpen(false);
   }, []);
@@ -271,16 +329,30 @@ export function MorningGlance() {
     activeTriggerRef.current = rowButtonRefs.current[decisionId] ?? null;
     setSourceOpen(false);
     setEscalationFormOpen(false);
+    const alreadyDecided = Boolean(chosenById[decisionId]);
     if (decisionId === "elena") {
       setViewingForwardedElena(Boolean(escalatedElena));
     } else {
       setViewingForwardedElena(false);
     }
+    setDrawerSurface(alreadyDecided ? "desk" : "outlook");
     setDrawerDecisionId(decisionId);
     trackSiteEvent("glance_drilldown_opened", {
       decision_id: decisionId,
-      surface: "outlook_email_drawer",
+      surface: alreadyDecided ? "catena_decision_desk" : "outlook_email_drawer",
     });
+  };
+
+  const openDeskForAttachment = () => {
+    setSourceOpen(true);
+    setEscalationFormOpen(false);
+    setDrawerSurface("desk");
+  };
+
+  const openDeskForEscalation = () => {
+    setEscalationFormOpen(true);
+    setSourceOpen(false);
+    setDrawerSurface("desk");
   };
 
   const recordDecision = (decisionId: string, option: DecisionOption) => {
@@ -289,6 +361,7 @@ export function MorningGlance() {
       [decisionId]: option,
     }));
     setEscalationFormOpen(false);
+    setDrawerSurface("desk");
     if (decisionId === "elena") {
       setElenaPolicyState("recommended");
       setHistoryExpanded(false);
@@ -328,6 +401,7 @@ export function MorningGlance() {
     setRuleDetailsOpen(false);
     setFutureExampleOpen(false);
     setSourceOpen(false);
+    setDrawerSurface("outlook");
   };
 
   const submitEscalation = () => {
@@ -337,6 +411,7 @@ export function MorningGlance() {
     });
     setEscalationFormOpen(false);
     setViewingForwardedElena(false);
+    setDrawerSurface("desk");
     trackSiteEvent("glance_decision_escalated", {
       decision_id: "elena",
       target_role: "attorney",
@@ -426,6 +501,13 @@ export function MorningGlance() {
     isForwardedView && escalatedElena
       ? escalatedElena.sentAt
       : activeDrawerItem?.emailTimestamp ?? "";
+
+  const activeSsoPrincipal =
+    isForwardedView && activeDrawerItem?.escalation
+      ? `${activeDrawerItem.escalation.targetName}, ${activeDrawerItem.escalation.targetRole}`
+      : activeDrawerItem
+        ? `${activeDrawerItem.recipientName}, ${activeDrawerItem.recipientRole}`
+        : "";
 
   const ruleAuthorizerLabel = isForwardedView
     ? elenaPromotion?.authorizedByKate ?? "Kate Mercer, Attorney"
@@ -557,7 +639,9 @@ export function MorningGlance() {
               {MONDAY_MEMO.decisions.map((item) => {
                 const chosen = chosenById[item.id];
                 const isElena = item.id === "elena";
-                const isEscalated = Boolean(isElena && escalatedElena && !chosen);
+                const isEscalated = Boolean(
+                  isElena && escalatedElena && !chosen,
+                );
                 const isRuleActive = Boolean(
                   isElena && elenaPolicyState === "active",
                 );
@@ -585,7 +669,7 @@ export function MorningGlance() {
                     : `Routed to ${item.recipientName}, ${item.recipientRole}`;
 
                 const buttonLabel = chosen
-                  ? "View response in email →"
+                  ? "Open in Decision Desk →"
                   : isEscalated
                     ? "Open forwarded email →"
                     : "Open decision in email →";
@@ -600,9 +684,7 @@ export function MorningGlance() {
                     <div className="decision-main">
                       <div className="decision-meta">
                         <span className="decision-matter">{item.rowLabel}</span>
-                        <span
-                          className={`gov-pill gov-pill-${rowTier}`}
-                        >
+                        <span className={`gov-pill gov-pill-${rowTier}`}>
                           <GovernanceTierIcon tier={rowTier} />
                           <span>{rowTierText}</span>
                         </span>
@@ -690,27 +772,65 @@ export function MorningGlance() {
               aria-modal="true"
               aria-labelledby="outlook-email-subject"
             >
-              {/* 1. OUTLOOK CHROME HEADER (Single concise Simulated email badge) */}
-              <div className="outlook-chrome-bar">
-                <div className="outlook-brand-group">
-                  <span className="outlook-mail-badge" aria-hidden="true">
-                    <MailEnvelopeIcon />
-                  </span>
-                  <span className="outlook-client-label">Outlook</span>
-                  <span className="outlook-sim-badge">Simulated email</span>
+              {/* 1. SURFACE CHROME BAR: STEP 1 (OUTLOOK) vs STEP 2 (CATENA DECISION DESK) */}
+              {drawerSurface === "outlook" ? (
+                <div className="outlook-chrome-bar">
+                  <div className="outlook-brand-group">
+                    <span className="outlook-mail-badge" aria-hidden="true">
+                      <MailEnvelopeIcon />
+                    </span>
+                    <span className="outlook-client-label">Outlook</span>
+                    <span className="outlook-sim-badge">Simulated email</span>
+                  </div>
+                  <button
+                    type="button"
+                    className="outlook-close-btn"
+                    onClick={closeDrawer}
+                    aria-label="Close simulated email"
+                  >
+                    &times;
+                  </button>
                 </div>
-                <button
-                  type="button"
-                  className="outlook-close-btn"
-                  onClick={closeDrawer}
-                  aria-label="Close simulated email"
-                >
-                  &times;
-                </button>
-              </div>
+              ) : (
+                <div className="outlook-chrome-bar is-desk-chrome">
+                  <div className="outlook-brand-group">
+                    <span className="desk-brand-mark" aria-hidden="true">
+                      <CatenaDeskMark />
+                    </span>
+                    <span className="outlook-client-label">
+                      Catena Decision Desk
+                    </span>
+                    <span className="outlook-sim-badge">Simulated</span>
+                  </div>
+                  <button
+                    type="button"
+                    className="outlook-close-btn"
+                    onClick={closeDrawer}
+                    aria-label="Close Catena Decision Desk"
+                  >
+                    &times;
+                  </button>
+                </div>
+              )}
 
-              {/* 2. DISCREET DEMO CONTROLS (Strictly outside the email content) */}
+              {/* 2. STEP-AWARE CONTEXT & DISCREET PERMISSIONS STRIP (Outside email/decision content) */}
               <div className="outlook-sim-controls">
+                {drawerSurface === "desk" && (
+                  <div className="desk-session-row">
+                    <button
+                      type="button"
+                      className="desk-back-link"
+                      onClick={() => setDrawerSurface("outlook")}
+                    >
+                      ← Back to Outlook email
+                    </button>
+                    <span className="desk-sso-pill">
+                      <LockSmallIcon />
+                      <span>Verified via SSO · {activeSsoPrincipal}</span>
+                    </span>
+                  </div>
+                )}
+
                 <div className="outlook-sim-controls-top">
                   {isElenaDrawer && !isForwardedView ? (
                     <div className="outlook-authority-bar">
@@ -765,14 +885,17 @@ export function MorningGlance() {
                   ) : isElenaDrawer && isForwardedView ? (
                     <div className="outlook-authority-bar">
                       <span className="outlook-authority-label">
-                        Forwarded attorney email · Kate Mercer
+                        Escalated to Kate Mercer, Attorney
                       </span>
                       <button
                         type="button"
                         className="outlook-control-link"
-                        onClick={() => setViewingForwardedElena(false)}
+                        onClick={() => {
+                          setViewingForwardedElena(false);
+                          setDrawerSurface("outlook");
+                        }}
                       >
-                        View Maya&apos;s original email
+                        View Maya&apos;s email
                       </button>
                     </div>
                   ) : (
@@ -801,284 +924,181 @@ export function MorningGlance() {
                 )}
               </div>
 
-              {/* 3. FLAT PROFESSIONAL HTML EMAIL CANVAS */}
-              <div className="outlook-email-canvas">
-                <div className="outlook-message-header">
-                  <div className="outlook-subject-row">
-                    <h3 id="outlook-email-subject" className="outlook-subject">
-                      {activeSubject}
-                    </h3>
-                    <span className={`gov-pill gov-pill-${activeTier}`}>
-                      <GovernanceTierIcon tier={activeTier} />
-                      <span>{activeTierLabel}</span>
-                    </span>
-                  </div>
-
-                  <div className="outlook-sender-row">
-                    <div className="outlook-avatar" aria-hidden="true">
-                      {isForwardedView ? "MT" : "C"}
-                    </div>
-                    <div className="outlook-sender-meta">
-                      <div className="outlook-sender-top">
-                        <span className="outlook-sender-name">
-                          <strong>{activeSenderName}</strong>{" "}
-                          <span className="outlook-sender-addr">
-                            &lt;{activeSenderEmail}&gt;
-                          </span>
-                        </span>
-                        <span className="outlook-timestamp">
-                          {activeTimestamp}
-                        </span>
-                      </div>
-                      <div className="outlook-recipient-line">
-                        <span className="outlook-to-label">To:</span>{" "}
-                        <span>{activeRecipientDisplay}</span>{" "}
-                        <span className="outlook-recipient-addr">
-                          &lt;{activeRecipientEmail}&gt;
-                        </span>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                {/* EMAIL BODY (Flat, left-aligned, professional sans-serif) */}
-                <div className="outlook-body-prose">
-                  {isForwardedView && escalatedElena && (
-                    <div className="outlook-forward-note">
-                      <div className="outlook-forward-head">
-                        Forwarded by Maya Torres, Paralegal
-                      </div>
-                      <p>
-                        {escalatedElena.note
-                          ? escalatedElena.note
-                          : "Flagging this Cinderbrook Neurology fee request for attorney review with the original fee notice attached."}
-                      </p>
-                    </div>
-                  )}
-
-                  <p className="outlook-greeting">
-                    {isForwardedView
-                      ? "Hi Kate,"
-                      : activeDrawerItem.emailGreeting}
-                  </p>
-
-                  {activeDrawerItem.emailParagraphs.map((para) => (
-                    <p key={para} className="outlook-para">
-                      {para}
-                    </p>
-                  ))}
-
-                  <p className="outlook-question">
-                    {activeDrawerItem.emailQuestion}
-                  </p>
-
-                  {/* RECOGNIZABLE EMAIL ATTACHMENT */}
-                  <div className="outlook-attachment-block">
-                    <button
-                      type="button"
-                      className={`outlook-attachment-chip ${
-                        sourceOpen ? "is-open" : ""
-                      }`}
-                      aria-expanded={sourceOpen}
-                      aria-controls={`source-preview-${activeDrawerItem.id}`}
-                      onClick={() => setSourceOpen((prev) => !prev)}
-                    >
-                      <span className="outlook-attach-icon">
-                        <AttachmentPaperclipIcon />
-                      </span>
-                      <span className="outlook-attach-meta">
-                        <strong>{activeDrawerItem.attachmentLabel}</strong>
-                        <span>
-                          {sourceOpen ? "Hide preview" : "Preview attachment"}
-                        </span>
-                      </span>
-                    </button>
-
-                    {sourceOpen && (
-                      <div
-                        id={`source-preview-${activeDrawerItem.id}`}
-                        className="outlook-source-preview"
+              {/* ================================================================= */}
+              {/* STEP 1: FLAT OUTLOOK HTML EMAIL VIEW (Inbox trigger, zero PHI in raw email) */}
+              {/* ================================================================= */}
+              {drawerSurface === "outlook" && (
+                <div className="outlook-email-canvas">
+                  <div className="outlook-message-header">
+                    <div className="outlook-subject-row">
+                      <h3
+                        id="outlook-email-subject"
+                        className="outlook-subject"
                       >
-                        <div className="outlook-source-preview-head">
-                          <strong>
-                            {activeDrawerItem.sourcePreview.docTitle}
-                          </strong>
-                          <span>{activeDrawerItem.sourcePreview.docMeta}</span>
+                        {activeSubject}
+                      </h3>
+                      <span className={`gov-pill gov-pill-${activeTier}`}>
+                        <GovernanceTierIcon tier={activeTier} />
+                        <span>{activeTierLabel}</span>
+                      </span>
+                    </div>
+
+                    <div className="outlook-sender-row">
+                      <div className="outlook-avatar" aria-hidden="true">
+                        {isForwardedView ? "MT" : "C"}
+                      </div>
+                      <div className="outlook-sender-meta">
+                        <div className="outlook-sender-top">
+                          <span className="outlook-sender-name">
+                            <strong>{activeSenderName}</strong>{" "}
+                            <span className="outlook-sender-addr">
+                              &lt;{activeSenderEmail}&gt;
+                            </span>
+                          </span>
+                          <span className="outlook-timestamp">
+                            {activeTimestamp}
+                          </span>
                         </div>
-                        <dl className="outlook-source-rows">
-                          {activeDrawerItem.sourcePreview.rows.map((row) => (
-                            <div
-                              key={row.label}
-                              className="outlook-source-row"
-                            >
-                              <dt>
-                                <strong>{row.label}</strong>
-                                <span>{row.detail}</span>
-                              </dt>
-                              <dd>{row.value}</dd>
-                            </div>
-                          ))}
-                        </dl>
-                        <p className="outlook-source-footnote">
-                          {activeDrawerItem.sourcePreview.footnote}
+                        <div className="outlook-recipient-line">
+                          <span className="outlook-to-label">To:</span>{" "}
+                          <span>{activeRecipientDisplay}</span>{" "}
+                          <span className="outlook-recipient-addr">
+                            &lt;{activeRecipientEmail}&gt;
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="outlook-body-prose">
+                    {isForwardedView && escalatedElena && (
+                      <div className="outlook-forward-note">
+                        <div className="outlook-forward-head">
+                          Forwarded by Maya Torres, Paralegal
+                        </div>
+                        <p>
+                          {escalatedElena.note
+                            ? escalatedElena.note
+                            : "Flagging this Cinderbrook Neurology fee request for attorney review with the original fee notice linked below."}
                         </p>
                       </div>
                     )}
-                  </div>
 
-                  {/* RESPONSE ACTIONS OR ESCALATION-ONLY GATE */}
-                  <div className="outlook-actions-block">
-                    {!viewerCanDecideMatter ? (
-                      <div className="outlook-limited-gate">
-                        <p className="outlook-limited-note">
-                          Configured firm permissions reserve prepayment
-                          approvals above threshold for an authorized reviewer.
-                        </p>
-                        {!escalatedElena && !escalationFormOpen && (
+                    <p className="outlook-greeting">
+                      {isForwardedView
+                        ? "Hi Kate,"
+                        : activeDrawerItem.emailGreeting}
+                    </p>
+
+                    {activeDrawerItem.emailParagraphs.map((para) => (
+                      <p key={para} className="outlook-para">
+                        {para}
+                      </p>
+                    ))}
+
+                    <p className="outlook-question">
+                      {activeDrawerItem.emailQuestion}
+                    </p>
+
+                    {/* PROTECTED ATTACHMENT LINK -> OPENS STEP 2 DECISION DESK */}
+                    <div className="outlook-attachment-block">
+                      <button
+                        type="button"
+                        className="outlook-attachment-chip"
+                        onClick={openDeskForAttachment}
+                      >
+                        <span className="outlook-attach-icon">
+                          <AttachmentPaperclipIcon />
+                        </span>
+                        <span className="outlook-attach-meta">
+                          <strong>{activeDrawerItem.attachmentLabel}</strong>
+                          <span className="outlook-attach-secure-hint">
+                            <LockSmallIcon />
+                            <span>Open in Catena Decision Desk →</span>
+                          </span>
+                        </span>
+                      </button>
+                    </div>
+
+                    {/* EMAIL ACTION LINKS -> OPEN STEP 2 CATENA DECISION DESK */}
+                    <div className="outlook-actions-block">
+                      {!viewerCanDecideMatter ? (
+                        <div className="outlook-limited-gate">
+                          <p className="outlook-limited-note">
+                            Configured firm permissions reserve prepayment
+                            approvals above threshold for an authorized
+                            reviewer.
+                          </p>
                           <button
                             type="button"
                             className="outlook-choice-btn is-primary-choice"
-                            onClick={() => setEscalationFormOpen(true)}
+                            onClick={openDeskForEscalation}
                           >
                             Escalate to attorney →
                           </button>
-                        )}
-                      </div>
-                    ) : (
-                      <div className="outlook-choice-stack">
-                        {activeDrawerItem.options.map((opt, idx) => {
-                          const isSelected = activeChosen?.id === opt.id;
-                          return (
+                        </div>
+                      ) : (
+                        <div className="outlook-choice-stack">
+                          {activeDrawerItem.options.map((opt, idx) => {
+                            const isSelected = activeChosen?.id === opt.id;
+                            return (
+                              <button
+                                key={opt.id}
+                                type="button"
+                                aria-pressed={isSelected}
+                                className={`outlook-choice-btn ${
+                                  isSelected
+                                    ? "is-selected"
+                                    : idx === 0
+                                      ? "is-primary-choice"
+                                      : "is-secondary-choice"
+                                }`}
+                                onClick={() =>
+                                  recordDecision(activeDrawerItem.id, opt)
+                                }
+                              >
+                                {opt.emailButtonLabel}
+                              </button>
+                            );
+                          })}
+                        </div>
+                      )}
+
+                      {isElenaDrawer &&
+                        !isForwardedView &&
+                        !activeChosen &&
+                        !escalatedElena &&
+                        viewerCanDecideMatter && (
+                          <div className="outlook-escalate-row">
                             <button
-                              key={opt.id}
                               type="button"
-                              aria-pressed={isSelected}
-                              className={`outlook-choice-btn ${
-                                isSelected
-                                  ? "is-selected"
-                                  : idx === 0
-                                    ? "is-primary-choice"
-                                    : "is-secondary-choice"
-                              }`}
-                              onClick={() =>
-                                recordDecision(activeDrawerItem.id, opt)
-                              }
+                              className="outlook-escalate-link"
+                              onClick={openDeskForEscalation}
                             >
-                              {opt.emailButtonLabel}
+                              Escalate to attorney →
                             </button>
-                          );
-                        })}
+                          </div>
+                        )}
+                    </div>
+
+                    {/* IF ALREADY ACTED ON, QUICK LINK BACK TO DECISION DESK */}
+                    {(activeChosen || (isElenaDrawer && escalatedElena && !isForwardedView)) && (
+                      <div className="outlook-desk-return-banner" role="status">
+                        <span>
+                          {activeChosen
+                            ? activeChosen.confirmTitle
+                            : "Sent to Kate Mercer for review."}
+                        </span>
+                        <button
+                          type="button"
+                          className="outlook-inline-action-link"
+                          onClick={() => setDrawerSurface("desk")}
+                        >
+                          Open in Decision Desk →
+                        </button>
                       </div>
                     )}
 
-                    {/* SUBORDINATE ESCALATE ACTION (Maya's #1894 email when open) */}
-                    {isElenaDrawer &&
-                      !isForwardedView &&
-                      !activeChosen &&
-                      !escalatedElena &&
-                      viewerCanDecideMatter &&
-                      !escalationFormOpen && (
-                        <div className="outlook-escalate-row">
-                          <button
-                            type="button"
-                            className="outlook-escalate-link"
-                            onClick={() => setEscalationFormOpen(true)}
-                          >
-                            Escalate to attorney →
-                          </button>
-                        </div>
-                      )}
-
-                    {/* INLINE EMAIL-FORWARDING EXPERIENCE */}
-                    {isElenaDrawer &&
-                      escalationFormOpen &&
-                      activeDrawerItem.escalation && (
-                        <div className="outlook-escalate-panel">
-                          <div className="outlook-escalate-title">
-                            Forward for attorney review
-                          </div>
-                          <dl className="outlook-escalate-fields">
-                            <div className="outlook-escalate-field">
-                              <dt>Send to</dt>
-                              <dd>
-                                {activeDrawerItem.escalation.targetName},{" "}
-                                {activeDrawerItem.escalation.targetRole}
-                              </dd>
-                            </div>
-                            <div className="outlook-escalate-field">
-                              <dt>Included</dt>
-                              <dd>
-                                {activeDrawerItem.escalation.includedSummary}
-                              </dd>
-                            </div>
-                          </dl>
-                          <label
-                            className="outlook-note-label"
-                            htmlFor="escalation-note-input"
-                          >
-                            Optional note
-                          </label>
-                          <textarea
-                            id="escalation-note-input"
-                            className="outlook-note-input"
-                            rows={2}
-                            placeholder="Add context for review"
-                            value={escalationNoteDraft}
-                            onChange={(e) =>
-                              setEscalationNoteDraft(e.target.value)
-                            }
-                          />
-                          <div className="outlook-inline-actions">
-                            <button
-                              type="button"
-                              className="outlook-btn-compact is-primary"
-                              onClick={submitEscalation}
-                            >
-                              Send for review
-                            </button>
-                            <button
-                              type="button"
-                              className="outlook-text-cancel"
-                              onClick={() => setEscalationFormOpen(false)}
-                            >
-                              Cancel
-                            </button>
-                          </div>
-                        </div>
-                      )}
-
-                    {/* ESCALATION CONFIRMATION (Maya's view after sending) */}
-                    {isElenaDrawer &&
-                      !isForwardedView &&
-                      escalatedElena &&
-                      !activeChosen && (
-                        <div
-                          className="outlook-escalation-confirm"
-                          role="status"
-                          aria-live="polite"
-                        >
-                          <div className="outlook-confirm-head">
-                            <strong>Sent to Kate Mercer for review.</strong>
-                          </div>
-                          <p className="outlook-confirm-body">
-                            Catena will continue tracking the request while
-                            awaiting her decision.
-                          </p>
-                          <div className="outlook-inline-links">
-                            <button
-                              type="button"
-                              className="outlook-inline-action-link"
-                              onClick={() => setViewingForwardedElena(true)}
-                            >
-                              Inspect Kate Mercer&apos;s forwarded email →
-                            </button>
-                          </div>
-                        </div>
-                      )}
-                  </div>
-
-                  {/* BRIEF EMAIL SIGN-OFF (Shown cleanly before decision) */}
-                  {!activeChosen && (
                     <div className="outlook-signoff">
                       <p>{activeDrawerItem.emailFollowupNote}</p>
                       {activeDrawerItem.emailScopeNote && (
@@ -1087,478 +1107,755 @@ export function MorningGlance() {
                         </p>
                       )}
                     </div>
-                  )}
+                  </div>
+                </div>
+              )}
 
-                  {/* STATE A: DECISION CONFIRMED */}
-                  {activeChosen && (
-                    <div
-                      className="outlook-decision-confirm"
-                      role="status"
-                      aria-live="polite"
-                    >
-                      <div className="outlook-confirm-head">
-                        <span className="outlook-confirm-title">
-                          <CheckInlineIcon />
-                          <strong>{activeChosen.confirmTitle}</strong>
-                        </span>
-                        <button
-                          type="button"
-                          className="outlook-reset-link"
-                          onClick={() => resetDecision(activeDrawerItem.id)}
+              {/* ================================================================= */}
+              {/* STEP 2: CATENA DECISION DESK (Single-purpose authenticated sheet) */}
+              {/* ================================================================= */}
+              {drawerSurface === "desk" && (
+                <div className="outlook-email-canvas is-desk-canvas">
+                  <div className="desk-matter-header">
+                    <div className="outlook-subject-row">
+                      <div>
+                        <div className="desk-matter-kicker">
+                          Single-matter action sheet · No dashboard to monitor
+                        </div>
+                        <h3
+                          id="outlook-email-subject"
+                          className="outlook-subject"
                         >
-                          Change decision
-                        </button>
+                          {activeDrawerItem.rowLabel}
+                        </h3>
                       </div>
-                      <p className="outlook-confirm-body">
-                        {activeChosen.confirmBody}
-                      </p>
+                      <span className={`gov-pill gov-pill-${activeTier}`}>
+                        <GovernanceTierIcon tier={activeTier} />
+                        <span>{activeTierLabel}</span>
+                      </span>
                     </div>
-                  )}
+                    <p className="desk-matter-question">
+                      {activeDrawerItem.decisionPrompt}
+                    </p>
+                  </div>
 
-                  {/* STATE B & C: INTELLIGENT POLICY PROMOTION (#1894 + $65 ONLY) */}
-                  {showPolicyPromotion && elenaPromotion && (
-                    <section
-                      className="policy-promotion-panel"
-                      aria-label="Standing firm rule recommendation"
-                    >
-                      {elenaPolicyState === "declined" && (
-                        <div className="policy-quiet-status" role="status">
-                          <p>
-                            Keeping individual review. Future Cinderbrook
-                            Neurology requests will continue coming to your
-                            team. Your Matter #1894 approval remains valid.
-                          </p>
-                          <button
-                            type="button"
-                            className="outlook-inline-action-link"
-                            onClick={() => setElenaPolicyState("recommended")}
-                          >
-                            Review rule suggestion again
-                          </button>
-                        </div>
-                      )}
+                  <div className="outlook-body-prose desk-body-prose">
+                    {/* AUTHENTICATED EVIDENCE PREVIEW (HIPAA-protected inside SSO session) */}
+                    <div className="desk-evidence-section">
+                      <button
+                        type="button"
+                        className={`outlook-attachment-chip ${
+                          sourceOpen ? "is-open" : ""
+                        }`}
+                        aria-expanded={sourceOpen}
+                        aria-controls={`source-preview-${activeDrawerItem.id}`}
+                        onClick={() => setSourceOpen((prev) => !prev)}
+                      >
+                        <span className="outlook-attach-icon">
+                          <AttachmentPaperclipIcon />
+                        </span>
+                        <span className="outlook-attach-meta">
+                          <strong>{activeDrawerItem.attachmentLabel}</strong>
+                          <span>
+                            {sourceOpen
+                              ? "Hide protected source"
+                              : "Inspect protected source"}
+                          </span>
+                        </span>
+                      </button>
 
-                      {elenaPolicyState === "revoked" && (
-                        <div className="policy-quiet-status" role="status">
-                          <p>
-                            <strong>Firm rule revoked.</strong> Future matching
-                            requests will return to your team for review. Your
-                            Matter #1894 approval ($65) remains valid.
-                          </p>
-                          <button
-                            type="button"
-                            className="outlook-inline-action-link"
-                            onClick={() => setElenaPolicyState("reviewing")}
-                          >
-                            Review rule again
-                          </button>
-                        </div>
-                      )}
-
-                      {elenaPolicyState === "proposed" && (
-                        <div className="policy-proposed-card" role="status">
-                          <div className="policy-status-head">
-                            <span className="gov-pill gov-pill-yellow">
-                              <GovernanceTierIcon tier="yellow" />
-                              <span>Pending firm policy approval</span>
+                      {sourceOpen && (
+                        <div
+                          id={`source-preview-${activeDrawerItem.id}`}
+                          className="outlook-source-preview"
+                        >
+                          <div className="outlook-source-preview-head">
+                            <strong>
+                              {activeDrawerItem.sourcePreview.docTitle}
+                            </strong>
+                            <span>
+                              {activeDrawerItem.sourcePreview.docMeta}
                             </span>
                           </div>
-                          <h4>Rule proposed to {elenaPromotion.policyApproverName}</h4>
-                          <p>
-                            Your Matter #1894 approval ($65) is already active.
-                            Because your configured permissions cover individual
-                            matters only, Catena routed this standing rule
-                            proposal to Kate Mercer for authorization.
+                          <dl className="outlook-source-rows">
+                            {activeDrawerItem.sourcePreview.rows.map((row) => (
+                              <div
+                                key={row.label}
+                                className="outlook-source-row"
+                              >
+                                <dt>
+                                  <strong>{row.label}</strong>
+                                  <span>{row.detail}</span>
+                                </dt>
+                                <dd>{row.value}</dd>
+                              </div>
+                            ))}
+                          </dl>
+                          <p className="outlook-source-footnote">
+                            {activeDrawerItem.sourcePreview.footnote}
                           </p>
-                          <p className="policy-proposed-note">
-                            Nothing automates until an authorized firm policy
-                            approver activates the rule.
-                          </p>
-                          <div className="outlook-inline-links">
-                            <button
-                              type="button"
-                              className="outlook-inline-action-link"
-                              onClick={() => {
-                                setAuthorityMode("policy-and-matter");
-                                setElenaPolicyState("reviewing");
-                              }}
-                            >
-                              Switch to policy-approver view to review →
-                            </button>
-                          </div>
                         </div>
                       )}
+                    </div>
 
-                      {elenaPolicyState === "recommended" && (
-                        <>
-                          {/* State B: Recurring decision recognized */}
-                          <div className="policy-pattern-block">
-                            <div className="policy-kicker-row">
-                              <span className="policy-kicker">
-                                Pattern recognized
-                              </span>
-                              <span className="gov-pill gov-pill-yellow">
-                                <GovernanceTierIcon tier="yellow" />
-                                <span>Yellow → Green candidate</span>
-                              </span>
-                            </div>
-                            <h4 className="policy-pattern-headline">
-                              {elenaPromotion.patternHeadline}
-                            </h4>
-                            <p className="policy-pattern-copy">
-                              {elenaPromotion.patternSummary}
+                    {/* DECISION ACTIONS / ESCALATION FORM / ESCALATION CONFIRMATION */}
+                    {!activeChosen && (
+                      <div className="outlook-actions-block">
+                        {!viewerCanDecideMatter ? (
+                          <div className="outlook-limited-gate">
+                            <p className="outlook-limited-note">
+                              Configured firm permissions reserve prepayment
+                              approvals above threshold for an authorized
+                              reviewer.
                             </p>
-
-                            <div className="policy-history-strip">
-                              <div
-                                className="policy-dots-row"
-                                aria-label="Six matching historical decisions"
+                            {!escalatedElena && !escalationFormOpen && (
+                              <button
+                                type="button"
+                                className="outlook-choice-btn is-primary-choice"
+                                onClick={() => setEscalationFormOpen(true)}
                               >
-                                {sixDecisions.map((entry, idx) => (
-                                  <span
-                                    key={entry.matter}
-                                    className={`policy-history-dot ${
-                                      idx === sixDecisions.length - 1
-                                        ? "is-current"
-                                        : ""
-                                    }`}
-                                    title={`${entry.matter} · ${entry.fee} · ${entry.outcome}`}
-                                  >
-                                    {entry.matter}
-                                  </span>
-                                ))}
+                                Escalate to attorney →
+                              </button>
+                            )}
+                          </div>
+                        ) : (
+                          <div className="outlook-choice-stack">
+                            {activeDrawerItem.options.map((opt, idx) => (
+                              <button
+                                key={opt.id}
+                                type="button"
+                                className={`outlook-choice-btn ${
+                                  idx === 0
+                                    ? "is-primary-choice"
+                                    : "is-secondary-choice"
+                                }`}
+                                onClick={() =>
+                                  recordDecision(activeDrawerItem.id, opt)
+                                }
+                              >
+                                {opt.emailButtonLabel}
+                              </button>
+                            ))}
+                          </div>
+                        )}
+
+                        {isElenaDrawer &&
+                          !isForwardedView &&
+                          !escalatedElena &&
+                          viewerCanDecideMatter &&
+                          !escalationFormOpen && (
+                            <div className="outlook-escalate-row">
+                              <button
+                                type="button"
+                                className="outlook-escalate-link"
+                                onClick={() => setEscalationFormOpen(true)}
+                              >
+                                Escalate to attorney →
+                              </button>
+                            </div>
+                          )}
+
+                        {/* INLINE ESCALATION HANDOFF FORM */}
+                        {isElenaDrawer &&
+                          escalationFormOpen &&
+                          activeDrawerItem.escalation && (
+                            <div className="outlook-escalate-panel">
+                              <div className="outlook-escalate-title">
+                                Escalate for attorney review
                               </div>
-                              <div className="policy-history-meta">
-                                <span>{elenaPromotion.historyCaption}</span>
+                              <dl className="outlook-escalate-fields">
+                                <div className="outlook-escalate-field">
+                                  <dt>Send to</dt>
+                                  <dd>
+                                    {activeDrawerItem.escalation.targetName},{" "}
+                                    {activeDrawerItem.escalation.targetRole}
+                                  </dd>
+                                </div>
+                                <div className="outlook-escalate-field">
+                                  <dt>Included</dt>
+                                  <dd>
+                                    {
+                                      activeDrawerItem.escalation
+                                        .includedSummary
+                                    }
+                                  </dd>
+                                </div>
+                              </dl>
+                              <label
+                                className="outlook-note-label"
+                                htmlFor="escalation-note-input"
+                              >
+                                Optional note
+                              </label>
+                              <textarea
+                                id="escalation-note-input"
+                                className="outlook-note-input"
+                                rows={2}
+                                placeholder="Add context for review"
+                                value={escalationNoteDraft}
+                                onChange={(e) =>
+                                  setEscalationNoteDraft(e.target.value)
+                                }
+                              />
+                              <div className="outlook-inline-actions">
+                                <button
+                                  type="button"
+                                  className="outlook-btn-compact is-primary"
+                                  onClick={submitEscalation}
+                                >
+                                  Send for review
+                                </button>
+                                <button
+                                  type="button"
+                                  className="outlook-text-cancel"
+                                  onClick={() => setEscalationFormOpen(false)}
+                                >
+                                  Cancel
+                                </button>
+                              </div>
+                            </div>
+                          )}
+
+                        {/* ESCALATION CONFIRMATION */}
+                        {isElenaDrawer &&
+                          !isForwardedView &&
+                          escalatedElena && (
+                            <div
+                              className="outlook-escalation-confirm"
+                              role="status"
+                              aria-live="polite"
+                            >
+                              <div className="outlook-confirm-head">
+                                <strong>Sent to Kate Mercer for review.</strong>
+                              </div>
+                              <p className="outlook-confirm-body">
+                                Catena will continue tracking the request while
+                                awaiting her decision.
+                              </p>
+                              <div className="outlook-inline-links">
                                 <button
                                   type="button"
                                   className="outlook-inline-action-link"
-                                  aria-expanded={historyExpanded}
-                                  aria-controls="elena-decision-history"
-                                  onClick={() =>
-                                    setHistoryExpanded((prev) => !prev)
-                                  }
+                                  onClick={() => {
+                                    setViewingForwardedElena(true);
+                                    setDrawerSurface("outlook");
+                                  }}
                                 >
-                                  {historyExpanded
-                                    ? "Hide history"
-                                    : "Inspect 6 decisions"}
+                                  Inspect Kate Mercer&apos;s email in Outlook →
                                 </button>
                               </div>
                             </div>
+                          )}
+                      </div>
+                    )}
 
-                            {historyExpanded && (
-                              <div
-                                id="elena-decision-history"
-                                className="policy-history-list"
-                              >
-                                <div className="policy-history-list-head">
-                                  Simulated matching history (5 prior + current)
-                                </div>
-                                <ul>
-                                  {sixDecisions.map((entry) => (
-                                    <li key={entry.matter}>
-                                      <span className="ph-matter">
-                                        {entry.matter}
-                                      </span>
-                                      <span className="ph-basis">
-                                        {entry.basis} · {entry.when}
-                                      </span>
-                                      <span className="ph-fee">
-                                        {entry.fee}
-                                      </span>
-                                    </li>
-                                  ))}
-                                </ul>
-                              </div>
-                            )}
-                          </div>
-
-                          {/* State C: Suggested rule */}
-                          <div className="policy-rule-block">
-                            <div className="policy-rule-heading">
-                              Suggested firm rule
-                            </div>
-                            <p className="policy-rule-lead">
-                              {elenaPromotion.ruleLead}
-                            </p>
-                            <ul className="policy-conditions-list">
-                              {elenaPromotion.conditions.map((cond) => (
-                                <li key={cond}>{cond}</li>
-                              ))}
-                            </ul>
-                            <p className="policy-exceptions-line">
-                              {elenaPromotion.exceptionsSummary}
-                            </p>
-
-                            <div className="outlook-inline-actions">
-                              {viewerCanApprovePolicy ? (
-                                <button
-                                  type="button"
-                                  className="outlook-btn-compact is-primary"
-                                  onClick={() =>
-                                    setElenaPolicyState("reviewing")
-                                  }
-                                >
-                                  Review &amp; approve rule
-                                </button>
-                              ) : (
-                                <button
-                                  type="button"
-                                  className="outlook-btn-compact is-primary"
-                                  onClick={() =>
-                                    setElenaPolicyState("proposed")
-                                  }
-                                >
-                                  Propose rule to firm
-                                </button>
-                              )}
-                              <button
-                                type="button"
-                                className="outlook-text-cancel"
-                                onClick={() => setElenaPolicyState("declined")}
-                              >
-                                Keep deciding individually
-                              </button>
-                            </div>
-                          </div>
-                        </>
-                      )}
-
-                      {/* RULE REVIEW PANEL (Section 8) */}
-                      {elenaPolicyState === "reviewing" && (
-                        <div className="policy-review-card">
-                          <div className="policy-kicker-row">
-                            <span className="policy-kicker">
-                              Review firm rule before activation
-                            </span>
-                            <span className="gov-pill gov-pill-yellow">
-                              <GovernanceTierIcon tier="yellow" />
-                              <span>Requires explicit authorization</span>
-                            </span>
-                          </div>
-                          <dl className="policy-spec-grid">
-                            <div>
-                              <dt>Proposed rule</dt>
-                              <dd>{elenaPromotion.ruleTitle}</dd>
-                            </div>
-                            <div>
-                              <dt>Applicable provider</dt>
-                              <dd>{elenaPromotion.provider}</dd>
-                            </div>
-                            <div>
-                              <dt>Qualifying conditions</dt>
-                              <dd>{elenaPromotion.conditions.join(" ")}</dd>
-                            </div>
-                            <div>
-                              <dt>Maximum authorized fee</dt>
-                              <dd>{elenaPromotion.maxFee}</dd>
-                            </div>
-                            <div>
-                              <dt>Supporting decision history</dt>
-                              <dd>
-                                6 of 6 matching decisions (#1412, #1509, #1624,
-                                #1703, #1811, #1894)
-                              </dd>
-                            </div>
-                            <div>
-                              <dt>Exceptions requiring review</dt>
-                              <dd>{elenaPromotion.exceptionsList.join("; ")}</dd>
-                            </div>
-                            <div>
-                              <dt>Authorized by</dt>
-                              <dd>{ruleAuthorizerLabel}</dd>
-                            </div>
-                          </dl>
-                          <div className="outlook-inline-actions">
-                            <button
-                              type="button"
-                              className="outlook-btn-compact is-green"
-                              onClick={() => {
-                                setElenaPolicyState("active");
-                                setRuleDetailsOpen(false);
-                                setFutureExampleOpen(false);
-                                trackSiteEvent("glance_policy_rule_activated", {
-                                  decision_id: "elena",
-                                });
-                              }}
-                            >
-                              Approve &amp; activate rule
-                            </button>
-                            <button
-                              type="button"
-                              className="outlook-text-cancel"
-                              onClick={() => setElenaPolicyState("recommended")}
-                            >
-                              Cancel
-                            </button>
-                          </div>
+                    {/* STATE A: DECISION CONFIRMED */}
+                    {activeChosen && (
+                      <div
+                        className="outlook-decision-confirm"
+                        role="status"
+                        aria-live="polite"
+                      >
+                        <div className="outlook-confirm-head">
+                          <span className="outlook-confirm-title">
+                            <CheckInlineIcon />
+                            <strong>{activeChosen.confirmTitle}</strong>
+                          </span>
+                          <button
+                            type="button"
+                            className="outlook-reset-link"
+                            onClick={() => resetDecision(activeDrawerItem.id)}
+                          >
+                            Change decision
+                          </button>
                         </div>
-                      )}
+                        <p className="outlook-confirm-body">
+                          {activeChosen.confirmBody}
+                        </p>
+                      </div>
+                    )}
 
-                      {/* ACTIVATED RULE & FUTURE EXECUTION (Sections 8 & 9) */}
-                      {elenaPolicyState === "active" && (
-                        <div className="policy-active-card" role="status">
-                          <div className="policy-kicker-row">
-                            <span className="gov-pill gov-pill-green">
-                              <GovernanceTierIcon tier="green" />
-                              <span>Green · Approved firm policy</span>
-                            </span>
-                          </div>
-                          <h4 className="policy-active-title">
-                            Firm rule activated
-                          </h4>
-                          <p className="policy-active-copy">
-                            Catena will handle future matching requests
-                            automatically. Requests outside these conditions
-                            will continue to come to your team.
-                          </p>
-                          <div className="outlook-inline-links">
+                    {/* STATE B & C: INTELLIGENT POLICY PROMOTION (#1894 + $65 ONLY) */}
+                    {showPolicyPromotion && elenaPromotion && (
+                      <section
+                        className="policy-promotion-panel"
+                        aria-label="Standing firm rule recommendation"
+                      >
+                        {elenaPolicyState === "declined" && (
+                          <div className="policy-quiet-status" role="status">
+                            <p>
+                              Keeping individual review. Future Cinderbrook
+                              Neurology requests will continue coming to your
+                              team. Your Matter #1894 approval remains valid.
+                            </p>
                             <button
                               type="button"
                               className="outlook-inline-action-link"
-                              aria-expanded={ruleDetailsOpen}
-                              aria-controls="active-rule-spec"
-                              onClick={() =>
-                                setRuleDetailsOpen((prev) => !prev)
-                              }
+                              onClick={() => setElenaPolicyState("recommended")}
                             >
-                              {ruleDetailsOpen ? "Hide rule" : "View rule"}
-                            </button>
-                            <span aria-hidden="true">·</span>
-                            <button
-                              type="button"
-                              className="outlook-inline-action-link is-danger"
-                              onClick={() => {
-                                setElenaPolicyState("revoked");
-                                setRuleDetailsOpen(false);
-                                setFutureExampleOpen(false);
-                              }}
-                            >
-                              Revoke rule
+                              Review rule suggestion again
                             </button>
                           </div>
+                        )}
 
-                          {ruleDetailsOpen && (
-                            <dl
-                              id="active-rule-spec"
-                              className="policy-spec-grid is-compact"
+                        {elenaPolicyState === "revoked" && (
+                          <div className="policy-quiet-status" role="status">
+                            <p>
+                              <strong>Firm rule revoked.</strong> Future
+                              matching requests will return to your team for
+                              review. Your Matter #1894 approval ($65) remains
+                              valid.
+                            </p>
+                            <button
+                              type="button"
+                              className="outlook-inline-action-link"
+                              onClick={() => setElenaPolicyState("reviewing")}
                             >
+                              Review rule again
+                            </button>
+                          </div>
+                        )}
+
+                        {elenaPolicyState === "proposed" && (
+                          <div className="policy-proposed-card" role="status">
+                            <div className="policy-status-head">
+                              <span className="gov-pill gov-pill-yellow">
+                                <GovernanceTierIcon tier="yellow" />
+                                <span>Pending firm policy approval</span>
+                              </span>
+                            </div>
+                            <h4>
+                              Rule proposed to{" "}
+                              {elenaPromotion.policyApproverName}
+                            </h4>
+                            <p>
+                              Your Matter #1894 approval ($65) is already
+                              active. Because your configured permissions cover
+                              individual matters only, Catena routed this
+                              standing rule proposal to Kate Mercer for
+                              authorization.
+                            </p>
+                            <p className="policy-proposed-note">
+                              Nothing automates until an authorized firm policy
+                              approver activates the rule.
+                            </p>
+                            <div className="outlook-inline-links">
+                              <button
+                                type="button"
+                                className="outlook-inline-action-link"
+                                onClick={() => {
+                                  setAuthorityMode("policy-and-matter");
+                                  setElenaPolicyState("reviewing");
+                                }}
+                              >
+                                Switch to policy-approver view to review →
+                              </button>
+                            </div>
+                          </div>
+                        )}
+
+                        {elenaPolicyState === "recommended" && (
+                          <>
+                            {/* State B: Recurring decision recognized */}
+                            <div className="policy-pattern-block">
+                              <div className="policy-kicker-row">
+                                <span className="policy-kicker">
+                                  Pattern recognized
+                                </span>
+                                <span className="gov-pill gov-pill-yellow">
+                                  <GovernanceTierIcon tier="yellow" />
+                                  <span>Yellow → Green candidate</span>
+                                </span>
+                              </div>
+                              <h4 className="policy-pattern-headline">
+                                {elenaPromotion.patternHeadline}
+                              </h4>
+                              <p className="policy-pattern-copy">
+                                {elenaPromotion.patternSummary}
+                              </p>
+
+                              <div className="policy-history-strip">
+                                <div
+                                  className="policy-dots-row"
+                                  aria-label="Six matching historical decisions"
+                                >
+                                  {sixDecisions.map((entry, idx) => (
+                                    <span
+                                      key={entry.matter}
+                                      className={`policy-history-dot ${
+                                        idx === sixDecisions.length - 1
+                                          ? "is-current"
+                                          : ""
+                                      }`}
+                                      title={`${entry.matter} · ${entry.fee} · ${entry.outcome}`}
+                                    >
+                                      {entry.matter}
+                                    </span>
+                                  ))}
+                                </div>
+                                <div className="policy-history-meta">
+                                  <span>{elenaPromotion.historyCaption}</span>
+                                  <button
+                                    type="button"
+                                    className="outlook-inline-action-link"
+                                    aria-expanded={historyExpanded}
+                                    aria-controls="elena-decision-history"
+                                    onClick={() =>
+                                      setHistoryExpanded((prev) => !prev)
+                                    }
+                                  >
+                                    {historyExpanded
+                                      ? "Hide history"
+                                      : "Inspect 6 decisions"}
+                                  </button>
+                                </div>
+                              </div>
+
+                              {historyExpanded && (
+                                <div
+                                  id="elena-decision-history"
+                                  className="policy-history-list"
+                                >
+                                  <div className="policy-history-list-head">
+                                    Simulated matching history (5 prior +
+                                    current)
+                                  </div>
+                                  <ul>
+                                    {sixDecisions.map((entry) => (
+                                      <li key={entry.matter}>
+                                        <span className="ph-matter">
+                                          {entry.matter}
+                                        </span>
+                                        <span className="ph-basis">
+                                          {entry.basis} · {entry.when}
+                                        </span>
+                                        <span className="ph-fee">
+                                          {entry.fee}
+                                        </span>
+                                      </li>
+                                    ))}
+                                  </ul>
+                                </div>
+                              )}
+                            </div>
+
+                            {/* State C: Suggested rule */}
+                            <div className="policy-rule-block">
+                              <div className="policy-rule-heading">
+                                Suggested firm rule
+                              </div>
+                              <p className="policy-rule-lead">
+                                {elenaPromotion.ruleLead}
+                              </p>
+                              <ul className="policy-conditions-list">
+                                {elenaPromotion.conditions.map((cond) => (
+                                  <li key={cond}>{cond}</li>
+                                ))}
+                              </ul>
+                              <p className="policy-exceptions-line">
+                                {elenaPromotion.exceptionsSummary}
+                              </p>
+
+                              <div className="outlook-inline-actions">
+                                {viewerCanApprovePolicy ? (
+                                  <button
+                                    type="button"
+                                    className="outlook-btn-compact is-primary"
+                                    onClick={() =>
+                                      setElenaPolicyState("reviewing")
+                                    }
+                                  >
+                                    Review &amp; approve rule
+                                  </button>
+                                ) : (
+                                  <button
+                                    type="button"
+                                    className="outlook-btn-compact is-primary"
+                                    onClick={() =>
+                                      setElenaPolicyState("proposed")
+                                    }
+                                  >
+                                    Propose rule to firm
+                                  </button>
+                                )}
+                                <button
+                                  type="button"
+                                  className="outlook-text-cancel"
+                                  onClick={() =>
+                                    setElenaPolicyState("declined")
+                                  }
+                                >
+                                  Keep deciding individually
+                                </button>
+                              </div>
+                            </div>
+                          </>
+                        )}
+
+                        {/* RULE REVIEW PANEL (Section 8) */}
+                        {elenaPolicyState === "reviewing" && (
+                          <div className="policy-review-card">
+                            <div className="policy-kicker-row">
+                              <span className="policy-kicker">
+                                Review firm rule before activation
+                              </span>
+                              <span className="gov-pill gov-pill-yellow">
+                                <GovernanceTierIcon tier="yellow" />
+                                <span>Requires explicit authorization</span>
+                              </span>
+                            </div>
+                            <dl className="policy-spec-grid">
                               <div>
-                                <dt>Provider</dt>
+                                <dt>Proposed rule</dt>
+                                <dd>{elenaPromotion.ruleTitle}</dd>
+                              </div>
+                              <div>
+                                <dt>Applicable provider</dt>
                                 <dd>{elenaPromotion.provider}</dd>
                               </div>
                               <div>
-                                <dt>Conditions</dt>
+                                <dt>Qualifying conditions</dt>
                                 <dd>{elenaPromotion.conditions.join(" ")}</dd>
                               </div>
                               <div>
-                                <dt>Maximum fee</dt>
+                                <dt>Maximum authorized fee</dt>
                                 <dd>{elenaPromotion.maxFee}</dd>
+                              </div>
+                              <div>
+                                <dt>Supporting decision history</dt>
+                                <dd>
+                                  6 of 6 matching decisions (#1412, #1509,
+                                  #1624, #1703, #1811, #1894)
+                                </dd>
+                              </div>
+                              <div>
+                                <dt>Exceptions requiring review</dt>
+                                <dd>
+                                  {elenaPromotion.exceptionsList.join("; ")}
+                                </dd>
                               </div>
                               <div>
                                 <dt>Authorized by</dt>
                                 <dd>{ruleAuthorizerLabel}</dd>
                               </div>
                             </dl>
-                          )}
-
-                          <div className="policy-future-trigger">
-                            <button
-                              type="button"
-                              className="outlook-future-btn"
-                              aria-expanded={futureExampleOpen}
-                              aria-controls="future-matching-demo"
-                              onClick={() =>
-                                setFutureExampleOpen((prev) => !prev)
-                              }
-                            >
-                              {futureExampleOpen
-                                ? "Hide future request examples"
-                                : "See how the next matching request is handled →"}
-                            </button>
-                          </div>
-
-                          {futureExampleOpen && (
-                            <div
-                              id="future-matching-demo"
-                              className="policy-future-stack"
-                            >
-                              {/* Matching $60 automatic Green event */}
-                              <div className="future-event-card is-green">
-                                <div className="future-event-head">
-                                  <div>
-                                    <div className="future-event-ref">
-                                      {elenaPromotion.nextMatchingRequest.matterRef}
-                                    </div>
-                                    <strong>
-                                      {elenaPromotion.nextMatchingRequest.title}
-                                    </strong>
-                                  </div>
-                                  <span className="gov-pill gov-pill-green">
-                                    <GovernanceTierIcon tier="green" />
-                                    <span>Green · Auto-handled</span>
-                                  </span>
-                                </div>
-                                <ul className="future-checks-list">
-                                  {elenaPromotion.nextMatchingRequest.checks.map(
-                                    (check) => (
-                                      <li key={check}>
-                                        <span className="future-check-icon">
-                                          <CheckInlineIcon />
-                                        </span>
-                                        <span>{check}</span>
-                                      </li>
-                                    ),
-                                  )}
-                                </ul>
-                                <p className="future-outcome-strong">
-                                  {elenaPromotion.nextMatchingRequest.headline}
-                                </p>
-                                <p className="future-outcome-sub">
-                                  {elenaPromotion.nextMatchingRequest.subcopy}
-                                </p>
-                                {!ruleDetailsOpen && (
-                                  <button
-                                    type="button"
-                                    className="outlook-inline-action-link"
-                                    onClick={() => setRuleDetailsOpen(true)}
-                                  >
-                                    Inspect governing rule
-                                  </button>
-                                )}
-                              </div>
-
-                              {/* Out-of-policy $95 Yellow exception */}
-                              <div className="future-event-card is-yellow">
-                                <div className="future-event-head">
-                                  <div>
-                                    <div className="future-event-ref">
-                                      {elenaPromotion.outOfPolicyException.matterRef}
-                                    </div>
-                                    <strong>
-                                      {elenaPromotion.outOfPolicyException.title}
-                                    </strong>
-                                  </div>
-                                  <span className="gov-pill gov-pill-yellow">
-                                    <GovernanceTierIcon tier="yellow" />
-                                    <span>Yellow · Review required</span>
-                                  </span>
-                                </div>
-                                <p className="future-outcome-sub">
-                                  {elenaPromotion.outOfPolicyException.detail}
-                                </p>
-                                <p className="future-outcome-routing">
-                                  {elenaPromotion.outOfPolicyException.routing}
-                                </p>
-                              </div>
+                            <div className="outlook-inline-actions">
+                              <button
+                                type="button"
+                                className="outlook-btn-compact is-green"
+                                onClick={() => {
+                                  setElenaPolicyState("active");
+                                  setRuleDetailsOpen(false);
+                                  setFutureExampleOpen(false);
+                                  trackSiteEvent(
+                                    "glance_policy_rule_activated",
+                                    {
+                                      decision_id: "elena",
+                                    },
+                                  );
+                                }}
+                              >
+                                Approve &amp; activate rule
+                              </button>
+                              <button
+                                type="button"
+                                className="outlook-text-cancel"
+                                onClick={() =>
+                                  setElenaPolicyState("recommended")
+                                }
+                              >
+                                Cancel
+                              </button>
                             </div>
-                          )}
-                        </div>
-                      )}
-                    </section>
-                  )}
+                          </div>
+                        )}
+
+                        {/* ACTIVATED RULE & FUTURE EXECUTION (Sections 8 & 9) */}
+                        {elenaPolicyState === "active" && (
+                          <div className="policy-active-card" role="status">
+                            <div className="policy-kicker-row">
+                              <span className="gov-pill gov-pill-green">
+                                <GovernanceTierIcon tier="green" />
+                                <span>Green · Approved firm policy</span>
+                              </span>
+                            </div>
+                            <h4 className="policy-active-title">
+                              Firm rule activated
+                            </h4>
+                            <p className="policy-active-copy">
+                              Catena will handle future matching requests
+                              automatically. Requests outside these conditions
+                              will continue to come to your team.
+                            </p>
+                            <div className="outlook-inline-links">
+                              <button
+                                type="button"
+                                className="outlook-inline-action-link"
+                                aria-expanded={ruleDetailsOpen}
+                                aria-controls="active-rule-spec"
+                                onClick={() =>
+                                  setRuleDetailsOpen((prev) => !prev)
+                                }
+                              >
+                                {ruleDetailsOpen ? "Hide rule" : "View rule"}
+                              </button>
+                              <span aria-hidden="true">·</span>
+                              <button
+                                type="button"
+                                className="outlook-inline-action-link is-danger"
+                                onClick={() => {
+                                  setElenaPolicyState("revoked");
+                                  setRuleDetailsOpen(false);
+                                  setFutureExampleOpen(false);
+                                }}
+                              >
+                                Revoke rule
+                              </button>
+                            </div>
+
+                            {ruleDetailsOpen && (
+                              <dl
+                                id="active-rule-spec"
+                                className="policy-spec-grid is-compact"
+                              >
+                                <div>
+                                  <dt>Provider</dt>
+                                  <dd>{elenaPromotion.provider}</dd>
+                                </div>
+                                <div>
+                                  <dt>Conditions</dt>
+                                  <dd>{elenaPromotion.conditions.join(" ")}</dd>
+                                </div>
+                                <div>
+                                  <dt>Maximum fee</dt>
+                                  <dd>{elenaPromotion.maxFee}</dd>
+                                </div>
+                                <div>
+                                  <dt>Authorized by</dt>
+                                  <dd>{ruleAuthorizerLabel}</dd>
+                                </div>
+                              </dl>
+                            )}
+
+                            <div className="policy-future-trigger">
+                              <button
+                                type="button"
+                                className="outlook-future-btn"
+                                aria-expanded={futureExampleOpen}
+                                aria-controls="future-matching-demo"
+                                onClick={() =>
+                                  setFutureExampleOpen((prev) => !prev)
+                                }
+                              >
+                                {futureExampleOpen
+                                  ? "Hide future request examples"
+                                  : "See how the next matching request is handled →"}
+                              </button>
+                            </div>
+
+                            {futureExampleOpen && (
+                              <div
+                                id="future-matching-demo"
+                                className="policy-future-stack"
+                              >
+                                {/* Matching $60 automatic Green event */}
+                                <div className="future-event-card is-green">
+                                  <div className="future-event-head">
+                                    <div>
+                                      <div className="future-event-ref">
+                                        {
+                                          elenaPromotion.nextMatchingRequest
+                                            .matterRef
+                                        }
+                                      </div>
+                                      <strong>
+                                        {
+                                          elenaPromotion.nextMatchingRequest
+                                            .title
+                                        }
+                                      </strong>
+                                    </div>
+                                    <span className="gov-pill gov-pill-green">
+                                      <GovernanceTierIcon tier="green" />
+                                      <span>Green · Auto-handled</span>
+                                    </span>
+                                  </div>
+                                  <ul className="future-checks-list">
+                                    {elenaPromotion.nextMatchingRequest.checks.map(
+                                      (check) => (
+                                        <li key={check}>
+                                          <span className="future-check-icon">
+                                            <CheckInlineIcon />
+                                          </span>
+                                          <span>{check}</span>
+                                        </li>
+                                      ),
+                                    )}
+                                  </ul>
+                                  <p className="future-outcome-strong">
+                                    {
+                                      elenaPromotion.nextMatchingRequest
+                                        .headline
+                                    }
+                                  </p>
+                                  <p className="future-outcome-sub">
+                                    {elenaPromotion.nextMatchingRequest.subcopy}
+                                  </p>
+                                  {!ruleDetailsOpen && (
+                                    <button
+                                      type="button"
+                                      className="outlook-inline-action-link"
+                                      onClick={() => setRuleDetailsOpen(true)}
+                                    >
+                                      Inspect governing rule
+                                    </button>
+                                  )}
+                                </div>
+
+                                {/* Out-of-policy $95 Yellow exception */}
+                                <div className="future-event-card is-yellow">
+                                  <div className="future-event-head">
+                                    <div>
+                                      <div className="future-event-ref">
+                                        {
+                                          elenaPromotion.outOfPolicyException
+                                            .matterRef
+                                        }
+                                      </div>
+                                      <strong>
+                                        {
+                                          elenaPromotion.outOfPolicyException
+                                            .title
+                                        }
+                                      </strong>
+                                    </div>
+                                    <span className="gov-pill gov-pill-yellow">
+                                      <GovernanceTierIcon tier="yellow" />
+                                      <span>Yellow · Review required</span>
+                                    </span>
+                                  </div>
+                                  <p className="future-outcome-sub">
+                                    {
+                                      elenaPromotion.outOfPolicyException
+                                        .detail
+                                    }
+                                  </p>
+                                  <p className="future-outcome-routing">
+                                    {
+                                      elenaPromotion.outOfPolicyException
+                                        .routing
+                                    }
+                                  </p>
+                                </div>
+                              </div>
+                            )}
+                          </div>
+                        )}
+                      </section>
+                    )}
+                  </div>
                 </div>
-              </div>
+              )}
             </aside>
           </div>,
           document.body,

@@ -99,13 +99,15 @@ test("Morning Glance counter transitions only increment Ready for demand on Drew
   );
   assert.ok(
     morningGlanceSrc.includes("Simulated email") &&
+      morningGlanceSrc.includes("Catena Decision Desk") &&
+      morningGlanceSrc.includes("Verified via SSO") &&
       morningGlanceSrc.includes("Escalate to attorney") &&
       morningGlanceSrc.includes("Review &amp; approve rule") &&
       morningGlanceSrc.includes("Approve &amp; activate rule") &&
       morningGlanceSrc.includes("Firm rule activated") &&
       morningGlanceSrc.includes("See how the next matching request is handled") &&
       morningGlanceSrc.includes("activeDrawerItem.sourcePreview"),
-    "MorningGlance drawer must render flat Outlook email with escalation, source preview, rule review/activation, and future request demonstration",
+    "MorningGlance drawer must render 2-step Outlook email to Catena Decision Desk flow with escalation, source preview, rule review/activation, and future request demonstration",
   );
   assert.equal(
     morningGlanceSrc.includes("outlook-email-footnote"),
