@@ -5,7 +5,14 @@ import type { ProofDrawerTab } from "@/components/proof/ProofDrawer";
 import { ALDER_CREEK_14_LINES } from "@/data/sample-matters";
 import { trackSiteEvent } from "@/lib/posthog";
 
-type TrailPhase = "resting" | "s1_arrive" | "s1_reject" | "s2_itemize" | "s3_cite";
+type TrailPhase =
+  | "resting"
+  | "s1_arrive"
+  | "s1_reject"
+  | "s1_handoff"
+  | "s2_itemize"
+  | "s2_handoff"
+  | "s3_cite";
 
 interface BillTrailSequenceProps {
   onOpenProof: (
@@ -55,33 +62,43 @@ export function BillTrailSequence({ onOpenProof }: BillTrailSequenceProps) {
       timersRef.current.push(id);
     };
 
-    // Beat 1: strike through $4,200 and turn flags red (1.0s)
+    // Beat 1: strike through $4,200 and turn flags red (0.95s)
     schedule(() => {
       setPhase("s1_reject");
     }, 950);
 
-    // Beat 2: unfold 14 lines ticking 1..14 with running total (2.8s -> 5.9s)
+    // Handoff 1 -> 2: sweep teal connector into itemized extract (2.35s)
+    schedule(() => {
+      setPhase("s1_handoff");
+    }, 2350);
+
+    // Beat 2: unfold 14 lines ticking 1..14 with running total (2.8s -> 5.6s)
     schedule(() => {
       setPhase("s2_itemize");
       setMatchedLines(1);
-    }, 2750);
+    }, 2800);
 
     for (let step = 2; step <= 14; step += 1) {
       schedule(() => {
         setMatchedLines(step);
-      }, 2750 + (step - 1) * 215);
+      }, 2800 + (step - 1) * 210);
     }
 
-    // Beat 3: verified total lands into the letter sentence as source chip (6.1s)
+    // Handoff 2 -> 3: sweep indigo connector into cited draft (5.85s)
+    schedule(() => {
+      setPhase("s2_handoff");
+    }, 5850);
+
+    // Beat 3: verified total lands into the letter sentence as source chip (6.3s)
     schedule(() => {
       setPhase("s3_cite");
-    }, 6050);
+    }, 6300);
 
-    // Rest on finished static 3 panels (8.9s)
+    // Rest on finished static 3 panels (9.1s)
     schedule(() => {
       setPhase("resting");
       setMatchedLines(14);
-    }, 8900);
+    }, 9100);
   }, [clearTimers]);
 
   useEffect(() => {
@@ -118,12 +135,28 @@ export function BillTrailSequence({ onOpenProof }: BillTrailSequenceProps) {
 
   const isPlaying = phase !== "resting";
   const isStruck = phase !== "s1_arrive";
-  const p1Active = phase === "s1_arrive" || phase === "s1_reject";
-  const p2Active = phase === "s2_itemize";
+  const p1Active =
+    phase === "s1_arrive" || phase === "s1_reject" || phase === "s1_handoff";
+  const p2Active = phase === "s2_itemize" || phase === "s2_handoff";
   const p3Active = phase === "s3_cite";
-  const p2Dimmed = phase === "s1_arrive" || phase === "s1_reject";
-  const p3Dimmed = phase === "s1_arrive" || phase === "s1_reject" || phase === "s2_itemize";
-  const showVerifiedTag = phase === "resting" || phase === "s3_cite" || (phase === "s2_itemize" && matchedLines >= 14);
+  const p2Dimmed =
+    phase === "s1_arrive" || phase === "s1_reject" || phase === "s1_handoff";
+  const p3Dimmed =
+    phase === "s1_arrive" ||
+    phase === "s1_reject" ||
+    phase === "s1_handoff" ||
+    phase === "s2_itemize" ||
+    phase === "s2_handoff";
+  const conn1Active = phase === "s1_handoff";
+  const conn1Passed =
+    phase === "s2_itemize" || phase === "s2_handoff" || phase === "s3_cite";
+  const conn2Active = phase === "s2_handoff";
+  const conn2Passed = phase === "s3_cite";
+  const showVerifiedTag =
+    phase === "resting" ||
+    phase === "s2_handoff" ||
+    phase === "s3_cite" ||
+    (phase === "s2_itemize" && matchedLines >= 14);
   const chipLanded = phase === "resting" || phase === "s3_cite";
   const clampedMatched = Math.min(
     ALDER_CREEK_14_LINES.length,
@@ -195,6 +228,35 @@ export function BillTrailSequence({ onOpenProof }: BillTrailSequenceProps) {
             Open the source <span className="trail-cue-arrow" aria-hidden="true">→</span>
           </span>
         </button>
+
+        {/* CONNECTOR 1 -> 2 */}
+        <div
+          className={`trail-connector trail-connector-teal${conn1Active ? " is-active" : ""}${conn1Passed ? " is-passed" : ""}${isPlaying && !conn1Active && !conn1Passed ? " is-waiting" : ""}`}
+          aria-hidden="true"
+        >
+          <svg
+            className="trail-connector-svg"
+            width="24"
+            height="16"
+            viewBox="0 0 24 16"
+            fill="none"
+          >
+            <path
+              className="trail-conn-base"
+              d="M2 8H20M15 3L20.5 8L15 13"
+              strokeWidth="1.75"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+            <path
+              className="trail-conn-flow"
+              d="M2 8H20M15 3L20.5 8L15 13"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </svg>
+        </div>
 
         {/* PANEL 2: ITEMIZED 14-LINE EXTRACT */}
         <button
@@ -275,6 +337,35 @@ export function BillTrailSequence({ onOpenProof }: BillTrailSequenceProps) {
             Open the source <span className="trail-cue-arrow" aria-hidden="true">→</span>
           </span>
         </button>
+
+        {/* CONNECTOR 2 -> 3 */}
+        <div
+          className={`trail-connector trail-connector-indigo${conn2Active ? " is-active" : ""}${conn2Passed ? " is-passed" : ""}${isPlaying && !conn2Active && !conn2Passed ? " is-waiting" : ""}`}
+          aria-hidden="true"
+        >
+          <svg
+            className="trail-connector-svg"
+            width="24"
+            height="16"
+            viewBox="0 0 24 16"
+            fill="none"
+          >
+            <path
+              className="trail-conn-base"
+              d="M2 8H20M15 3L20.5 8L15 13"
+              strokeWidth="1.75"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+            <path
+              className="trail-conn-flow"
+              d="M2 8H20M15 3L20.5 8L15 13"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </svg>
+        </div>
 
         {/* PANEL 3: CITED DRAFT PASSAGE */}
         <button
