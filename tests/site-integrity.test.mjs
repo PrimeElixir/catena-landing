@@ -546,3 +546,49 @@ test("QR and mailer attribution keys (qr_batch, qr_firm, r, ref) survive route n
     globalThis.document = prevDocument;
   }
 });
+
+test("SEO metadata, sitemap timestamps, subpage breadcrumbs, and /llms.txt stay crawler-ready and clean", () => {
+  const entries = sitemap();
+  assert.equal(entries.length, 9);
+  for (const entry of entries) {
+    assert.ok(entry.lastModified instanceof Date, `${entry.url} must define lastModified`);
+    assert.ok(entry.changeFrequency, `${entry.url} must define changeFrequency`);
+    assert.equal(typeof entry.priority, "number", `${entry.url} must define priority`);
+  }
+
+  const layoutSrc = readRepoFile("src/app/layout.tsx");
+  const descMatch = layoutSrc.match(/description:\s*\r?\n\s*"([^"]+)"/);
+  assert.ok(descMatch, "layout.tsx must declare a homepage meta description");
+  assert.ok(
+    descMatch[1].length <= 160,
+    `Homepage meta description should be <= 160 chars for clean Google snippets (got ${descMatch[1].length})`,
+  );
+
+  const subpages = [
+    "src/app/founding-firms/page.tsx",
+    "src/app/hiring/page.tsx",
+    "src/app/coexistence/page.tsx",
+    "src/app/security/page.tsx",
+    "src/app/records-to-demand/page.tsx",
+    "src/app/conversation/page.tsx",
+    "src/app/privacy/page.tsx",
+  ];
+  for (const rel of subpages) {
+    const src = readRepoFile(rel);
+    assert.ok(
+      src.includes("buildPageMetadata("),
+      `${rel} must emit page-specific OpenGraph, Twitter, and canonical metadata via buildPageMetadata`,
+    );
+    assert.ok(
+      src.includes("buildBreadcrumbJsonLd(") && src.includes("application/ld+json"),
+      `${rel} must emit BreadcrumbList JSON-LD`,
+    );
+  }
+
+  const llmsTxt = readRepoFile("public/llms.txt");
+  assert.equal(llmsTxt.includes("\u2014"), false, "public/llms.txt must not contain em-dashes");
+  assert.equal(/work product|free-text|add-on|Catena OS|\/vs-/i.test(llmsTxt), false, "public/llms.txt must follow site hygiene rules and exclude unindexed drafts");
+  for (const url of entries.map((e) => e.url)) {
+    assert.ok(llmsTxt.includes(url), `public/llms.txt should reference public URL ${url}`);
+  }
+});

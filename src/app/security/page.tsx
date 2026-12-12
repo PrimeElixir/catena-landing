@@ -3,13 +3,19 @@ import Link from "next/link";
 import { RouteTelemetry, TrackedLink } from "@/components/RouteTelemetry";
 import { BOUNDARIES } from "@/data/boundaries";
 import { COMMERCIAL } from "@/data/commercial";
+import { buildBreadcrumbJsonLd, buildPageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildPageMetadata({
+  path: "/security",
   title: "Data Handling, Security, and Bar Governance",
   description:
     "How Catena handles client medical records, HIPAA and BAA obligations, tenant isolation, model training exclusions, and ABA Formal Op. 512 legal boundaries.",
-  alternates: { canonical: "/security" },
-};
+});
+
+const breadcrumbJsonLd = buildBreadcrumbJsonLd([
+  { name: "Home", path: "/" },
+  { name: "Security & Governance", path: "/security" },
+]);
 
 const PREWORK_GATES = [
   {
@@ -33,6 +39,10 @@ const PREWORK_GATES = [
 export default function SecurityPage() {
   return (
     <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
+      />
       <RouteTelemetry route="security" />
       <main id="main-content" tabIndex={-1}>
         <section className="hero-section subpage-hero">

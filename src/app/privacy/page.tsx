@@ -2,22 +2,28 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { RouteTelemetry } from "@/components/RouteTelemetry";
 import { CONTACT_EMAIL } from "@/lib/booking";
+import { buildBreadcrumbJsonLd, buildPageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildPageMetadata({
+  path: "/privacy",
   title: "Website Privacy and Mailer Attribution Notice",
   description:
     "Plain-language privacy disclosure covering what runs on catenaos.com today: first-party PostHog analytics, per-firm QR mailer attribution, Cal.com and Microsoft scheduling, Resend inquiry delivery, self-hosted fonts, and zero active advertising pixels.",
-  alternates: { canonical: "/privacy" },
-  openGraph: {
-    url: "/privacy",
-    title: "Catena Website Privacy",
-    images: [{ url: "/catena-social.png", width: 1200, height: 630 }],
-  },
-};
+  ogTitle: "Catena Website Privacy",
+});
+
+const breadcrumbJsonLd = buildBreadcrumbJsonLd([
+  { name: "Home", path: "/" },
+  { name: "Privacy", path: "/privacy" },
+]);
 
 export default function PrivacyPage() {
   return (
     <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
+      />
       <RouteTelemetry route="privacy" />
       <main id="main-content" tabIndex={-1}>
         <section className="hero-section">

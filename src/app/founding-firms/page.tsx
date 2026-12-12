@@ -3,13 +3,19 @@ import Link from "next/link";
 import { GapInventory } from "@/components/GapInventory";
 import { RouteTelemetry, TrackedLink } from "@/components/RouteTelemetry";
 import { COMMERCIAL } from "@/data/commercial";
+import { buildBreadcrumbJsonLd, buildPageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildPageMetadata({
+  path: "/founding-firms",
   title: "Founding Program | Start With Five Matters",
   description:
     "Start with five tort-state pre-suit matters at $1,000 fixed per matter (complete draft demand included) on 30/30/40 delivery-earned milestones with zero automatic renewal.",
-  alternates: { canonical: "/founding-firms" },
-};
+});
+
+const breadcrumbJsonLd = buildBreadcrumbJsonLd([
+  { name: "Home", path: "/" },
+  { name: "Founding Program", path: "/founding-firms" },
+]);
 
 export default function FoundingFirmsPage() {
   const b = COMMERCIAL.scopeBounds;
@@ -17,6 +23,10 @@ export default function FoundingFirmsPage() {
 
   return (
     <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
+      />
       <RouteTelemetry route="founding-cohort" />
       <main id="main-content" tabIndex={-1}>
         <section className="hero-section subpage-hero">
