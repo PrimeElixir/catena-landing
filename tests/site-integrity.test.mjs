@@ -383,12 +383,68 @@ test("Phase 2 subpages stay reconciled with homepage terminology, hygiene, and o
   assert.ok(securitySrc.includes("Start window agreed"));
 
   const foundingSrc = readRepoFile("src/app/founding-firms/page.tsx");
+  const commercialSrc = readRepoFile("src/data/commercial.ts");
   assert.ok(foundingSrc.includes('id="pricing"'));
+  assert.ok(foundingSrc.includes('id="commercial-terms"'));
   assert.ok(foundingSrc.includes("$1,000"));
   assert.ok(foundingSrc.includes("+$350"));
   assert.ok(foundingSrc.includes("30 / 30 / 40"));
   assert.ok(foundingSrc.includes("Catena carries"));
   assert.ok(foundingSrc.includes("Your firm exclusively"));
+  assert.ok(
+    foundingSrc.includes("Start with five matters at a fixed base fee of"),
+    "/founding-firms hero must state the fixed base fee headline",
+  );
+  assert.ok(
+    foundingSrc.includes("Catena opens the claim, follows up on treatment"),
+    "/founding-firms hero subcopy must state claim opening through demand prep",
+  );
+  assert.equal(
+    foundingSrc.includes("firstCallNote") ||
+      foundingSrc.includes("Have five candidate matters in mind"),
+    false,
+    "/founding-firms hero must not include the 'Have five candidate matters in mind' line beneath buttons",
+  );
+  assert.ok(
+    foundingSrc.includes("base)") && !foundingSrc.includes("total)"),
+    "/founding-firms pricing card must say '$5,000 base', never unqualified '$5,000 total'",
+  );
+  assert.ok(
+    foundingSrc.includes("View full commercial terms"),
+    "/founding-firms scope strip must link to #commercial-terms",
+  );
+  assert.ok(
+    foundingSrc.includes("Standard engagement.") &&
+      foundingSrc.includes("Optional Case Assessment.") &&
+      commercialSrc.includes(
+        "Claim opening and letters of representation are included either way.",
+      ),
+    "/founding-firms commercial terms must state the Standard engagement and Optional Case Assessment boundary",
+  );
+  for (const rel of [
+    "src/data/commercial.ts",
+    "src/app/founding-firms/page.tsx",
+    "src/app/hiring/page.tsx",
+    "src/components/ConversationDesk.tsx",
+    "src/data/sample-matters.ts",
+    "public/llms.txt",
+  ]) {
+    const src = readRepoFile(rel);
+    assert.equal(
+      /full stack|\$1,350|\$1,600|\$5,000 total\)/i.test(src),
+      false,
+      `${rel} must not contain 'full stack', combined $1,350/$1,600 offers, or unqualified '$5,000 total'`,
+    );
+  }
+  assert.ok(
+    commercialSrc.includes(
+      "Up to 5 providers · Up to 1,500 relevant pages · Up to 6 months",
+    ) &&
+      commercialSrc.includes("+$150 each, with firm notice") &&
+      commercialSrc.includes("Passed through at cost") &&
+      commercialSrc.includes("$167 per matter per month"),
+    "Shared commercial data must expose all four visible per-matter scope limits and extras",
+  );
 
   const conversationSrc = readRepoFile("src/components/ConversationDesk.tsx");
   assert.equal(
@@ -401,8 +457,22 @@ test("Phase 2 subpages stay reconciled with homepage terminology, hygiene, and o
     false,
     "/conversation should use price-free loiReadinessSummary",
   );
+  assert.equal(
+    /free pilot|one-file offer/i.test(conversationSrc),
+    false,
+    "/conversation must not include the free pilot or one-file offer sentence",
+  );
   assert.ok(conversationSrc.includes("/founding-firms#pricing"));
   assert.ok(conversationSrc.includes("View pricing and terms"));
+  assert.ok(
+    conversationSrc.includes(
+      "Considering the paid five-matter Founding Program? Have five active or backlogged pre-suit matters in mind. In 15 minutes we'll cover fit, scope, cost and timing. No client names, identifying details or files needed.",
+    ),
+  );
+  assert.ok(
+    conversationSrc.includes('? "Hosted on Microsoft Teams."'),
+    "/conversation five-matters scheduling heading must use only 'Hosted on Microsoft Teams.'",
+  );
   assert.ok(conversationSrc.includes("Consultant / Advisor"));
   assert.ok(conversationSrc.includes("Firm or organization"));
   assert.ok(

@@ -9,7 +9,7 @@ export const metadata: Metadata = buildPageMetadata({
   path: "/founding-firms",
   title: "Founding Program | Start With Five Matters",
   description:
-    "Start with five tort-state pre-suit matters at $1,000 fixed per matter (complete draft demand included) on 30/30/40 delivery-earned milestones with zero automatic renewal.",
+    "Start with five tort-state pre-suit matters at a fixed base fee of $1,000 each, from claim opening through attorney-ready demand preparation, on 30/30/40 delivery milestones with no automatic renewal.",
 });
 
 const breadcrumbJsonLd = buildBreadcrumbJsonLd([
@@ -30,127 +30,144 @@ export default function FoundingFirmsPage() {
       <RouteTelemetry route="founding-cohort" />
       <main id="main-content" tabIndex={-1}>
         <section className="hero-section subpage-hero">
-          <div className="container subpage-hero-grid">
-            <div className="hero-left">
-              <p className="hero-category">
-                Cohort 1 · Founding five-matter engagement
-              </p>
-              <h1>
-                Start with five matters at {COMMERCIAL.fixedBaseFeeFormatted}{" "}
-                fixed per matter.
-              </h1>
-              <p className="hero-subcopy">
-                Assign five active, backlogged, or turnover-impacted tort-state
-                pre-suit files. Each matter includes treatment continuity,
-                records and itemized-bill reconciliation, and a complete draft
-                demand in your firm&apos;s format (or a clean reconciled packet
-                for your own drafting tool), billed 30/30/40 on delivery with no
-                automatic renewal.
-              </p>
-              <div className="hero-cta-group">
-                <TrackedLink
-                  href="/conversation?intent=five-matters"
-                  className="btn-primary"
-                  ctaName="founding_discuss"
-                  eventName="walkthrough_cta_clicked"
-                >
-                  Discuss five matters
-                </TrackedLink>
-                <div className="subpage-inline-links">
+          <div className="container">
+            <div className="subpage-hero-grid">
+              <div className="hero-left">
+                <p className="hero-category">
+                  Cohort 1 · Founding five-matter engagement
+                </p>
+                <h1>
+                  Start with five matters at a fixed base fee of{" "}
+                  {COMMERCIAL.fixedBaseFeeFormatted} each.
+                </h1>
+                <p className="hero-subcopy">
+                  Catena opens the claim, follows up on treatment, retrieves
+                  records and reconciles itemized bills. We prepare a draft
+                  demand in your firm&apos;s format or a reconciled packet for
+                  your drafting tool.
+                </p>
+                <div className="hero-cta-group">
                   <TrackedLink
-                    href="/records-to-demand"
-                    className="text-link"
-                    ctaName="founding_inspect_brief"
-                    eventName="brief_inspection_clicked"
+                    href="/conversation?intent=five-matters"
+                    className="btn-primary"
+                    ctaName="founding_discuss"
+                    eventName="walkthrough_cta_clicked"
                   >
-                    Inspect a simulated demand package
+                    Discuss five matters
                   </TrackedLink>
-                  <span className="link-dot" aria-hidden="true">
-                    ·
-                  </span>
-                  <TrackedLink
-                    href="/conversation?intent=loi"
-                    className="text-link"
-                    ctaName="founding_loi"
-                    eventName="loi_cta_clicked"
-                  >
-                    Request 1-Page Founding LOI
-                  </TrackedLink>
+                  <div className="subpage-inline-links">
+                    <TrackedLink
+                      href="/records-to-demand"
+                      className="text-link"
+                      ctaName="founding_inspect_brief"
+                      eventName="brief_inspection_clicked"
+                    >
+                      Inspect a simulated demand package
+                    </TrackedLink>
+                    <span className="link-dot" aria-hidden="true">
+                      ·
+                    </span>
+                    <TrackedLink
+                      href="/conversation?intent=loi"
+                      className="text-link"
+                      ctaName="founding_loi"
+                      eventName="loi_cta_clicked"
+                    >
+                      Request 1-Page Founding LOI
+                    </TrackedLink>
+                  </div>
                 </div>
-                <p className="hero-reassurance">{COMMERCIAL.firstCallNote}</p>
+              </div>
+
+              <div className="subpage-terms-card">
+                <div className="subpage-terms-head" id="pricing">
+                  <h2>Cohort 1 pricing &amp; engagement terms</h2>
+                  <span>Paid founding batch · {b.renewalPolicy}</span>
+                </div>
+                <dl className="subpage-terms-list">
+                  <div className="subpage-term-row">
+                    <dt>Batch size &amp; scope</dt>
+                    <dd>
+                      <strong>
+                        {COMMERCIAL.foundingBatchCount} matters (
+                        {COMMERCIAL.foundingBatchTotalFormatted} base)
+                      </strong>
+                      <span>
+                        Tort-state pre-suit bodily injury · One claimant and one
+                        incident per matter
+                      </span>
+                    </dd>
+                  </div>
+                  <div className="subpage-term-row">
+                    <dt>Base fee</dt>
+                    <dd>
+                      <strong className="founding-fee-primary">
+                        {COMMERCIAL.fixedBaseFeeFormatted} per matter{" "}
+                        <span className="founding-fee-post">
+                          ({COMMERCIAL.postCohort1FeeFormatted} after Cohort
+                          {"\u00A0"}1)
+                        </span>
+                      </strong>
+                      <span>
+                        Claim opening through attorney-ready demand preparation
+                      </span>
+                    </dd>
+                  </div>
+                  <div className="subpage-term-row">
+                    <dt>Reorder protection</dt>
+                    <dd>
+                      <strong>
+                        {COMMERCIAL.reorderLockMonths}-month{" "}
+                        {COMMERCIAL.fixedBaseFeeFormatted} rate lock
+                      </strong>
+                      <span>Begins at first live matter admission</span>
+                    </dd>
+                  </div>
+                  <div className="subpage-term-row">
+                    <dt>Billing</dt>
+                    <dd>
+                      <strong>30 / 30 / 40 delivery milestones</strong>
+                      <span>
+                        Pay as each milestone is earned · No share of legal fees
+                      </span>
+                    </dd>
+                  </div>
+                  <div className="subpage-term-row">
+                    <dt>{COMMERCIAL.optionalUpstreamIntake.name}</dt>
+                    <dd>
+                      <strong>
+                        {
+                          COMMERCIAL.optionalUpstreamIntake
+                            .perAssessedMatterFormatted
+                        }
+                      </strong>
+                      <span>{COMMERCIAL.optionalUpstreamIntake.summary}</span>
+                    </dd>
+                  </div>
+                </dl>
+                <p className="subpage-terms-footnote">
+                  {COMMERCIAL.selectionTimingNote}
+                </p>
               </div>
             </div>
 
-            <div className="subpage-terms-card">
-              <div className="subpage-terms-head" id="pricing">
-                <h2>Cohort 1 pricing &amp; engagement terms</h2>
-                <span>Paid founding batch · No auto-renewal</span>
-              </div>
-              <dl className="subpage-terms-list">
-                <div className="subpage-term-row">
-                  <dt>Batch size &amp; scope</dt>
-                  <dd>
-                    <strong>
-                      {COMMERCIAL.foundingBatchCount} matters (
-                      {COMMERCIAL.foundingBatchTotalFormatted} total)
-                    </strong>
-                    <span>
-                      Tort-state pre-suit bodily injury · 1 claimant, 1 incident
-                    </span>
-                  </dd>
-                </div>
-                <div className="subpage-term-row">
-                  <dt>Base fee</dt>
-                  <dd>
-                    <strong>
-                      {COMMERCIAL.fixedBaseFeeFormatted} / matter (
-                      {COMMERCIAL.postCohort1FeeFormatted}
-                      {"\u00A0"}post{"\u2011"}Cohort{"\u00A0"}1)
-                    </strong>
-                    <span>
-                      Complete draft demand included, or clean reconciled packet
-                      for your drafting tool
-                    </span>
-                  </dd>
-                </div>
-                <div className="subpage-term-row">
-                  <dt>Reorder protection</dt>
-                  <dd>
-                    <strong>
-                      {COMMERCIAL.reorderLockMonths}-month{" "}
-                      {COMMERCIAL.fixedBaseFeeFormatted} rate lock
-                    </strong>
-                    <span>
-                      Runs for 12 months from first live matter admission
-                    </span>
-                  </dd>
-                </div>
-                <div className="subpage-term-row">
-                  <dt>Billing structure</dt>
-                  <dd>
-                    <strong>30 / 30 / 40 delivery milestones</strong>
-                    <span>
-                      Calendar time alone earns nothing · Pass-through copy fees
-                      at cost · No share of legal fees
-                    </span>
-                  </dd>
-                </div>
-                <div className="subpage-term-row">
-                  <dt>{COMMERCIAL.optionalUpstreamIntake.name}</dt>
-                  <dd>
-                    <strong>
-                      {COMMERCIAL.optionalUpstreamIntake.extraFeeFormatted} /
-                      matter
-                    </strong>
-                    <span>
-                      {COMMERCIAL.optionalUpstreamIntake.fullStackSummary}
-                    </span>
-                  </dd>
-                </div>
+            <div
+              className="hiring-terms-panel founding-scope-strip"
+              aria-label="Per-matter scope limits and additional charges"
+            >
+              <dl className="hiring-terms-grid founding-scope-grid">
+                {COMMERCIAL.scopeHighlights.map((item) => (
+                  <div key={item.label} className="hiring-term-item">
+                    <dt>{item.label}</dt>
+                    <dd>{item.value}</dd>
+                  </div>
+                ))}
               </dl>
-              <p className="subpage-terms-footnote">
-                {COMMERCIAL.selectionTimingNote}
-              </p>
+              <div className="hiring-terms-foot">
+                <a href="#commercial-terms" className="text-link">
+                  View full commercial terms ↓
+                </a>
+              </div>
             </div>
           </div>
         </section>
@@ -250,7 +267,7 @@ export default function FoundingFirmsPage() {
                 </table>
               </div>
 
-              <div className="subpage-disclosures">
+              <div className="subpage-disclosures" id="commercial-terms">
                 <h3>Commercial &amp; onboarding details</h3>
                 <p className="subpage-disclosures-lead">
                   Open any clause below for exact scope bounds, Month 6 rules,
@@ -284,10 +301,17 @@ export default function FoundingFirmsPage() {
                   </summary>
                   <div className="subpage-disclosure-body">
                     <p>
-                      <strong>Standard scope per matter:</strong>{" "}
-                      {b.matterType}; {b.claimants}, {b.incidents},{" "}
-                      {b.providersIncluded}, {b.pagesIncluded},{" "}
-                      {b.durationIncluded}. {b.renewalPolicy}.
+                      <strong>Standard engagement.</strong> The{" "}
+                      {COMMERCIAL.fixedBaseFeeFormatted} base fee includes claim
+                      opening, letters of representation, treatment follow-up,
+                      records and itemized-bill retrieval, reconciliation and
+                      attorney-ready demand preparation. Each matter covers one
+                      claimant and one incident, up to five providers, 1,500
+                      relevant pages and six months.
+                    </p>
+                    <p>
+                      <strong>Optional Case Assessment.</strong>{" "}
+                      {COMMERCIAL.optionalUpstreamIntake.note}
                     </p>
                     <p>
                       <strong>Extended scope bounds:</strong>{" "}
@@ -296,13 +320,6 @@ export default function FoundingFirmsPage() {
                     <p>
                       <strong>Copy fees and rework:</strong>{" "}
                       {b.passThroughFees} {b.reworkCost}
-                    </p>
-                    <p>
-                      <strong>
-                        {COMMERCIAL.optionalUpstreamIntake.name} (
-                        {COMMERCIAL.optionalUpstreamIntake.fee}):
-                      </strong>{" "}
-                      {COMMERCIAL.optionalUpstreamIntake.note}
                     </p>
                   </div>
                 </details>

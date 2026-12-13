@@ -138,12 +138,31 @@ export const COMMERCIAL = {
       "Provider retrieval and copy fees passed through at cost on line-item invoices.",
     reworkCost: "$0 for any rework caused by Catena.",
   },
+  scopeHighlights: [
+    {
+      label: "Included per matter",
+      value: "Up to 5 providers · Up to 1,500 relevant pages · Up to 6 months",
+    },
+    {
+      label: "Additional providers",
+      value: "+$150 each, with firm notice",
+    },
+    {
+      label: "Copy and retrieval fees",
+      value: "Passed through at cost",
+    },
+    {
+      label: "Optional continuation after month 6",
+      value: "$167 per matter per month",
+    },
+  ],
   optionalUpstreamIntake: {
     name: "Optional Case Assessment",
     extraFeeFormatted: "+$350",
-    fullStackSummary:
-      "$1,350 founding / $1,600 standard full stack (crash report, coverage, LORs, claim opening)",
-    fee: "+$350/matter · $1,350 founding / $1,600 standard full stack",
-    note: "Crash report retrieval, coverage verification, draft limitation deadlines, firm accept/decline screen, LORs, and claim-opening packets.",
+    perAssessedMatterFormatted: "+$350 per assessed matter",
+    summary:
+      "Crash reports, coverage checks, draft limitation dates and intake readiness",
+    fee: "+$350 per assessed matter",
+    note: "Firms may start earlier for an additional $350 per assessed matter. This covers crash reports, coverage checks, draft limitation dates and intake readiness. Claim opening and letters of representation are included either way.",
   },
 } as const;

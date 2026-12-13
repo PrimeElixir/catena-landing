@@ -1246,12 +1246,12 @@ export const MATTER_2048_LIFECYCLE = [
   {
     id: "intake",
     stepNumber: "01",
-    title: "Intake & Claim Opening",
-    laneLabel: "Optional upstream add-on",
+    title: "Case Assessment",
+    laneLabel: "Optional upstream",
     laneTone: "neutral" as const,
     description:
-      "Crash report retrieval, coverage verification, draft limitation deadlines, firm accept or decline screening, letters of representation, and claim-opening packets.",
-    cardHeadline: "Verified claim setup staged for attorney review",
+      "Crash reports, coverage checks, draft limitation dates and intake readiness. Claim opening and letters of representation are included in the standard engagement.",
+    cardHeadline: "Intake readiness staged for attorney review",
     fromNode: {
       meta: "04/09 · 17:18 EDT",
       title: "Redwood Valley EMS & collision intake logged",
@@ -1260,8 +1260,9 @@ export const MATTER_2048_LIFECYCLE = [
     },
     toNode: {
       meta: "04/10 · 09:10 EDT",
-      title: "Coverage verified · LOR & claim packet staged",
-      detail: "Routed to Kate Mercer for case acceptance and insurer notice.",
+      title: "Coverage & draft limitation dates staged",
+      detail:
+        "Routed to Kate Mercer for case acceptance; claim opening and letters of representation proceed on standard engagement.",
       tone: "verified" as const,
     },
   },
