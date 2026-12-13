@@ -7667,3 +7667,346 @@ body {
     animation: none;
   }
 }
+
+/* ============================================================================
+   Release 2 · Priority 2: Founding Program Milestone Strip & 3x3 Responsibilities
+   (Founding-only variant; /hiring .milestone-grid-3 stays untouched)
+   ============================================================================ */
+.founding-milestone-panel {
+  background: var(--bg-obsidian);
+  color: var(--ink-on-dark);
+  border-radius: 14px;
+  padding: 28px 32px;
+  border: 1px solid var(--border-obsidian);
+}
+
+.founding-milestone-kicker {
+  margin: 0;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #5EEAD4;
+}
+
+.founding-milestone-panel h2 {
+  margin: 10px 0 0;
+  font-family: var(--font-serif);
+  font-size: clamp(1.625rem, 2.8vw, 2.125rem);
+  font-weight: 400;
+  letter-spacing: -0.025em;
+  color: #FFFFFF;
+  line-height: 1.18;
+}
+
+.founding-milestone-strip {
+  list-style: none;
+  margin: 22px 0 18px;
+  padding: 0;
+  display: grid;
+  grid-template-columns: 3fr 3fr 4fr;
+  gap: 10px;
+}
+
+.founding-milestone-stage {
+  min-width: 0;
+  padding: 14px 16px 0 0;
+  border-top: 5px solid #818CF8;
+}
+
+.founding-milestone-stage.is-final {
+  border-top-color: #5EEAD4;
+}
+
+.founding-stage-value {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  font-variant-numeric: tabular-nums;
+}
+
+.founding-stage-value strong {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: #FFFFFF;
+}
+
+.founding-stage-value span {
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: #C7D2FE;
+}
+
+.founding-milestone-stage.is-final .founding-stage-value span {
+  color: #99F6E4;
+}
+
+.founding-milestone-stage h3 {
+  margin: 6px 0 0;
+  font-size: 1rem;
+  font-weight: 700;
+  color: #FFFFFF;
+  line-height: 1.35;
+}
+
+.founding-stage-timing {
+  margin: 5px 0 0;
+  font-size: 0.875rem;
+  color: var(--ink-on-dark-muted);
+  line-height: 1.45;
+}
+
+.founding-milestone-foot {
+  border-top: 1px solid var(--border-obsidian);
+  padding-top: 16px;
+  display: grid;
+  gap: 12px;
+}
+
+.founding-milestone-rule {
+  margin: 0;
+  font-size: 0.9375rem;
+  color: var(--ink-on-dark-muted);
+  line-height: 1.5;
+}
+
+.founding-milestone-rule strong {
+  color: #FFFFFF;
+}
+
+.founding-milestone-details {
+  border: 1px solid var(--border-obsidian);
+  border-radius: 10px;
+  background: var(--bg-obsidian-raised);
+}
+
+.founding-milestone-details summary {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  padding: 10px 16px;
+  cursor: pointer;
+  list-style: none;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #E2E8F0;
+}
+
+.founding-milestone-details summary::-webkit-details-marker {
+  display: none;
+}
+
+.founding-milestone-details summary:focus-visible,
+.founding-draft-details summary:focus-visible {
+  outline: 2px solid var(--accent-dark-surface);
+  outline-offset: 2px;
+  border-radius: 8px;
+}
+
+.founding-milestone-details[open] summary .topic-chevron,
+.founding-draft-details[open] summary .topic-chevron {
+  transform: rotate(180deg);
+}
+
+.founding-milestone-details-body {
+  padding: 4px 16px 16px;
+  border-top: 1px solid var(--border-obsidian);
+}
+
+.founding-milestone-cond-list {
+  margin: 12px 0 0;
+  display: grid;
+  gap: 12px;
+}
+
+.founding-milestone-cond dt {
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: #FFFFFF;
+  font-variant-numeric: tabular-nums;
+}
+
+.founding-milestone-cond dd {
+  margin: 4px 0 0;
+  font-size: 0.875rem;
+  color: var(--ink-on-dark-muted);
+  line-height: 1.5;
+}
+
+.founding-milestone-cond dd p {
+  margin: 0;
+}
+
+.founding-cond-note {
+  margin-top: 4px !important;
+  color: #99F6E4;
+  font-weight: 600;
+}
+
+.founding-cond-invoicing {
+  margin: 14px 0 0;
+  padding-top: 12px;
+  border-top: 1px solid var(--border-obsidian);
+  font-size: 0.84rem;
+  color: var(--ink-on-dark-muted);
+}
+
+/* 3x3 Responsibilities Split */
+.founding-resp-split {
+  margin-top: 1.75rem;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 28px;
+}
+
+.founding-resp-col {
+  min-width: 0;
+  background: #FFFFFF;
+  border: 1px solid var(--border-hairline);
+  border-radius: 12px;
+  padding: 24px 26px;
+}
+
+.founding-resp-col h3 {
+  margin: 0;
+  font-size: 1.125rem;
+  font-weight: 700;
+  padding-bottom: 12px;
+  border-bottom: 2px solid var(--status-verified);
+  color: var(--status-verified);
+}
+
+.founding-resp-col.is-firm h3 {
+  color: var(--accent);
+  border-bottom-color: var(--accent);
+}
+
+.founding-resp-list {
+  margin: 14px 0 0;
+  display: grid;
+  gap: 14px;
+}
+
+.founding-resp-item dt {
+  font-size: 0.96rem;
+  font-weight: 700;
+  color: var(--ink-primary);
+}
+
+.founding-resp-item dd {
+  margin: 4px 0 0;
+  font-size: 0.9375rem;
+  color: var(--ink-secondary);
+  line-height: 1.52;
+}
+
+.founding-draft-details {
+  margin-top: 18px;
+  border-top: 1px solid var(--border-hairline);
+}
+
+.founding-draft-details summary {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+  padding: 10px 0;
+  cursor: pointer;
+  list-style: none;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--accent);
+}
+
+.founding-draft-details summary::-webkit-details-marker {
+  display: none;
+}
+
+.founding-draft-details-body {
+  padding: 6px 0 4px;
+}
+
+.founding-deliverables-list {
+  margin: 0;
+  padding-left: 1.25rem;
+  display: grid;
+  gap: 8px;
+  font-size: 0.9rem;
+  color: var(--ink-secondary);
+  line-height: 1.5;
+}
+
+.founding-deliverables-list strong {
+  color: var(--ink-primary);
+}
+
+.founding-draft-alt {
+  margin: 12px 0 0;
+  font-size: 0.875rem;
+  color: var(--ink-secondary);
+  line-height: 1.5;
+}
+
+.founding-draft-link-row {
+  margin: 10px 0 0;
+  font-size: 0.9rem;
+}
+
+@media (max-width: 880px) {
+  .founding-milestone-strip {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
+  .founding-milestone-stage {
+    padding: 0 0 0 16px;
+    border-top: 0;
+    border-left: 4px solid #818CF8;
+  }
+
+  .founding-milestone-stage.is-final {
+    border-left-color: #5EEAD4;
+  }
+
+  .founding-resp-split {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+}
+
+@media (max-width: 640px) {
+  .founding-milestone-panel {
+    padding: 20px 16px;
+  }
+
+  .founding-stage-value strong {
+    font-size: 1.25rem;
+  }
+
+  .founding-resp-col {
+    padding: 18px 16px;
+  }
+}
+
+@media print {
+  .founding-milestone-panel,
+  .founding-milestone-panel h2,
+  .founding-milestone-kicker,
+  .founding-stage-value strong,
+  .founding-stage-value span,
+  .founding-milestone-stage h3,
+  .founding-stage-timing,
+  .founding-milestone-rule,
+  .founding-milestone-rule strong,
+  .founding-milestone-details,
+  .founding-milestone-details summary,
+  .founding-milestone-cond dt,
+  .founding-milestone-cond dd {
+    background: #FFFFFF !important;
+    color: #0A2540 !important;
+    border-color: #CBD5E1 !important;
+  }
+}

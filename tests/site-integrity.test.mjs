@@ -389,7 +389,7 @@ test("Phase 2 subpages stay reconciled with homepage terminology, hygiene, and o
   assert.ok(foundingSrc.includes("$1,000"));
   assert.ok(foundingSrc.includes("+$350"));
   assert.ok(foundingSrc.includes("30 / 30 / 40"));
-  assert.ok(foundingSrc.includes("Catena carries"));
+  assert.ok(foundingSrc.includes("Catena handles"));
   assert.ok(foundingSrc.includes("Your firm exclusively"));
   assert.ok(
     foundingSrc.includes("Start with five matters at a fixed base fee of"),
@@ -667,4 +667,45 @@ test("SEO metadata, sitemap timestamps, subpage breadcrumbs, and /llms.txt stay 
   for (const url of entries.map((e) => e.url)) {
     assert.ok(llmsTxt.includes(url), `public/llms.txt should reference public URL ${url}`);
   }
+});
+
+test("Release 2 Priority 2: Founding Program uses 30/30/40 proportional strip and 3x3 responsibilities while keeping /hiring untouched", () => {
+  const foundingSrc = readRepoFile("src/app/founding-firms/page.tsx");
+  const hiringSrc = readRepoFile("src/app/hiring/page.tsx");
+
+  assert.ok(foundingSrc.includes("founding-milestone-strip"));
+  assert.equal(
+    foundingSrc.includes("milestone-grid-3"),
+    false,
+    "/founding-firms should replace milestone-grid-3 cards with the Founding-only 30/30/40 strip",
+  );
+  assert.ok(
+    hiringSrc.includes("milestone-grid-3"),
+    "/hiring must retain its existing milestone-grid-3 card layout untouched",
+  );
+  assert.equal(
+    (foundingSrc.match(/Calendar time alone earns nothing/g) || []).length,
+    1,
+    "/founding-firms should display 'Calendar time alone earns nothing' once",
+  );
+  assert.ok(
+    foundingSrc.includes("See full milestone deliverables and conditions"),
+    "/founding-firms must retain full approved milestone conditions in accessible details",
+  );
+  assert.ok(
+    foundingSrc.includes("Claim opening and treatment follow-up") &&
+      foundingSrc.includes("Records and bills") &&
+      foundingSrc.includes("Demand preparation") &&
+      foundingSrc.includes("See what comes with the draft"),
+    "/founding-firms must use the 3x3 responsibilities split with one 'See what comes with the draft' disclosure",
+  );
+  assert.ok(
+    foundingSrc.includes("d.attorneyStoppingPoints"),
+    "/founding-firms must preserve existing approved firm-side entries without inferring rules from HTML study",
+  );
+  assert.equal(
+    /Full width|Phone · 390px/i.test(foundingSrc),
+    false,
+    "Preview width controls from layout study must not appear in site code",
+  );
 });
