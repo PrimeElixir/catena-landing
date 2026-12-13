@@ -17,6 +17,24 @@ const breadcrumbJsonLd = buildBreadcrumbJsonLd([
   { name: "Founding Program", path: "/founding-firms" },
 ]);
 
+const FOUNDING_CATENA_RESPONSIBILITIES = [
+  {
+    title: "Claim opening and treatment follow-up",
+    detail:
+      "Letters of representation, check-ins and gap tracking under your firm's rules.",
+  },
+  {
+    title: "Records and bills",
+    detail:
+      "We follow up with providers, obtain itemized bills and check charges against clinical notes.",
+  },
+  {
+    title: "Demand preparation",
+    detail:
+      "A cited draft in your format or a reconciled packet for your drafting tool.",
+  },
+] as const;
+
 export default function FoundingFirmsPage() {
   const b = COMMERCIAL.scopeBounds;
   const d = COMMERCIAL.demandPackageDeliverable;
@@ -172,34 +190,72 @@ export default function FoundingFirmsPage() {
           </div>
         </section>
 
-        {/* Visual 30/30/40 Milestones + Drafting Offset + Disclosures */}
+        {/* Visual 30/30/40 Milestones Strip (Founding-only) + Drafting Offset + Disclosures */}
         <section className="band-paper-alt">
           <div className="container">
-            <div className="subpage-band-head">
-              <h2>Earned across 30 / 30 / 40 verified milestones</h2>
-              <p>
-                Calendar time alone earns nothing. Milestones clear only when
-                verified deliverables arrive, with any Catena-caused rework at
-                $0 and ABA Formal Op. 512 / Texas Op. 706 line-item invoicing.
+            <div
+              className="founding-milestone-panel"
+              aria-label="30 / 30 / 40 per-matter milestone billing"
+            >
+              <p className="founding-milestone-kicker">
+                Milestone billing · 30 / 30 / 40 per matter
               </p>
-            </div>
+              <h2>What earns each payment?</h2>
 
-            <div className="milestone-grid-3">
-              {COMMERCIAL.milestones.map((m, idx) => (
-                <article
-                  key={m.index}
-                  className={`milestone-card ${idx === 2 ? "is-final" : ""}`}
-                >
-                  <div className="milestone-top">
-                    <span className="milestone-share">{m.share}</span>
-                    <span className="milestone-amount">{m.amount}</span>
+              <ol className="founding-milestone-strip">
+                {COMMERCIAL.milestones.map((m, idx) => (
+                  <li
+                    key={m.index}
+                    className={`founding-milestone-stage ${idx === 2 ? "is-final" : ""}`}
+                  >
+                    <div className="founding-stage-value">
+                      <strong>{m.amount}</strong>
+                      <span>{m.share}</span>
+                    </div>
+                    <h3>{m.title}</h3>
+                    {idx === 0 && (
+                      <p className="founding-stage-timing">{m.timing}</p>
+                    )}
+                  </li>
+                ))}
+              </ol>
+
+              <div className="founding-milestone-foot">
+                <p className="founding-milestone-rule">
+                  <strong>Calendar time alone earns nothing.</strong>{" "}
+                  <span>
+                    Segment widths represent per-matter fee share, not elapsed
+                    time.
+                  </span>
+                </p>
+
+                <details className="founding-milestone-details">
+                  <summary>
+                    <span>See full milestone deliverables and conditions</span>
+                    <span className="topic-chevron" aria-hidden="true" />
+                  </summary>
+                  <div className="founding-milestone-details-body">
+                    <dl className="founding-milestone-cond-list">
+                      {COMMERCIAL.milestones.map((m) => (
+                        <div key={m.index} className="founding-milestone-cond">
+                          <dt>
+                            {m.amount} ({m.share}) · {m.title}
+                            {m.index === 1 ? ` · ${m.timing}` : ""}
+                          </dt>
+                          <dd>
+                            <p>{m.deliverable}</p>
+                            <p className="founding-cond-note">{m.rule}</p>
+                          </dd>
+                        </div>
+                      ))}
+                    </dl>
+                    <p className="founding-cond-invoicing">
+                      {b.reworkCost} Line-item invoicing aligns with ABA Formal
+                      Op. 512 and Texas Op. 706 with no share of legal fees.
+                    </p>
                   </div>
-                  <h3>{m.title}</h3>
-                  <p className="milestone-timing">{m.timing}</p>
-                  <p className="milestone-body">{m.deliverable}</p>
-                  <p className="milestone-rule">{m.rule}</p>
-                </article>
-              ))}
+                </details>
+              </div>
             </div>
 
             <div className="subpage-split-offset">
@@ -376,48 +432,70 @@ export default function FoundingFirmsPage() {
           </div>
         </section>
 
-        {/* Navy Anchor Band: Catena carries vs. Your firm exclusively */}
-        <section className="band-obsidian">
+        {/* Responsibilities: 3x3 Split (Catena handles vs. Your firm exclusively) */}
+        <section className="band-paper-alt founding-responsibilities-band">
           <div className="container">
-            <div className="subpage-band-head is-dark">
-              <h2>What is included in the $1,000 fixed base vs. where Catena stops</h2>
-              <p>{d.canonicalSummary}</p>
+            <div className="subpage-band-head">
+              <p className="hero-category">Responsibilities</p>
+              <h2>Who handles what?</h2>
             </div>
 
-            <div className="ownership-split-2">
-              <div className="ownership-col ownership-col-catena">
-                <div className="ownership-col-label">
-                  Catena carries · Included in $1,000 fixed base
-                </div>
-                <ul className="ownership-list">
-                  {d.components.map((c) => (
-                    <li key={c.title}>
-                      <strong>{c.title}</strong>
-                      <span>{c.detail}</span>
-                    </li>
+            <div className="founding-resp-split">
+              <article className="founding-resp-col is-catena">
+                <h3>Catena handles</h3>
+                <dl className="founding-resp-list">
+                  {FOUNDING_CATENA_RESPONSIBILITIES.map((item) => (
+                    <div key={item.title} className="founding-resp-item">
+                      <dt>{item.title}</dt>
+                      <dd>{item.detail}</dd>
+                    </div>
                   ))}
-                </ul>
-                <p className="ownership-footnote">
-                  {d.draftingToolAlternative}
-                </p>
-              </div>
+                </dl>
 
-              <div className="ownership-col ownership-col-firm">
-                <div className="ownership-col-label">
-                  Your firm exclusively · Attorney-owned advocacy
-                </div>
-                <ul className="ownership-list">
+                <details className="founding-draft-details">
+                  <summary>
+                    <span>See what comes with the draft</span>
+                    <span className="topic-chevron" aria-hidden="true" />
+                  </summary>
+                  <div className="founding-draft-details-body">
+                    <ol className="founding-deliverables-list">
+                      {d.components.map((c) => (
+                        <li key={c.title}>
+                          <strong>{c.title}:</strong> {c.detail}
+                        </li>
+                      ))}
+                    </ol>
+                    <p className="founding-draft-alt">
+                      {d.draftingToolAlternative}
+                    </p>
+                    <p className="founding-draft-link-row">
+                      <TrackedLink
+                        href="/records-to-demand"
+                        className="text-link"
+                        ctaName="founding_draft_details_inspect"
+                        eventName="brief_inspection_clicked"
+                      >
+                        Inspect simulated Matter #2048 deliverables &rarr;
+                      </TrackedLink>
+                    </p>
+                  </div>
+                </details>
+              </article>
+
+              <article className="founding-resp-col is-firm">
+                <h3>Your firm exclusively</h3>
+                <dl className="founding-resp-list">
                   {d.attorneyStoppingPoints.map((p) => (
-                    <li key={p.title}>
-                      <strong>{p.title}</strong>
-                      <span>{p.detail}</span>
-                    </li>
+                    <div key={p.title} className="founding-resp-item">
+                      <dt>{p.title}</dt>
+                      <dd>{p.detail}</dd>
+                    </div>
                   ))}
-                </ul>
-              </div>
+                </dl>
+              </article>
             </div>
 
-            <div className="subpage-dark-cta-row">
+            <div className="subpage-light-cta-row">
               <TrackedLink
                 href="/conversation?intent=loi"
                 className="btn-primary"
@@ -428,13 +506,13 @@ export default function FoundingFirmsPage() {
               </TrackedLink>
               <TrackedLink
                 href="/records-to-demand"
-                className="text-link-on-dark"
+                className="text-link"
                 ctaName="founding_bottom_inspect"
                 eventName="brief_inspection_clicked"
               >
                 Inspect a simulated demand package
               </TrackedLink>
-              <Link href="/demo/catenamonday" className="text-link-on-dark">
+              <Link href="/demo/catenamonday" className="text-link">
                 Watch 3-min walkthrough: Ninety seconds on Monday
               </Link>
             </div>
