@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { RouteTelemetry, TrackedLink } from "@/components/RouteTelemetry";
-import { BOUNDARIES } from "@/data/boundaries";
 import { COMMERCIAL } from "@/data/commercial";
 import { buildBreadcrumbJsonLd, buildPageMetadata } from "@/lib/seo";
 
@@ -78,60 +77,169 @@ export default function SecurityPage() {
         <section className="band-paper-alt">
           <div className="container">
             <div className="subpage-band-head">
-              <h2>Three structural isolation guarantees</h2>
+              <h2>Controls, boundaries, and what you can inspect</h2>
               <p>
-                Built for plaintiff medical records, strict firm boundaries, and
-                clean revocation on handover.
+                Every control below separates what Catena covers, where limits
+                apply, and what is directly inspectable today versus executed
+                before live File 1 admission.
               </p>
             </div>
 
-            <div className="ownership-grid-3-light">
-              <article className="ownership-card-light is-catena">
-                <span className="ownership-card-eyebrow">
-                  Isolated Tenant Storage
-                </span>
-                <h3>Firm records never cross tenant boundaries</h3>
-                <p>
-                  Each law firm&apos;s medical scans, correspondence, billing
-                  ledgers, and operating preferences stay isolated per firm.
-                </p>
-              </article>
+            <div className="security-matrix-wrap">
+              <table
+                className="security-matrix-table"
+                aria-label="Security, data handling, invoicing, and access controls"
+              >
+                <thead>
+                  <tr>
+                    <th scope="col">Control</th>
+                    <th scope="col">What it covers</th>
+                    <th scope="col">Limits &amp; boundaries</th>
+                    <th scope="col">What you can inspect today</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <th scope="row" data-label="Control">
+                      <span className="sec-row-eyebrow">Data isolation</span>
+                      <strong>Firm data separation &amp; HIPAA handling</strong>
+                    </th>
+                    <td data-label="What it covers">
+                      Each law firm&apos;s medical scans, billing ledgers,
+                      correspondence, and Firm Policy Card rules stay separated
+                      per firm. HIPAA Business Associate obligations govern live
+                      protected health information once executed.
+                    </td>
+                    <td data-label="Limits &amp; boundaries">
+                      No live client files are admitted until the MSA, HIPAA
+                      BAA, Firm Policy Card, written start window, and
+                      Catena&apos;s pre-launch privacy, TCPA, discoverability,
+                      and E&amp;O controls are complete. Catena does not claim
+                      third-party SOC 2 or HITRUST certification today.
+                    </td>
+                    <td data-label="What you can inspect today">
+                      Public{" "}
+                      <Link href="/privacy" className="text-link">
+                        Website Privacy Notice
+                      </Link>{" "}
+                      (website telemetry, fonts, and inquiry handling). Written
+                      BAA, MSA, and isolation review is handled directly by{" "}
+                      <Link
+                        href="/conversation?intent=security"
+                        className="text-link"
+                      >
+                        founder inquiry
+                      </Link>{" "}
+                      (no standalone downloadable BAA template or architecture
+                      sheet is published on this site).
+                    </td>
+                  </tr>
 
-              <article className="ownership-card-light is-catena">
-                <span className="ownership-card-eyebrow">
-                  Zero Public Model Training
-                </span>
-                <h3>No public AI training on client files</h3>
-                <p>
-                  Protected health information, demand narratives, and medical
-                  records are never retained or used to train public models.
-                </p>
-              </article>
+                  <tr>
+                    <th scope="row" data-label="Control">
+                      <span className="sec-row-eyebrow">AI &amp; authority</span>
+                      <strong>AI use &amp; attorney approval</strong>
+                    </th>
+                    <td data-label="What it covers">
+                      Protected health information, firm records, and draft
+                      materials are never retained or used to train public AI
+                      models. No one from Catena ever calls clients, gives legal
+                      advice, sets demand figures, or negotiates with insurers.
+                    </td>
+                    <td data-label="Limits &amp; boundaries">
+                      Catena prepares evidence-cited drafts and runs operational
+                      follow-ups under firm rules; licensed attorneys retain
+                      legal judgment, final edits, and release authority.
+                      Simulated web examples and sample packets illustrate
+                      workflow format only and do not substantiate production
+                      controls.
+                    </td>
+                    <td data-label="What you can inspect today">
+                      Outward-vs-internal separation in the simulated{" "}
+                      <Link href="/records-to-demand" className="text-link">
+                        Records-to-Demand brief
+                      </Link>{" "}
+                      (Part I draft vs. Part II audit notes); live supervision
+                      boundaries are fixed in your written Firm Policy Card
+                      before File 1.
+                    </td>
+                  </tr>
 
-              <article className="ownership-card-light is-firm">
-                <span className="ownership-card-eyebrow">
-                  Attorney Authority Lock
-                </span>
-                <h3>Legal judgment never leaves your firm</h3>
-                <p>
-                  Catena never sets demand figures, advises clients, places
-                  client phone calls, or negotiates with insurance carriers.
-                </p>
-              </article>
-            </div>
+                  <tr>
+                    <th scope="row" data-label="Control">
+                      <span className="sec-row-eyebrow">Bar ethics</span>
+                      <strong>Fees, invoicing &amp; bar hygiene</strong>
+                    </th>
+                    <td data-label="What it covers">
+                      Flat per-matter operating fees with no share of legal fees
+                      (zero Rule 5.04 fee-splitting), pre-approved provider
+                      retrieval and copy fees passed through at cost, and clean
+                      line-item matter invoices structured for ABA Formal Op.
+                      512 and Texas Ethics Op. 706 review.
+                    </td>
+                    <td data-label="Limits &amp; boundaries">
+                      Catena never advises a firm to bill clients for
+                      Catena&apos;s fees; the firm and its ethics counsel decide
+                      overhead versus disclosed disbursement classification. No
+                      standalone sample invoice specification file is published
+                      today.
+                    </td>
+                    <td data-label="What you can inspect today">
+                      Published{" "}
+                      <Link
+                        href="/founding-firms#pricing"
+                        className="text-link"
+                      >
+                        Founding Program pricing and terms
+                      </Link>{" "}
+                      and the non-binding{" "}
+                      <Link
+                        href="/conversation?intent=loi"
+                        className="text-link"
+                      >
+                        1-Page Founding LOI
+                      </Link>{" "}
+                      requested by email (creates no payment obligation; binding
+                      terms sit in the definitive MSA).
+                    </td>
+                  </tr>
 
-            <div className="subpage-section-spacer">
-              <div className="subpage-band-head">
-                <h2>Core technical and ethical controls</h2>
-              </div>
-              <div className="controls-grid-2">
-                {BOUNDARIES.securityAndBarEthics.map((item) => (
-                  <article key={item.label} className="control-card">
-                    <h3>{item.label}</h3>
-                    <p>{item.detail}</p>
-                  </article>
-                ))}
-              </div>
+                  <tr>
+                    <th scope="row" data-label="Control">
+                      <span className="sec-row-eyebrow">Access lifecycle</span>
+                      <strong>System access, audit trail &amp; revocation</strong>
+                    </th>
+                    <td data-label="What it covers">
+                      Access scoped strictly to delegated matters, portable
+                      folder returns alongside Clio, Filevine, Litify,
+                      SmartAdvocate, CASEpeer, Neos, or shared folders,
+                      timestamped retrieval and approval records, and clean
+                      credential revocation upon completion or cancellation.
+                    </td>
+                    <td data-label="Limits &amp; boundaries">
+                      Direct CMS connectors are scoped with founding firms
+                      before go-live rather than assumed turnkey. Unassigned
+                      client files and firm-wide accounting remain outside
+                      scope.
+                    </td>
+                    <td data-label="What you can inspect today">
+                      Operational handoff, audit-trail, and revocation
+                      disclosures below, plus{" "}
+                      <Link href="/coexistence" className="text-link">
+                        CMS Coexistence
+                      </Link>{" "}
+                      workflow boundaries and founder technical review by{" "}
+                      <Link
+                        href="/conversation?intent=security"
+                        className="text-link"
+                      >
+                        written inquiry
+                      </Link>
+                      .
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
             </div>
 
             <div className="subpage-section-spacer">
@@ -222,11 +330,14 @@ export default function SecurityPage() {
               </p>
             </div>
             <div className="subpage-terms-card">
-              <h3>Obtain current security materials and BAA summary</h3>
+              <h3>Request a pre-admission security &amp; governance review</h3>
               <p className="subpage-card-copy">
-                Reviewing partners and firm counsel can request our current BAA
-                template, tenant isolation architecture sheet, and CMS workflow
-                checklist directly before scheduling a live call.
+                Reviewing partners, firm counsel, and IT leads can send a
+                written inquiry to {COMMERCIAL.contractingParty} to discuss
+                HIPAA BAA readiness, tenant isolation design, and File 1 handoff
+                scope directly with founder Brian McLeod before any live files
+                move. Inquiries are answered by email (no automated file
+                download or meeting required).
               </p>
               <div className="subpage-light-cta-row">
                 <TrackedLink
@@ -235,7 +346,7 @@ export default function SecurityPage() {
                   ctaName="sec_packet"
                   eventName="security_packet_cta_clicked"
                 >
-                  Request Security &amp; BAA Packet
+                  Request security &amp; BAA review
                 </TrackedLink>
                 <Link href="/privacy" className="text-link">
                   Website Privacy Notice

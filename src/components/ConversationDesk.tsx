@@ -42,7 +42,7 @@ const INTENTS: Record<IntentKey, IntentSpec> = {
     tabLabel: "Discuss five matters",
     headline: "Discuss five candidate matters",
     subcopy:
-      "For firms evaluating the paid five-matter Founding Program. Think about five possible active or backlogged pre-suit matters in general terms so we can discuss fit, scope, cost, and timing. No client names, identifying details, or case files belong in this form. The simulated walkthrough creates no free pilot or one-file offer.",
+      "Considering the paid five-matter Founding Program? Have five active or backlogged pre-suit matters in mind. In 15 minutes we'll cover fit, scope, cost and timing. No client names, identifying details or files needed.",
     formHeading: "Send five-matter inquiry by email",
     submitLabel: "Submit five-matter inquiry",
     optionLabel: "Discuss five candidate pre-lit matters",
@@ -462,7 +462,7 @@ export function ConversationDesk() {
         {cfg.formFirst
           ? "No meeting is required to request this document. If helpful after reading, choose a 15-minute walkthrough below."
           : currentIntent === "five-matters"
-            ? "Hosted on Microsoft Teams. Review fit, scope, timing, and how published Founding Program terms apply to five candidate matters. No client names or files needed."
+            ? "Hosted on Microsoft Teams."
             : "Hosted on Microsoft Teams. Walk through one simulated file with Brian McLeod. No preparation, client details, or case files needed."}
       </p>
 

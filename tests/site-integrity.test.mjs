@@ -14,6 +14,7 @@ import {
   HIRING_CARD_FILES,
   HIRING_FIVE_FILES,
   MATTER_2048_AUGUST_28_BRIDGE,
+  MATTER_2048_CLAIM_TRACES,
   MATTER_2048_PROOF,
   MATTER_2048_TOTALS,
   MONDAY_MEMO,
@@ -383,12 +384,68 @@ test("Phase 2 subpages stay reconciled with homepage terminology, hygiene, and o
   assert.ok(securitySrc.includes("Start window agreed"));
 
   const foundingSrc = readRepoFile("src/app/founding-firms/page.tsx");
+  const commercialSrc = readRepoFile("src/data/commercial.ts");
   assert.ok(foundingSrc.includes('id="pricing"'));
+  assert.ok(foundingSrc.includes('id="commercial-terms"'));
   assert.ok(foundingSrc.includes("$1,000"));
   assert.ok(foundingSrc.includes("+$350"));
   assert.ok(foundingSrc.includes("30 / 30 / 40"));
-  assert.ok(foundingSrc.includes("Catena carries"));
+  assert.ok(foundingSrc.includes("Catena handles"));
   assert.ok(foundingSrc.includes("Your firm exclusively"));
+  assert.ok(
+    foundingSrc.includes("Start with five matters at a fixed base fee of"),
+    "/founding-firms hero must state the fixed base fee headline",
+  );
+  assert.ok(
+    foundingSrc.includes("Catena opens the claim, follows up on treatment"),
+    "/founding-firms hero subcopy must state claim opening through demand prep",
+  );
+  assert.equal(
+    foundingSrc.includes("firstCallNote") ||
+      foundingSrc.includes("Have five candidate matters in mind"),
+    false,
+    "/founding-firms hero must not include the 'Have five candidate matters in mind' line beneath buttons",
+  );
+  assert.ok(
+    foundingSrc.includes("base)") && !foundingSrc.includes("total)"),
+    "/founding-firms pricing card must say '$5,000 base', never unqualified '$5,000 total'",
+  );
+  assert.ok(
+    foundingSrc.includes("View full commercial terms"),
+    "/founding-firms scope strip must link to #commercial-terms",
+  );
+  assert.ok(
+    foundingSrc.includes("Standard engagement.") &&
+      foundingSrc.includes("Optional Case Assessment.") &&
+      commercialSrc.includes(
+        "Claim opening and letters of representation are included either way.",
+      ),
+    "/founding-firms commercial terms must state the Standard engagement and Optional Case Assessment boundary",
+  );
+  for (const rel of [
+    "src/data/commercial.ts",
+    "src/app/founding-firms/page.tsx",
+    "src/app/hiring/page.tsx",
+    "src/components/ConversationDesk.tsx",
+    "src/data/sample-matters.ts",
+    "public/llms.txt",
+  ]) {
+    const src = readRepoFile(rel);
+    assert.equal(
+      /full stack|\$1,350|\$1,600|\$5,000 total\)/i.test(src),
+      false,
+      `${rel} must not contain 'full stack', combined $1,350/$1,600 offers, or unqualified '$5,000 total'`,
+    );
+  }
+  assert.ok(
+    commercialSrc.includes(
+      "Up to 5 providers · Up to 1,500 relevant pages · Up to 6 months",
+    ) &&
+      commercialSrc.includes("+$150 each, with firm notice") &&
+      commercialSrc.includes("Passed through at cost") &&
+      commercialSrc.includes("$167 per matter per month"),
+    "Shared commercial data must expose all four visible per-matter scope limits and extras",
+  );
 
   const conversationSrc = readRepoFile("src/components/ConversationDesk.tsx");
   assert.equal(
@@ -401,8 +458,22 @@ test("Phase 2 subpages stay reconciled with homepage terminology, hygiene, and o
     false,
     "/conversation should use price-free loiReadinessSummary",
   );
+  assert.equal(
+    /free pilot|one-file offer/i.test(conversationSrc),
+    false,
+    "/conversation must not include the free pilot or one-file offer sentence",
+  );
   assert.ok(conversationSrc.includes("/founding-firms#pricing"));
   assert.ok(conversationSrc.includes("View pricing and terms"));
+  assert.ok(
+    conversationSrc.includes(
+      "Considering the paid five-matter Founding Program? Have five active or backlogged pre-suit matters in mind. In 15 minutes we'll cover fit, scope, cost and timing. No client names, identifying details or files needed.",
+    ),
+  );
+  assert.ok(
+    conversationSrc.includes('? "Hosted on Microsoft Teams."'),
+    "/conversation five-matters scheduling heading must use only 'Hosted on Microsoft Teams.'",
+  );
   assert.ok(conversationSrc.includes("Consultant / Advisor"));
   assert.ok(conversationSrc.includes("Firm or organization"));
   assert.ok(
@@ -597,4 +668,145 @@ test("SEO metadata, sitemap timestamps, subpage breadcrumbs, and /llms.txt stay 
   for (const url of entries.map((e) => e.url)) {
     assert.ok(llmsTxt.includes(url), `public/llms.txt should reference public URL ${url}`);
   }
+});
+
+test("Release 2 Priority 1: Records-to-Demand claim-to-source trace keeps exact draft quotes, dated separation, and boundaries", () => {
+  const section3Body = MATTER_2048_PROOF.outwardLetter.sections[2].body;
+  assert.equal(MATTER_2048_CLAIM_TRACES.length, 2);
+
+  const pt = MATTER_2048_CLAIM_TRACES[0];
+  assert.equal(pt.id, "briarwood-pt");
+  assert.ok(
+    section3Body.includes(pt.exactQuote),
+    "Briarwood PT trace quote must match the exact words of the August 10 web draft",
+  );
+  assert.ok(
+    pt.providerEvidence.summary.includes("13 ledger entries"),
+    "Briarwood PT full set must be labeled '13 ledger entries'",
+  );
+  assert.ok(
+    pt.catenaAnalysis.interimStatus.includes("held out") &&
+      pt.catenaAnalysis.laterStatus.includes("August 20"),
+    "Briarwood PT trace must distinguish Aug 10 interim hold from Aug 20 policy closure in Aug 28 PDF",
+  );
+  assert.ok(
+    pt.catenaAnalysis.firmFollowUp.includes("$295.00") &&
+      /not imply the provider balance was forgiven/i.test(pt.catenaAnalysis.firmFollowUp),
+    "Briarwood PT trace must retain $295 firm follow-up and non-forgiveness boundary",
+  );
+
+  const facet = MATTER_2048_CLAIM_TRACES[1];
+  assert.equal(facet.id, "alder-facet-0612");
+  assert.ok(
+    section3Body.includes(facet.exactQuote),
+    "June 12 procedure trace quote must match the exact words of the August 10 web draft",
+  );
+  assert.ok(
+    facet.quoteNote &&
+      facet.quoteNote.includes("$1,315.00") &&
+      facet.quoteNote.includes("$4,200.00"),
+    "June 12 procedure trace must distinguish $1,315 procedure-date subtotal from full $4,200 orthopedic course",
+  );
+  assert.ok(
+    /pending clinical review/i.test(facet.catenaAnalysis.laterStatus) &&
+      /does not establish medical necessity/i.test(facet.catenaAnalysis.laterStatus),
+    "June 12 procedure trace must preserve pending clinical review and never imply medical necessity",
+  );
+
+  for (const t of MATTER_2048_CLAIM_TRACES) {
+    assert.equal(
+      /sleep|twenty pounds|thirty minutes|four workdays/i.test(JSON.stringify(t)),
+      false,
+      "Claim traces must not use unverified Section IV impact claims",
+    );
+  }
+
+  const binderSrc = readRepoFile("src/components/DemandBinder.tsx");
+  assert.ok(binderSrc.includes("rtd-trace-panel") && binderSrc.includes("rtd-return-bar"));
+  assert.ok(binderSrc.includes("rtd-evidence-card") && binderSrc.includes("rtd-audit-card"));
+  assert.ok(
+    binderSrc.includes("DraftDemandLetterView showPartBanner"),
+    "Complete outward August 10 draft must remain intact and free of merged internal annotations",
+  );
+});
+
+test("Release 2 Priority 2: Founding Program uses 30/30/40 proportional strip and 3x3 responsibilities while keeping /hiring untouched", () => {
+  const foundingSrc = readRepoFile("src/app/founding-firms/page.tsx");
+  const hiringSrc = readRepoFile("src/app/hiring/page.tsx");
+
+  assert.ok(foundingSrc.includes("founding-milestone-strip"));
+  assert.equal(
+    foundingSrc.includes("milestone-grid-3"),
+    false,
+    "/founding-firms should replace milestone-grid-3 cards with the Founding-only 30/30/40 strip",
+  );
+  assert.ok(
+    hiringSrc.includes("milestone-grid-3"),
+    "/hiring must retain its existing milestone-grid-3 card layout untouched",
+  );
+  assert.equal(
+    (foundingSrc.match(/Calendar time alone earns nothing/g) || []).length,
+    1,
+    "/founding-firms should display 'Calendar time alone earns nothing' once",
+  );
+  assert.ok(
+    foundingSrc.includes("See full milestone deliverables and conditions"),
+    "/founding-firms must retain full approved milestone conditions in accessible details",
+  );
+  assert.ok(
+    foundingSrc.includes("Claim opening and treatment follow-up") &&
+      foundingSrc.includes("Records and bills") &&
+      foundingSrc.includes("Demand preparation") &&
+      foundingSrc.includes("See what comes with the draft"),
+    "/founding-firms must use the 3x3 responsibilities split with one 'See what comes with the draft' disclosure",
+  );
+  assert.ok(
+    foundingSrc.includes("d.attorneyStoppingPoints"),
+    "/founding-firms must preserve existing approved firm-side entries without inferring rules from HTML study",
+  );
+  assert.equal(
+    /Full width|Phone · 390px/i.test(foundingSrc),
+    false,
+    "Preview width controls from layout study must not appear in site code",
+  );
+});
+
+test("Release 2 Priority 3: /security uses responsive control-to-evidence table without unsupported download or certification claims", () => {
+  const securitySrc = readRepoFile("src/app/security/page.tsx");
+  assert.ok(securitySrc.includes("security-matrix-table"));
+  assert.equal(
+    securitySrc.includes("ownership-grid-3-light") ||
+      securitySrc.includes("controls-grid-2"),
+    false,
+    "/security should replace overlapping assurance card grids with the single responsive control-to-evidence table",
+  );
+  for (const group of [
+    "Firm data separation &amp; HIPAA handling",
+    "AI use &amp; attorney approval",
+    "Fees, invoicing &amp; bar hygiene",
+    "System access, audit trail &amp; revocation",
+  ]) {
+    assert.ok(securitySrc.includes(group), `/security matrix must include ${group}`);
+  }
+  assert.ok(
+    securitySrc.includes("does not claim") && securitySrc.includes("SOC 2"),
+    "/security must state certification limits honestly",
+  );
+  assert.ok(
+    securitySrc.includes("no automated file") &&
+      securitySrc.includes("do not substantiate production"),
+    "/security must distinguish inquiry from download and clarify simulated-packet limits",
+  );
+  assert.equal(
+    /current BAA template, tenant isolation architecture sheet, and CMS workflow checklist/i.test(
+      securitySrc,
+    ),
+    false,
+    "/security must not promise unverified standalone downloadable sheets",
+  );
+  assert.ok(
+    securitySrc.includes("How file one moves before live admission") &&
+      securitySrc.includes("Clean revocation upon completion or cancellation"),
+    "/security must preserve existing operational disclosures",
+  );
 });
