@@ -42,7 +42,7 @@ const INTENTS: Record<IntentKey, IntentSpec> = {
     tabLabel: "Discuss five matters",
     headline: "Discuss five candidate matters",
     subcopy:
-      "For firms evaluating the paid five-matter Founding Program. Think about five possible active or backlogged pre-suit matters in general terms so we can discuss fit, scope, cost, and timing. No client names, identifying details, or case files belong in this form. The simulated walkthrough creates no free pilot or one-file offer.",
+      "Considering the paid five-matter Founding Program? Think of five active or backlogged pre-suit matters that could be a fit. In 15 minutes, we'll cover scope, cost and timing. No client names, identifying details or files needed.",
     formHeading: "Send five-matter inquiry by email",
     submitLabel: "Submit five-matter inquiry",
     optionLabel: "Discuss five candidate pre-lit matters",

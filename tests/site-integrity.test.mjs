@@ -403,6 +403,11 @@ test("Phase 2 subpages stay reconciled with homepage terminology, hygiene, and o
   );
   assert.ok(conversationSrc.includes("/founding-firms#pricing"));
   assert.ok(conversationSrc.includes("View pricing and terms"));
+  assert.ok(
+    conversationSrc.includes(
+      "Considering the paid five-matter Founding Program? Think of five active or backlogged pre-suit matters that could be a fit. In 15 minutes, we'll cover scope, cost and timing. No client names, identifying details or files needed.",
+    ),
+  );
   assert.ok(conversationSrc.includes("Consultant / Advisor"));
   assert.ok(conversationSrc.includes("Firm or organization"));
   assert.ok(
