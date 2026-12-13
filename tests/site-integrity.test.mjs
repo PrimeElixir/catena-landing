@@ -1,9 +1,10 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import sitemap from "../src/app/sitemap.ts";
+import { SOCIAL_CARD_IMAGE } from "../src/lib/seo.ts";
 import {
   CANONICAL_ZERO_PHI_SMS,
   HOMEPAGE_FAQS,
@@ -668,6 +669,27 @@ test("SEO metadata, sitemap timestamps, subpage breadcrumbs, and /llms.txt stay 
   for (const url of entries.map((e) => e.url)) {
     assert.ok(llmsTxt.includes(url), `public/llms.txt should reference public URL ${url}`);
   }
+
+  assert.equal(SOCIAL_CARD_IMAGE.url, "/catena-social-v2.png");
+  assert.equal(
+    existsSync(path.join(ROOT, "public", SOCIAL_CARD_IMAGE.url.replace(/^\//, ""))),
+    true,
+    "Active social card asset must exist in public/",
+  );
+  assert.equal(
+    existsSync(path.join(ROOT, "public", "catena-social.png")),
+    false,
+    "Legacy green catena-social.png must remain deleted so crawlers cannot reuse it",
+  );
+  assert.ok(
+    layoutSrc.includes("SOCIAL_CARD_IMAGE") && !layoutSrc.includes("/catena-social.png"),
+    "layout.tsx must share SOCIAL_CARD_IMAGE from src/lib/seo.ts",
+  );
+  const iconSvg = readRepoFile("src/app/icon.svg");
+  assert.ok(
+    iconSvg.includes("#0A2540") && iconSvg.includes("#818CF8") && !iconSvg.includes("#182e2a"),
+    "src/app/icon.svg must use the redesigned Midnight Navy and Indigo link mark",
+  );
 });
 
 test("Release 2 Priority 1: Records-to-Demand claim-to-source trace keeps exact draft quotes, dated separation, and boundaries", () => {

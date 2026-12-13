@@ -1,7 +1,7 @@
 import type { MetadataRoute } from "next";
 
 const SITE_ORIGIN = "https://www.catenaos.com";
-const LAST_MODIFIED = new Date("2026-12-12T00:00:00.000Z");
+const LAST_MODIFIED = new Date("2026-12-13T00:00:00.000Z");
 
 const SITEMAP_ROUTES: ReadonlyArray<{
   path: string;

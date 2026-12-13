@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 export const SITE_ORIGIN = "https://www.catenaos.com";
 
 export const SOCIAL_CARD_IMAGE = {
-  url: "/catena-social.png",
+  url: "/catena-social-v2.png",
   width: 1200,
   height: 630,
   alt: "Catena Pre-Litigation Operations for Plaintiff Personal Injury Firms",

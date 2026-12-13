@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Newsreader, Plus_Jakarta_Sans } from "next/font/google";
 import { SiteHeader, SiteFooter } from "@/components/Site";
+import { SOCIAL_CARD_IMAGE } from "@/lib/seo";
 import "./globals.css";
 import "./redesign.css";
 
@@ -38,21 +39,14 @@ export const metadata: Metadata = {
     title: "Catena | Pre-Litigation Operations for Plaintiff Personal Injury Firms",
     description:
       "Managed pre-litigation operations for plaintiff injury firms. Your pre-lit files keep moving. Only the decisions reach your desk.",
-    images: [
-      {
-        url: "/catena-social.png",
-        width: 1200,
-        height: 630,
-        alt: "Catena Pre-Litigation Operations Platform for Plaintiff PI Firms",
-      },
-    ],
+    images: [SOCIAL_CARD_IMAGE],
   },
   twitter: {
     card: "summary_large_image",
     title: "Catena | Pre-Litigation Operations for Plaintiff Personal Injury Firms",
     description:
       "Managed pre-litigation operations for plaintiff injury firms. Your pre-lit files keep moving. Only the decisions reach your desk.",
-    images: ["/catena-social.png"],
+    images: [SOCIAL_CARD_IMAGE.url],
   },
   robots: isPublicRelease
     ? { index: true, follow: true }
