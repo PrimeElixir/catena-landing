@@ -668,3 +668,43 @@ test("SEO metadata, sitemap timestamps, subpage breadcrumbs, and /llms.txt stay 
     assert.ok(llmsTxt.includes(url), `public/llms.txt should reference public URL ${url}`);
   }
 });
+
+test("Release 2 Priority 3: /security uses responsive control-to-evidence table without unsupported download or certification claims", () => {
+  const securitySrc = readRepoFile("src/app/security/page.tsx");
+  assert.ok(securitySrc.includes("security-matrix-table"));
+  assert.equal(
+    securitySrc.includes("ownership-grid-3-light") ||
+      securitySrc.includes("controls-grid-2"),
+    false,
+    "/security should replace overlapping assurance card grids with the single responsive control-to-evidence table",
+  );
+  for (const group of [
+    "Firm data separation &amp; HIPAA handling",
+    "AI use &amp; attorney approval",
+    "Fees, invoicing &amp; bar hygiene",
+    "System access, audit trail &amp; revocation",
+  ]) {
+    assert.ok(securitySrc.includes(group), `/security matrix must include ${group}`);
+  }
+  assert.ok(
+    securitySrc.includes("does not claim") && securitySrc.includes("SOC 2"),
+    "/security must state certification limits honestly",
+  );
+  assert.ok(
+    securitySrc.includes("no automated file") &&
+      securitySrc.includes("do not substantiate production"),
+    "/security must distinguish inquiry from download and clarify simulated-packet limits",
+  );
+  assert.equal(
+    /current BAA template, tenant isolation architecture sheet, and CMS workflow checklist/i.test(
+      securitySrc,
+    ),
+    false,
+    "/security must not promise unverified standalone downloadable sheets",
+  );
+  assert.ok(
+    securitySrc.includes("How file one moves before live admission") &&
+      securitySrc.includes("Clean revocation upon completion or cancellation"),
+    "/security must preserve existing operational disclosures",
+  );
+});
