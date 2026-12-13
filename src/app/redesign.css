@@ -8410,3 +8410,162 @@ body {
     border-color: #CBD5E1 !important;
   }
 }
+
+/* ============================================================================
+   Release 2 · Priority 3: Security Control-to-Evidence Responsive Matrix
+   ============================================================================ */
+.security-matrix-wrap {
+  margin-top: 1.75rem;
+  background: #FFFFFF;
+  border: 1px solid var(--border-hairline);
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.security-matrix-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.security-matrix-table thead {
+  background: var(--bg-paper-alt);
+  border-bottom: 1px solid var(--border-hairline);
+}
+
+.security-matrix-table th[scope="col"] {
+  padding: 14px 18px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+  vertical-align: bottom;
+}
+
+.security-matrix-table tbody tr {
+  border-bottom: 1px solid var(--border-hairline);
+}
+
+.security-matrix-table tbody tr:last-child {
+  border-bottom: 0;
+}
+
+.security-matrix-table tbody th[scope="row"],
+.security-matrix-table tbody td {
+  padding: 18px;
+  vertical-align: top;
+  font-size: 0.9rem;
+  line-height: 1.55;
+  color: var(--ink-secondary);
+}
+
+.security-matrix-table tbody th[scope="row"] {
+  width: 20%;
+  font-weight: 400;
+  color: var(--ink-primary);
+}
+
+.security-matrix-table tbody th[scope="row"] strong {
+  display: block;
+  font-size: 0.96rem;
+  font-weight: 700;
+  line-height: 1.35;
+  color: var(--ink-primary);
+}
+
+.sec-row-eyebrow {
+  display: block;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--status-verified);
+  margin-bottom: 4px;
+}
+
+.security-matrix-table tbody td:nth-of-type(1) {
+  width: 27%;
+}
+
+.security-matrix-table tbody td:nth-of-type(2) {
+  width: 27%;
+}
+
+.security-matrix-table tbody td:nth-of-type(3) {
+  width: 26%;
+}
+
+@media (max-width: 900px) {
+  .security-matrix-wrap {
+    background: transparent;
+    border: 0;
+    border-radius: 0;
+    overflow: visible;
+  }
+
+  .security-matrix-table,
+  .security-matrix-table tbody,
+  .security-matrix-table tr,
+  .security-matrix-table th,
+  .security-matrix-table td {
+    display: block;
+    width: 100% !important;
+  }
+
+  .security-matrix-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .security-matrix-table tbody {
+    display: grid;
+    gap: 16px;
+  }
+
+  .security-matrix-table tbody tr {
+    background: #FFFFFF;
+    border: 1px solid var(--border-hairline);
+    border-top: 3px solid var(--accent);
+    border-radius: 12px;
+    padding: 16px;
+    min-width: 0;
+  }
+
+  .security-matrix-table tbody th[scope="row"],
+  .security-matrix-table tbody td {
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border-hairline);
+    overflow-wrap: break-word;
+  }
+
+  .security-matrix-table tbody th[scope="row"] {
+    padding-top: 0;
+  }
+
+  .security-matrix-table tbody td:last-child {
+    padding-bottom: 0;
+    border-bottom: 0;
+  }
+
+  .security-matrix-table tbody td::before {
+    content: attr(data-label);
+    display: block;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+    margin-bottom: 4px;
+  }
+}
+
+@media (max-width: 480px) {
+  .security-matrix-table tbody tr {
+    padding: 14px 12px;
+  }
+}
