@@ -14,6 +14,7 @@ import {
   HIRING_CARD_FILES,
   HIRING_FIVE_FILES,
   MATTER_2048_AUGUST_28_BRIDGE,
+  MATTER_2048_CLAIM_TRACES,
   MATTER_2048_PROOF,
   MATTER_2048_TOTALS,
   MONDAY_MEMO,
@@ -667,4 +668,64 @@ test("SEO metadata, sitemap timestamps, subpage breadcrumbs, and /llms.txt stay 
   for (const url of entries.map((e) => e.url)) {
     assert.ok(llmsTxt.includes(url), `public/llms.txt should reference public URL ${url}`);
   }
+});
+
+test("Release 2 Priority 1: Records-to-Demand claim-to-source trace keeps exact draft quotes, dated separation, and boundaries", () => {
+  const section3Body = MATTER_2048_PROOF.outwardLetter.sections[2].body;
+  assert.equal(MATTER_2048_CLAIM_TRACES.length, 2);
+
+  const pt = MATTER_2048_CLAIM_TRACES[0];
+  assert.equal(pt.id, "briarwood-pt");
+  assert.ok(
+    section3Body.includes(pt.exactQuote),
+    "Briarwood PT trace quote must match the exact words of the August 10 web draft",
+  );
+  assert.ok(
+    pt.providerEvidence.summary.includes("13 ledger entries"),
+    "Briarwood PT full set must be labeled '13 ledger entries'",
+  );
+  assert.ok(
+    pt.catenaAnalysis.interimStatus.includes("held out") &&
+      pt.catenaAnalysis.laterStatus.includes("August 20"),
+    "Briarwood PT trace must distinguish Aug 10 interim hold from Aug 20 policy closure in Aug 28 PDF",
+  );
+  assert.ok(
+    pt.catenaAnalysis.firmFollowUp.includes("$295.00") &&
+      /not imply the provider balance was forgiven/i.test(pt.catenaAnalysis.firmFollowUp),
+    "Briarwood PT trace must retain $295 firm follow-up and non-forgiveness boundary",
+  );
+
+  const facet = MATTER_2048_CLAIM_TRACES[1];
+  assert.equal(facet.id, "alder-facet-0612");
+  assert.ok(
+    section3Body.includes(facet.exactQuote),
+    "June 12 procedure trace quote must match the exact words of the August 10 web draft",
+  );
+  assert.ok(
+    facet.quoteNote &&
+      facet.quoteNote.includes("$1,315.00") &&
+      facet.quoteNote.includes("$4,200.00"),
+    "June 12 procedure trace must distinguish $1,315 procedure-date subtotal from full $4,200 orthopedic course",
+  );
+  assert.ok(
+    /pending clinical review/i.test(facet.catenaAnalysis.laterStatus) &&
+      /does not establish medical necessity/i.test(facet.catenaAnalysis.laterStatus),
+    "June 12 procedure trace must preserve pending clinical review and never imply medical necessity",
+  );
+
+  for (const t of MATTER_2048_CLAIM_TRACES) {
+    assert.equal(
+      /sleep|twenty pounds|thirty minutes|four workdays/i.test(JSON.stringify(t)),
+      false,
+      "Claim traces must not use unverified Section IV impact claims",
+    );
+  }
+
+  const binderSrc = readRepoFile("src/components/DemandBinder.tsx");
+  assert.ok(binderSrc.includes("rtd-trace-panel") && binderSrc.includes("rtd-return-bar"));
+  assert.ok(binderSrc.includes("rtd-evidence-card") && binderSrc.includes("rtd-audit-card"));
+  assert.ok(
+    binderSrc.includes("DraftDemandLetterView showPartBanner"),
+    "Complete outward August 10 draft must remain intact and free of merged internal annotations",
+  );
 });

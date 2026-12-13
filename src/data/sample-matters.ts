@@ -1840,3 +1840,156 @@ export const MATTER_2048_PROOF = {
     ],
   },
 };
+
+export interface ClaimTraceJump {
+  label: string;
+  tab: "specials" | "exhibits";
+  targetId: string;
+  contextLabel: string;
+}
+
+export interface ClaimTraceEntry {
+  id: "briarwood-pt" | "alder-facet-0612";
+  pill: string;
+  label: string;
+  draftLocation: string;
+  exactQuote: string;
+  quoteNote?: string;
+  providerEvidence: {
+    heading: string;
+    summary: string;
+    rows: readonly {
+      sourceId: string;
+      detail: string;
+      amount: string;
+      tone?: "ok" | "admin" | "gap";
+    }[];
+  };
+  catenaAnalysis: {
+    heading: string;
+    mathLine: string;
+    interimStatus: string;
+    laterStatus: string;
+    firmFollowUp: string;
+  };
+  jumps: readonly ClaimTraceJump[];
+}
+
+export const MATTER_2048_CLAIM_TRACES: readonly ClaimTraceEntry[] = [
+  {
+    id: "briarwood-pt",
+    pill: "Ex. D · $2,420.00",
+    label: "Briarwood Physical Therapy (11 verified visits)",
+    draftLocation: "Aug 10 Interim Draft · Section III",
+    exactQuote:
+      "On May 10, 2025, Sample Claimant D.R. completed a moderate-complexity initial evaluation at Briarwood Physical Therapy followed by ten documented rehabilitation sessions through July 28, 2025 (Ex. D: $2,420.00).",
+    providerEvidence: {
+      heading: "Provider evidence · Ex. D-B1 & Ex. D-S1 through D-S11",
+      summary:
+        "13 ledger entries totaling $2,715.00 raw submitted (12 billed visits plus 1 administrative fee).",
+      rows: [
+        {
+          sourceId: "Ex. D-S1 to D-S11",
+          detail:
+            "11 signed daily SOAP notes verified (May 10 evaluation + 10 sessions through Jul 28)",
+          amount: "$2,420.00",
+          tone: "ok",
+        },
+        {
+          sourceId: "06/18 · ADMIN-NS",
+          detail:
+            "Missed-appointment administrative fee on Ex. D-B1 (no clinical visit)",
+          amount: "$75.00",
+          tone: "admin",
+        },
+        {
+          sourceId: "07/19 · #BV-07",
+          detail:
+            "CPT 97110 x 2 billed on Ex. D-B1 with no signed daily SOAP note in inventory",
+          amount: "$220.00",
+          tone: "gap",
+        },
+      ],
+    },
+    catenaAnalysis: {
+      heading: "Catena audit analysis · Internal only (not in outward draft)",
+      mathLine:
+        "$2,715.00 submitted less June 18 $75.00 administrative fee and July 19 $220.00 unsupported charge = $2,420.00 verified across 11 visits.",
+      interimStatus:
+        "Aug 10 interim (this web draft): #BV-07 ($220.00) is held out while the August 5 missing-note request remains open.",
+      laterStatus:
+        "Aug 28 handoff (10-page PDF): After follow-ups through August 19, the exclusion closed August 20 under firm policy.",
+      firmFollowUp:
+        "The combined $295.00 ($75.00 + $220.00) remains routed to Maya Torres for firm follow-up. Exclusion does not imply the provider balance was forgiven or establish client debt.",
+    },
+    jumps: [
+      {
+        label: "Inspect Ex. D in Specials",
+        tab: "specials",
+        targetId: "briarwood-pt",
+        contextLabel: "Ex. D · Briarwood PT reconciliation row",
+      },
+      {
+        label: "Inspect #BV-07 in Gaps",
+        tab: "exhibits",
+        targetId: "gap-bv07",
+        contextLabel: "Gap 01 · Briarwood PT 13-entry strip",
+      },
+    ],
+  },
+  {
+    id: "alder-facet-0612",
+    pill: "Ex. B-N8–N9 · $1,315.00 subtotal",
+    label: "June 12 Lumbar Facet Procedure (procedure-date subtotal)",
+    draftLocation: "Aug 10 Interim Draft · Section III",
+    exactQuote:
+      "On June 12, 2025, the orthopedist performed fluoroscopy-guided lumbar facet injections at L4-L5 and L5-S1 with triamcinolone medication",
+    quoteNote:
+      "$1,315.00 covers the June 12 procedure date only, not the full $4,200.00 orthopedic course.",
+    providerEvidence: {
+      heading: "Provider evidence · Ex. B-N8, Ex. B-N9 & Ex. B-B1 (#09 to #11)",
+      summary:
+        "3 itemized lines on Ex. B-B1 (of 14 total lines across the $4,200.00 orthopedic course) matched to procedure and medication notes.",
+      rows: [
+        {
+          sourceId: "Ex. B-N8 · 64493 / +64494",
+          detail:
+            "Two-level fluoroscopy-guided lumbar facet injections: L4-L5 ($840.00) and L5-S1 ($380.00)",
+          amount: "$1,220.00",
+          tone: "ok",
+        },
+        {
+          sourceId: "Ex. B-N9 · J3301 x 4",
+          detail: "Triamcinolone acetonide medication log (40 mg across 4 units)",
+          amount: "$95.00",
+          tone: "ok",
+        },
+        {
+          sourceId: "06/12 Subtotal (3 of 14 lines)",
+          detail: "June 12 procedure-date subtotal inside Ex. B-B1 ($4,200.00 full course)",
+          amount: "$1,315.00",
+          tone: "ok",
+        },
+      ],
+    },
+    catenaAnalysis: {
+      heading: "Catena audit analysis · Internal only (not in outward draft)",
+      mathLine:
+        "Ex. B-B1 lines #09 to #11 ($840 + $380 + $95 = $1,315.00) reconcile cleanly to Ex. B-N8 (two levels) and Ex. B-N9 (medication) after bare balance summary #BS-401 was replaced on August 6.",
+      interimStatus:
+        "Aug 10 interim (this web draft): Billing and procedure documentation match on date, levels, codes, and the $1,315.00 subtotal.",
+      laterStatus:
+        "Pending clinical review: Billing-to-note reconciliation does not establish medical necessity or confirm clinical indication.",
+      firmFollowUp:
+        "Outward draft keeps neutral procedure wording pending clinical review. Counsel and treating clinicians retain all legal and clinical evaluation.",
+    },
+    jumps: [
+      {
+        label: "Inspect Ex. B in Specials",
+        tab: "specials",
+        targetId: "ex-b-b1",
+        contextLabel: "Ex. B · Alder Creek Orthopedics reconciliation row",
+      },
+    ],
+  },
+];

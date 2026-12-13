@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { BriarwoodPtStrip } from "@/components/proof/BriarwoodPtStrip";
 import { DraftDemandLetterView } from "@/components/proof/DraftDemandLetterView";
 import { ScopeBoundariesView } from "@/components/proof/ScopeBoundariesView";
@@ -9,8 +9,11 @@ import { TreatmentTimelineChart } from "@/components/proof/TreatmentTimelineChar
 import { COMMERCIAL } from "@/data/commercial";
 import {
   MATTER_2048_BINDER,
+  MATTER_2048_CLAIM_TRACES,
   MATTER_2048_PROOF,
   SAMPLE_TAG,
+  type ClaimTraceEntry,
+  type ClaimTraceJump,
 } from "@/data/sample-matters";
 import { CONTACT_EMAIL } from "@/lib/booking";
 import { trackSiteEvent } from "@/lib/posthog";
@@ -41,6 +44,67 @@ export function DemandBinder({
 }) {
   const [activeTab, setActiveTab] = useState<BinderTab>("letter");
   const [timelineMode, setTimelineMode] = useState<TimelineMode>("attorney");
+  const [selectedClaimId, setSelectedClaimId] =
+    useState<ClaimTraceEntry["id"]>("briarwood-pt");
+  const [highlightedTargetId, setHighlightedTargetId] = useState<string | null>(
+    null,
+  );
+  const [returnContext, setReturnContext] = useState<{
+    claimId: ClaimTraceEntry["id"];
+    contextLabel: string;
+  } | null>(null);
+  const traceSectionRef = useRef<HTMLDivElement | null>(null);
+  const claimButtonRefs = useRef<Record<string, HTMLButtonElement | null>>({});
+
+  const selectedTrace =
+    MATTER_2048_CLAIM_TRACES.find((t) => t.id === selectedClaimId) ??
+    MATTER_2048_CLAIM_TRACES[0];
+
+  const handleJumpToSource = (jump: ClaimTraceJump) => {
+    setReturnContext({
+      claimId: selectedTrace.id,
+      contextLabel: jump.contextLabel,
+    });
+    setActiveTab(jump.tab);
+    setHighlightedTargetId(jump.targetId);
+    trackSiteEvent("binder_tab_selected", {
+      tab: jump.tab,
+      source: "claim_trace_jump",
+      claim_id: selectedTrace.id,
+    });
+    window.requestAnimationFrame(() => {
+      window.requestAnimationFrame(() => {
+        const el = document.getElementById(jump.targetId);
+        if (el) {
+          const reduced = window.matchMedia(
+            "(prefers-reduced-motion: reduce)",
+          ).matches;
+          el.scrollIntoView({
+            behavior: reduced ? "auto" : "smooth",
+            block: "center",
+          });
+        }
+      });
+    });
+  };
+
+  const handleReturnToClaim = () => {
+    const claimId = returnContext?.claimId ?? selectedClaimId;
+    setSelectedClaimId(claimId);
+    setActiveTab("letter");
+    setHighlightedTargetId(null);
+    setReturnContext(null);
+    window.requestAnimationFrame(() => {
+      const reduced = window.matchMedia(
+        "(prefers-reduced-motion: reduce)",
+      ).matches;
+      traceSectionRef.current?.scrollIntoView({
+        behavior: reduced ? "auto" : "smooth",
+        block: "start",
+      });
+      claimButtonRefs.current[claimId]?.focus({ preventScroll: true });
+    });
+  };
 
   const visibleChron =
     timelineMode === "exhibit"
@@ -75,13 +139,15 @@ export function DemandBinder({
                 type="button"
                 role="tab"
                 aria-selected={t.id === activeTab}
-                onClick={() => {
-                  setActiveTab(t.id);
-                  trackSiteEvent("binder_tab_selected", {
-                    tab: t.id,
-                    source: "records_to_demand",
-                  });
-                }}
+                  onClick={() => {
+                    setActiveTab(t.id);
+                    setHighlightedTargetId(null);
+                    setReturnContext(null);
+                    trackSiteEvent("binder_tab_selected", {
+                      tab: t.id,
+                      source: "records_to_demand",
+                    });
+                  }}
               >
                 {t.label}
               </button>
@@ -110,7 +176,145 @@ export function DemandBinder({
           </div>
 
           <div className="rtd-binder-body">
-            {activeTab === "letter" && <DraftDemandLetterView showPartBanner />}
+            {returnContext && activeTab !== "letter" && (
+              <div className="rtd-return-bar" role="region" aria-label="Return to claim trace">
+                <span>
+                  Viewing source from claim trace:{" "}
+                  <strong>{returnContext.contextLabel}</strong>
+                </span>
+                <button
+                  type="button"
+                  className="rtd-return-btn"
+                  onClick={handleReturnToClaim}
+                >
+                  &larr; Back to selected claim
+                </button>
+              </div>
+            )}
+
+            {activeTab === "letter" && (
+              <div>
+                <div
+                  ref={traceSectionRef}
+                  className="rtd-trace-panel"
+                  aria-label="Claim-to-source verification preview for Simulated Matter #2048"
+                >
+                  <div className="rtd-trace-head">
+                    <div>
+                      <span className="rtd-trace-kicker">
+                        Claim-to-source trace · Aug 10 interim web draft
+                      </span>
+                      <h3>Select a draft claim to inspect its source and audit trail</h3>
+                    </div>
+                    <a
+                      href="#rtd-full-outward-draft"
+                      className="text-link rtd-trace-full-link"
+                    >
+                      Read complete Aug 10 draft ↓
+                    </a>
+                  </div>
+
+                  <div className="rtd-trace-grid">
+                    <div
+                      className="rtd-trace-claims"
+                      role="group"
+                      aria-label="Selectable draft claims"
+                    >
+                      {MATTER_2048_CLAIM_TRACES.map((trace) => {
+                        const isSelected = trace.id === selectedTrace.id;
+                        return (
+                          <button
+                            key={trace.id}
+                            ref={(node) => {
+                              claimButtonRefs.current[trace.id] = node;
+                            }}
+                            type="button"
+                            className={`rtd-claim-btn ${isSelected ? "is-selected" : ""}`}
+                            aria-pressed={isSelected}
+                            onClick={() => setSelectedClaimId(trace.id)}
+                          >
+                            <div className="rtd-claim-btn-meta">
+                              <span className="rtd-claim-pill">{trace.pill}</span>
+                              <span className="rtd-claim-loc">
+                                {trace.draftLocation}
+                              </span>
+                            </div>
+                            <blockquote className="rtd-claim-quote">
+                              &ldquo;{trace.exactQuote}&rdquo;
+                            </blockquote>
+                            {trace.quoteNote && (
+                              <span className="rtd-claim-subnote">
+                                {trace.quoteNote}
+                              </span>
+                            )}
+                          </button>
+                        );
+                      })}
+                    </div>
+
+                    <div
+                      className="rtd-trace-source"
+                      aria-live="polite"
+                      aria-label={`Source evidence and audit notes for ${selectedTrace.label}`}
+                    >
+                      <div className="rtd-evidence-card">
+                        <span className="rtd-panel-kicker is-provider">
+                          {selectedTrace.providerEvidence.heading}
+                        </span>
+                        <p className="rtd-panel-summary">
+                          {selectedTrace.providerEvidence.summary}
+                        </p>
+                        <dl className="rtd-evidence-rows">
+                          {selectedTrace.providerEvidence.rows.map((row) => (
+                            <div
+                              key={row.sourceId}
+                              className={`rtd-evidence-row ${row.tone ? `is-${row.tone}` : ""}`}
+                            >
+                              <dt>{row.sourceId}</dt>
+                              <dd>
+                                <span className="rtd-ev-detail">{row.detail}</span>
+                                <strong className="rtd-ev-amt">{row.amount}</strong>
+                              </dd>
+                            </div>
+                          ))}
+                        </dl>
+                      </div>
+
+                      <div className="rtd-audit-card">
+                        <span className="rtd-panel-kicker is-audit">
+                          {selectedTrace.catenaAnalysis.heading}
+                        </span>
+                        <p className="rtd-audit-math">
+                          {selectedTrace.catenaAnalysis.mathLine}
+                        </p>
+                        <ul className="rtd-audit-points">
+                          <li>{selectedTrace.catenaAnalysis.interimStatus}</li>
+                          <li>{selectedTrace.catenaAnalysis.laterStatus}</li>
+                          <li>{selectedTrace.catenaAnalysis.firmFollowUp}</li>
+                        </ul>
+                      </div>
+
+                      <div className="rtd-jump-row">
+                        {selectedTrace.jumps.map((jump) => (
+                          <button
+                            key={jump.targetId}
+                            type="button"
+                            className="rtd-jump-btn"
+                            onClick={() => handleJumpToSource(jump)}
+                          >
+                            {jump.label} &rarr;
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div id="rtd-full-outward-draft" className="rtd-full-draft-wrap">
+                  <DraftDemandLetterView showPartBanner />
+                </div>
+              </div>
+            )}
 
             {activeTab === "chronology" && (
               <div>
@@ -177,7 +381,12 @@ export function DemandBinder({
               </div>
             )}
 
-            {activeTab === "specials" && <SpecialsAuditBridge showPartBanner />}
+            {activeTab === "specials" && (
+              <SpecialsAuditBridge
+                showPartBanner
+                highlightedId={highlightedTargetId}
+              />
+            )}
 
             {activeTab === "exhibits" && (
               <div>
@@ -190,7 +399,10 @@ export function DemandBinder({
                 </div>
 
                 <div className="gap-cards">
-                  <div className="gap-card">
+                  <div
+                    id="gap-bv07"
+                    className={`gap-card highlightable-row ${highlightedTargetId === "gap-bv07" ? "is-highlighted" : ""}`}
+                  >
                     <strong>
                       Gap 01 · Briarwood PT #BV-07 ($220.00 held out on 07/19)
                     </strong>

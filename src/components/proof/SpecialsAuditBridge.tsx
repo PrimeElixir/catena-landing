@@ -88,7 +88,7 @@ export function SpecialsAuditBridge({
             {MATTER_2048_PROOF.readinessMatrix.map((row) => (
               <tr
                 key={row.id}
-                id={row.id === "ex-b-b1" ? "ex-b-b1" : undefined}
+                id={row.id}
                 className={[
                   "highlightable-row",
                   highlightedId === row.id ? "is-highlighted" : "",

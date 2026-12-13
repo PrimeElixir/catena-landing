@@ -45,12 +45,9 @@ export default function RecordsToDemandPage() {
               </p>
               <h1>From active treatment to a complete draft demand.</h1>
               <p className="hero-subcopy">
-                Catena tracks treatment, gets missing records and itemized bills
-                corrected, and prepares the demand in your firm&apos;s format.
-                Your attorney receives the draft with a page-cited chronology,
-                reconciled medical specials, indexed exhibits, and an explicit
-                list of gaps. Your firm sets the demand amount, makes final
-                edits, and decides when to send.
+                Trace any claim in Simulated Matter #2048 back to its provider
+                record, itemized bill, and audit status. Your firm sets
+                valuation, edits, and release.
               </p>
               <div className="hero-cta-row">
                 <a href="#rtd-demand-binder" className="btn-primary">
