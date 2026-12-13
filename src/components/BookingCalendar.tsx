@@ -3,6 +3,7 @@
 import Cal, { getCalApi } from "@calcom/embed-react";
 import { useEffect, useState } from "react";
 import { BOOKING_PATH } from "@/lib/booking";
+import { trackSiteEvent } from "@/lib/posthog";
 
 const namespace = "catena-15min";
 const config = {
@@ -34,6 +35,13 @@ export function BookingCalendar() {
           window.clearTimeout(timeout);
           if (active) setStatus("unavailable");
         };
+        // Only count accepted appointments. Never pass calendar payloads to analytics.
+        const confirmed = (event: CustomEvent<{ data: { status?: string } }>) => {
+          if (active && event.detail.data.status?.toUpperCase() === "ACCEPTED") {
+            trackSiteEvent("booking_confirmed", { source: "cal_embed" });
+          }
+        };
+        cal("on", { action: "bookingSuccessfulV2", callback: confirmed });
         cal("on", { action: "linkReady", callback: ready });
         cal("on", { action: "linkFailed", callback: failed });
         const ui = {
@@ -55,6 +63,7 @@ export function BookingCalendar() {
         };
         cal("ui", ui);
         unsubscribe = () => {
+          cal("off", { action: "bookingSuccessfulV2", callback: confirmed });
           cal("off", { action: "linkReady", callback: ready });
           cal("off", { action: "linkFailed", callback: failed });
         };

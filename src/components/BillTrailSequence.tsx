@@ -15,6 +15,7 @@ type TrailPhase =
   | "s3_cite";
 
 interface BillTrailSequenceProps {
+  source?: "homepage" | "vs-evenup";
   onOpenProof: (
     tab: ProofDrawerTab,
     focusTarget: string | null,
@@ -32,7 +33,7 @@ function formatUsdFromCents(cents: number): string {
   })}`;
 }
 
-export function BillTrailSequence({ onOpenProof }: BillTrailSequenceProps) {
+export function BillTrailSequence({ onOpenProof, source = "homepage" }: BillTrailSequenceProps) {
   const [phase, setPhase] = useState<TrailPhase>("resting");
   const [matchedLines, setMatchedLines] = useState<number>(14);
   const containerRef = useRef<HTMLDivElement | null>(null);
@@ -183,7 +184,9 @@ export function BillTrailSequence({ onOpenProof }: BillTrailSequenceProps) {
 
   return (
     <div ref={containerRef} className="bill-trail-wrap">
-      <p className="bill-trail-sample-id">Sample Matter #2048 · Simulated</p>
+      {source === "homepage" && (
+        <p className="bill-trail-sample-id">Sample Matter #2048 · Simulated</p>
+      )}
       <div
         className={`bill-sequence-grid${isPlaying ? " is-animating" : ""}`}
         aria-label="Sample Matter #2048 $4,200 bill to draft progression"
@@ -422,8 +425,12 @@ export function BillTrailSequence({ onOpenProof }: BillTrailSequenceProps) {
           className="btn-trail-replay"
           onClick={() => {
             hasPlayedRef.current = true;
-            startAnimation();
-            trackSiteEvent("bill_trail_replayed", { source: "homepage" });
+            if (source === "vs-evenup" && window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+              settleResting();
+            } else {
+              startAnimation();
+            }
+            trackSiteEvent("bill_trail_replayed", { source });
           }}
         >
           <svg
