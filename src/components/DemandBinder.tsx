@@ -204,7 +204,7 @@ export function DemandBinder({
                       <span className="rtd-trace-kicker">
                         Claim-to-source trace · Aug 10 interim web draft
                       </span>
-                      <h3>Select a draft claim to inspect its source and audit trail</h3>
+                      <h2>Select a draft claim to inspect its source and audit trail</h2>
                     </div>
                     <a
                       href="#rtd-full-outward-draft"
@@ -311,7 +311,7 @@ export function DemandBinder({
                 </div>
 
                 <div id="rtd-full-outward-draft" className="rtd-full-draft-wrap">
-                  <DraftDemandLetterView showPartBanner />
+                  <DraftDemandLetterView showPartBanner subheadingAs="h3" />
                 </div>
               </div>
             )}
