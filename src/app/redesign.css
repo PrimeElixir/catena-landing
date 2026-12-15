@@ -2678,6 +2678,7 @@ body {
   font-family: var(--font-serif), Georgia, serif;
   font-size: 1.15rem;
   font-weight: 600;
+  line-height: 1.58;
   color: var(--ink-primary);
   margin: 0;
 }
@@ -7707,10 +7708,13 @@ body {
   margin-bottom: 4px;
 }
 
-.rtd-trace-head h3 {
+.rtd-trace-head h2 {
   margin: 0;
+  font-family: var(--font-sans), -apple-system, BlinkMacSystemFont, sans-serif;
   font-size: 1.125rem;
   font-weight: 700;
+  letter-spacing: normal;
+  max-width: none;
   color: var(--ink-primary);
   line-height: 1.3;
 }

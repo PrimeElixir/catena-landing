@@ -5,13 +5,16 @@ import { MATTER_2048_PROOF } from "@/data/sample-matters";
 interface DraftDemandLetterViewProps {
   highlightedId?: string | null;
   showPartBanner?: boolean;
+  subheadingAs?: "h3" | "h4";
 }
 
 export function DraftDemandLetterView({
   highlightedId = null,
   showPartBanner = true,
+  subheadingAs = "h4",
 }: DraftDemandLetterViewProps) {
   const letter = MATTER_2048_PROOF.outwardLetter;
+  const SubheadingTag = subheadingAs;
 
   return (
     <div>
@@ -75,9 +78,9 @@ export function DraftDemandLetterView({
         })}
 
         <div className="letter-section-block">
-          <h4 className="letter-subheading">
+          <SubheadingTag className="letter-subheading">
             V. Summary of Documented Medical Expenses (Aug 10 Interim)
-          </h4>
+          </SubheadingTag>
           <div className="audit-table-wrap">
             <table className="audit-table letter-table">
               <thead>
@@ -117,10 +120,10 @@ export function DraftDemandLetterView({
         </div>
 
         <div className="letter-section-block">
-          <h4 className="letter-subheading">
+          <SubheadingTag className="letter-subheading">
             VI. Settlement Offer Terms (O.C.G.A. &sect; 9-11-67.1 · Draft for
             Counsel Review)
-          </h4>
+          </SubheadingTag>
           <p className="letter-intro-note">{letter.statutoryStateNote}</p>
           <div className="audit-table-wrap">
             <table className="audit-table statutory-table">
