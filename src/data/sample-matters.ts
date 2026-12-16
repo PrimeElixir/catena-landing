@@ -1050,42 +1050,52 @@ export const FOUNDING_GAP_INVENTORY = [
   {
     matterId: "Sample Matter #2048",
     owner: "Kate Mercer · Maya Torres",
-    providersAudited: "5 providers (4 verified · 1 ED active)",
+    providersAudited: "5 known providers",
     gapFound:
-      "Alder Creek balance summary #BS-401 replaced by 14-line extract (Ex. B-B1); Lindenwood ED retrieval escalated; $75 admin stripped; $220 07/19 Briarwood PT missing SOAP note.",
-    day10Status: "Interim $9,640.00 verified · $220.00 held out",
+      "Alder Creek sent a bare balance summary without CPT codes; Lindenwood Regional ED chart and UB-04 missing; Briarwood PT 07/19 visit lacks a signed note.",
+    day10Status:
+      "On hand: EMS & MRI files, 11 PT notes, bare Ortho summary. Requested: itemized Ortho bill, ED chart/UB-04, 07/19 PT note. Gap: bare summary, missing ED file & unsigned visit. Owner: Catena. Next: scheduled provider follow-ups.",
+    needsFirmAction: false,
   },
   {
     matterId: "Sample Matter #1982",
     owner: "Kate Mercer · Maya Torres",
-    providersAudited: "5 providers audited",
+    providersAudited: "5 known providers",
     gapFound:
-      "Cedar Ridge Hospital ED clinical records returned without UB-04 facility bill; 3 silent portal denials at Summit Interventional Pain Clinic.",
-    day10Status: "Billing & HIPAA corrections dispatched",
+      "Cedar Ridge Hospital ED sent clinical notes without a UB-04 facility bill; Summit Interventional Pain Clinic logged 3 silent portal denials.",
+    day10Status:
+      "On hand: ED clinical chart & 3 provider packets. Requested: ED UB-04 facility bill & corrected HIPAA auth for pain clinic. Gap: missing facility bill & silent denials. Owner: Catena (auth check with Maya Torres). Next: billing follow-up & auth resubmission.",
+    needsFirmAction: false,
   },
   {
     matterId: "Sample Matter #2012",
     owner: "Kate Mercer · Maya Torres",
-    providersAudited: "3 providers audited",
+    providersAudited: "3 known providers",
     gapFound:
-      "$2,583.64 verified through July 31; 4 August Aldervale PT attendances surfaced for attorney cutoff decision.",
-    day10Status: "Awaiting attorney cutoff election",
+      "Aldervale PT ledger lists 4 August visits without signed notes; cutoff election pending for counsel.",
+    day10Status:
+      "On hand: 14 PT notes & bills through July 31. Requested: 4 signed August PT notes. Gap: unsigned August visits & cutoff election. Owner: Kate Mercer (cutoff) · Catena (note follow-up). Next: awaiting counsel direction.",
+    needsFirmAction: true,
   },
   {
     matterId: "Sample Matter #1894",
     owner: "Maya Torres, Paralegal",
-    providersAudited: "4 providers audited",
+    providersAudited: "4 known providers",
     gapFound:
-      "Cinderbrook Neurology demanded $380.00 full-chart fee; accident-date forward subset identified at $65.00.",
-    day10Status: "Fee decision escalated in Morning Glance",
+      "Cinderbrook Neurology quoted a full-chart prepayment above firm policy; accident-date subset option identified with prior lumbar records on file.",
+    day10Status:
+      "On hand: prior lumbar records & 3 provider files. Requested: neurology fee quote confirmed (subset vs. full chart). Gap: prepayment approval above firm limit. Owner: Maya Torres. Next: routed in Morning Glance; request sends on approval.",
+    needsFirmAction: true,
   },
   {
     matterId: "Sample Matter #2104",
     owner: "Kate Mercer · Maya Torres",
-    providersAudited: "5 providers audited",
+    providersAudited: "5 known providers",
     gapFound:
-      "Mid-case paralegal turnover left Pinehurst Chiropractic 18-day gap and UM policy packet split across threads.",
-    day10Status: "Continuity check-in active; records unified",
+      "Mid-case staffing transition left an 18-day unverified gap in Pinehurst Chiropractic care and UM policy files split across threads.",
+    day10Status:
+      "On hand: Urgent Care discharge & partial UM threads. Requested: full Urgent Care chart/bill, chiro records & written client check-in. Gap: unverified 18-day treatment gap & split UM file. Owner: Catena. Next: check-in sent; provider follow-ups open.",
+    needsFirmAction: false,
   },
 ];
 
@@ -1125,7 +1135,7 @@ export interface HiringFirmDecisionFile {
 }
 
 export const HIRING_FIVE_FILES = {
-  caption: "Simulated example · Days 7 to 10 after Catena accepts the matters",
+  caption: "Simulated example · 7–10 days after Catena admits the matters",
   catenaFiles: [
     {
       id: "hiring-2048",
@@ -1273,7 +1283,7 @@ export const MATTER_2048_LIFECYCLE = [
     laneLabel: "Core pre-lit lane",
     laneTone: "verified" as const,
     description:
-      "Firm-configured zero-PHI SMS/email check-ins open encrypted dynamic forms to track attendance. Free-text replies go to firm staff; at the missed-response threshold, Catena prepares a call brief and your firm makes the call.",
+      "Firm-configured zero-PHI SMS/email check-ins open encrypted dynamic forms to track attendance. Check-ins pause immediately when a client asks a question, and your staff get a call brief. If a client goes quiet, reminders continue until the limits in your Firm Policy Card, which set the number of missed check-ins and the days of silence. Then your staff get a call brief.",
     cardHeadline: "Active care tracked without calling your client",
     fromNode: {
       meta: "05/10 to 07/28",
@@ -1453,7 +1463,7 @@ export const BRIEF_SCENARIOS = [
         provider: "Pinehurst Chiropractic & Spine",
         initial: "18-day treatment gap unflagged after paralegal departure",
         action:
-          "Missed treatment check-in routed a call brief to staff; firm called client and documented return to care",
+          "Missed check-ins reached the Firm Policy Card limit and routed a call brief to staff; firm called client and documented return to care",
         result: "Gap documented before demand",
       },
       {
@@ -1823,8 +1833,8 @@ export const MATTER_2048_PROOF = {
       {
         fn: "Client treatment continuity",
         catena:
-          "Sends written SMS/email check-ins under your firm's name (never phone calls, with no medical or provider details in the message) linking to a secure web form to confirm recent visits, and prepares call briefs at your missed-response threshold.",
-        firm: "Every client phone call, missed-response call, and written client question.",
+          "Sends written SMS/email check-ins under your firm's name (never phone calls, with no medical or provider details in the message) linking to a secure web form to confirm recent visits. Check-ins pause immediately when a client asks a question, and your staff get a call brief. If a client goes quiet, reminders continue until the limits in your Firm Policy Card, which set the number of missed check-ins and the days of silence. Then your staff get a call brief.",
+        firm: "Every client phone call, client question, and follow-up call after your Firm Policy Card limits are reached.",
       },
       {
         fn: "Demand package preparation",
@@ -1834,8 +1844,9 @@ export const MATTER_2048_PROOF = {
       },
       {
         fn: "Valuation, liens & settlement",
-        catena: "None (Catena stops at accepted handover).",
-        firm: "Exclusively firm-owned: legal advice, demand valuation, carrier negotiation, subrogation lien resolution, and final settlement disbursement.",
+        catena:
+          "Catena stops at accepted handover under the five-matter engagement.",
+        firm: "Exclusively firm-owned: legal advice, demand valuation, sending the demand, insurer negotiation, releases, lien resolution, and control of funds. The client decides whether to settle.",
       },
     ],
   },

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useImperativeHandle, useRef, useState, type Ref } from "react";
 import { createPortal } from "react-dom";
 import { MONDAY_MEMO } from "@/data/sample-matters";
 import { trackSiteEvent } from "@/lib/posthog";
@@ -223,7 +223,18 @@ function GovernanceTierIcon({ tier }: { tier: "green" | "yellow" | "red" }) {
   );
 }
 
-export function MorningGlance() {
+export interface MorningGlanceHandle {
+  openDecision: (
+    decisionId: string,
+    overrideTrigger?: HTMLButtonElement | null,
+  ) => void;
+}
+
+export interface MorningGlanceProps {
+  ref?: Ref<MorningGlanceHandle>;
+}
+
+export function MorningGlance({ ref }: MorningGlanceProps = {}) {
   const [chosenById, setChosenById] = useState<
     Record<string, DecisionOption | undefined>
   >({});
@@ -290,7 +301,7 @@ export function MorningGlance() {
 
   let remainingSublabel = "All Monday decisions recorded";
   if (openParalegalCount > 0 && openAttorneyCount > 0) {
-    remainingSublabel = "1 paralegal call · 1 attorney decision";
+    remainingSublabel = "1 fee approval · 1 attorney decision";
   } else if (openAttorneyCount === 2) {
     remainingSublabel = "2 attorney decisions · 1 escalated";
   } else if (openAttorneyCount === 1) {
@@ -299,7 +310,7 @@ export function MorningGlance() {
         ? "1 escalated attorney decision remaining"
         : "1 attorney decision remaining";
   } else if (openParalegalCount === 1) {
-    remainingSublabel = "1 paralegal call remaining";
+    remainingSublabel = "1 fee approval remaining";
   }
 
   const topbarNeedText =
@@ -325,23 +336,45 @@ export function MorningGlance() {
     isElenaDrawer && escalatedElena && viewingForwardedElena,
   );
 
-  const openEmailDrawer = (decisionId: string) => {
-    activeTriggerRef.current = rowButtonRefs.current[decisionId] ?? null;
-    setSourceOpen(false);
-    setEscalationFormOpen(false);
-    const alreadyDecided = Boolean(chosenById[decisionId]);
-    if (decisionId === "elena") {
-      setViewingForwardedElena(Boolean(escalatedElena));
-    } else {
-      setViewingForwardedElena(false);
-    }
-    setDrawerSurface(alreadyDecided ? "desk" : "outlook");
-    setDrawerDecisionId(decisionId);
-    trackSiteEvent("glance_drilldown_opened", {
-      decision_id: decisionId,
-      surface: alreadyDecided ? "catena_decision_desk" : "outlook_email_drawer",
-    });
-  };
+  const openEmailDrawer = useCallback(
+    (
+      decisionId: string,
+      overrideTrigger?: HTMLButtonElement | null,
+      source?: string,
+    ) => {
+      activeTriggerRef.current =
+        overrideTrigger ?? rowButtonRefs.current[decisionId] ?? null;
+      setSourceOpen(false);
+      setEscalationFormOpen(false);
+      const alreadyDecided = Boolean(chosenById[decisionId]);
+      if (decisionId === "elena") {
+        setViewingForwardedElena(Boolean(escalatedElena));
+      } else {
+        setViewingForwardedElena(false);
+      }
+      setDrawerSurface(alreadyDecided ? "desk" : "outlook");
+      setDrawerDecisionId(decisionId);
+      trackSiteEvent("glance_drilldown_opened", {
+        decision_id: decisionId,
+        surface: alreadyDecided
+          ? "catena_decision_desk"
+          : "outlook_email_drawer",
+        ...(source ? { source } : {}),
+      });
+    },
+    [chosenById, escalatedElena],
+  );
+
+  useImperativeHandle(
+    ref,
+    () => ({
+      openDecision: (
+        decisionId: string,
+        overrideTrigger?: HTMLButtonElement | null,
+      ) => openEmailDrawer(decisionId, overrideTrigger, "hero_try_sample_decision"),
+    }),
+    [openEmailDrawer],
+  );
 
   const openDeskForAttachment = () => {
     setSourceOpen(true);
@@ -535,7 +568,7 @@ export function MorningGlance() {
         <div className="glance-ratio-row">
           <div className="glance-ratio-main">
             <p className="glance-ratio">
-              {MONDAY_MEMO.totalCasesCount} pre-suit matters.{" "}
+              {MONDAY_MEMO.totalCasesCount} matters.{" "}
               <span className="glance-need-inline">{topbarNeedText}</span>
             </p>
             <p className="glance-ai-note">

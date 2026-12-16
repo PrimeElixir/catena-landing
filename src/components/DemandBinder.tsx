@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { BriarwoodPtStrip } from "@/components/proof/BriarwoodPtStrip";
 import { DraftDemandLetterView } from "@/components/proof/DraftDemandLetterView";
 import { ScopeBoundariesView } from "@/components/proof/ScopeBoundariesView";
@@ -29,6 +29,27 @@ const TABS: ReadonlyArray<{ id: BinderTab; label: string }> = [
   { id: "scope", label: "Scope" },
 ];
 
+export function InspectInterimDraftLink({
+  className = "btn-primary",
+  children = "Inspect August 10 interim draft",
+}: {
+  className?: string;
+  children?: string;
+}) {
+  return (
+    <a
+      href="#rtd-demand-binder"
+      className={className}
+      onClick={(event) => {
+        event.preventDefault();
+        window.dispatchEvent(new CustomEvent("catena:open-interim-draft"));
+      }}
+    >
+      {children}
+    </a>
+  );
+}
+
 export function DemandBinder({
   id,
   theme = "dark",
@@ -53,8 +74,58 @@ export function DemandBinder({
     claimId: ClaimTraceEntry["id"];
     contextLabel: string;
   } | null>(null);
+  const wrapperRef = useRef<HTMLDivElement | null>(null);
+  const letterTabRef = useRef<HTMLButtonElement | null>(null);
   const traceSectionRef = useRef<HTMLDivElement | null>(null);
   const claimButtonRefs = useRef<Record<string, HTMLButtonElement | null>>({});
+
+  const openLetterAndScroll = useCallback(() => {
+    setActiveTab("letter");
+    setHighlightedTargetId(null);
+    setReturnContext(null);
+    trackSiteEvent("binder_tab_selected", {
+      tab: "letter",
+      source: "inspect_interim_draft_cta",
+    });
+    if (window.location.hash !== "#rtd-demand-binder") {
+      window.history.replaceState(null, "", "#rtd-demand-binder");
+    }
+    window.requestAnimationFrame(() => {
+      window.requestAnimationFrame(() => {
+        const targetEl = wrapperRef.current;
+        if (targetEl) {
+          const reduced = window.matchMedia(
+            "(prefers-reduced-motion: reduce)",
+          ).matches;
+          targetEl.scrollIntoView({
+            behavior: reduced ? "auto" : "smooth",
+            block: "start",
+          });
+        }
+        letterTabRef.current?.focus({ preventScroll: true });
+      });
+    });
+  }, []);
+
+  useEffect(() => {
+    const onInspectDraft = () => openLetterAndScroll();
+    const onHashChange = () => {
+      if (
+        window.location.hash === "#rtd-demand-binder" ||
+        window.location.hash === "#rtd-full-outward-draft"
+      ) {
+        setActiveTab("letter");
+        setHighlightedTargetId(null);
+        setReturnContext(null);
+      }
+    };
+    window.addEventListener("catena:open-interim-draft", onInspectDraft);
+    window.addEventListener("hashchange", onHashChange);
+    return () => {
+      window.removeEventListener("catena:open-interim-draft", onInspectDraft);
+      window.removeEventListener("hashchange", onHashChange);
+    };
+  }, [openLetterAndScroll]);
 
   const selectedTrace =
     MATTER_2048_CLAIM_TRACES.find((t) => t.id === selectedClaimId) ??
@@ -123,6 +194,7 @@ export function DemandBinder({
 
   return (
     <div
+      ref={wrapperRef}
       id={id}
       className={`binder-wrapper ${theme === "light" ? "is-light" : ""}`}
     >
@@ -136,6 +208,7 @@ export function DemandBinder({
             {TABS.map((t) => (
               <button
                 key={t.id}
+                ref={t.id === "letter" ? letterTabRef : undefined}
                 type="button"
                 role="tab"
                 aria-selected={t.id === activeTab}

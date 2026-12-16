@@ -4,7 +4,7 @@ export const BOUNDARIES = {
   clientContactRule: {
     headline: "No one from Catena ever calls your clients.",
     description:
-      "Firm-configured factual SMS or email check-ins include no medical or provider details and link to an encrypted dynamic form for structured treatment updates. Free-text replies go straight to firm staff. At the agreed missed-response threshold, Catena prepares a call brief and your firm makes the call.",
+      "Firm-configured factual SMS or email check-ins include no medical or provider details and link to an encrypted dynamic form for structured treatment updates. Check-ins pause immediately when a client asks a question, and your staff get a call brief. If a client goes quiet, reminders continue until the limits in your Firm Policy Card, which set the number of missed check-ins and the days of silence. Then your staff get a call brief.",
     smsPrompt:
       "We sent a quick check-in for your file. Open your secure link: portal.mercerthorne.com/c/9k2p",
     formUrl: "portal.mercerthorne.com/c/9k2p",
@@ -34,7 +34,7 @@ export const BOUNDARIES = {
         stepLabel: "3. Escalation & call brief",
         stageTitle: "Earlier escalation and missed-response call brief (Simulated)",
         detail:
-          "A free-text question or reaching the agreed missed-response threshold pauses automation at once. Catena prepares a concise call brief and routes it to Maya Torres (Firm Paralegal).",
+          "A written client question pauses check-ins immediately and routes a call brief to Maya Torres (Firm Paralegal). If a client goes quiet, reminders continue until the Firm Policy Card limits for missed check-ins and days of silence are reached, then staff receive a call brief.",
       },
       {
         id: "direction",
@@ -83,7 +83,7 @@ export const BOUNDARIES = {
       timestamp: "10:19 AM",
       source: "Firm-Owned Client Replies",
       tone: "alert" as const,
-      lead: "Free-text question or missed check-in paused automation.",
+      lead: "Written client question paused check-ins immediately.",
       detail:
         "Catena prepared a call brief and routed directly to Maya Torres so your staff places the personal call.",
     },

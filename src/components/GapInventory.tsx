@@ -2,11 +2,14 @@ import { FOUNDING_GAP_INVENTORY, SAMPLE_TAG } from "@/data/sample-matters";
 
 export function GapInventory() {
   return (
-    <div className="subpage-doc-sheet" aria-label="Simulated Days 7 to 10 Baseline Gap Inventory">
+    <div
+      className="subpage-doc-sheet"
+      aria-label="Simulated 7 to 10 Day Baseline Inventory"
+    >
       <div className="subpage-doc-topbar">
         <div className="subpage-doc-title-group">
           <strong className="subpage-doc-title">
-            Days 7 to 10 After Matter Admission · Baseline Gap Inventory (5 Matters)
+            7–10 Days After Matter Admission · Baseline Inventory (5 Matters)
           </strong>
           <span className="subpage-doc-sim">{SAMPLE_TAG}</span>
         </div>
@@ -18,29 +21,32 @@ export function GapInventory() {
           <thead>
             <tr>
               <th>Candidate file</th>
-              <th>Coverage</th>
-              <th>Specific deficiency isolated</th>
+              <th>Known providers</th>
+              <th>Specific gap isolated</th>
               <th>Day 10 action state</th>
             </tr>
           </thead>
           <tbody>
             {FOUNDING_GAP_INVENTORY.map((item) => {
-              const isHeld = /held out|escalated|awaiting/i.test(item.day10Status);
               return (
                 <tr key={item.matterId}>
                   <td data-label="Candidate file">
-                    <strong className="subpage-ledger-id">{item.matterId}</strong>
+                    <strong className="subpage-ledger-id">
+                      {item.matterId}
+                    </strong>
                     <span className="subpage-ledger-sub">{item.owner}</span>
                   </td>
-                  <td data-label="Coverage" className="subpage-ledger-mono">
+                  <td data-label="Known providers" className="subpage-ledger-mono">
                     {item.providersAudited}
                   </td>
-                  <td data-label="Deficiency isolated" className="subpage-ledger-desc">
+                  <td data-label="Specific gap isolated" className="subpage-ledger-desc">
                     {item.gapFound}
                   </td>
                   <td
-                    data-label="Day 10 state"
-                    className={`subpage-ledger-status ${isHeld ? "is-alert" : "is-verified"}`}
+                    data-label="Day 10 action state"
+                    className={`subpage-ledger-status ${
+                      item.needsFirmAction ? "is-alert" : "is-open"
+                    }`}
                   >
                     {item.day10Status}
                   </td>

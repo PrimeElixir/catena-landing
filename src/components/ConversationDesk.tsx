@@ -1,8 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
-import { useRef, useState, type FormEvent } from "react";
+import { usePathname, useSearchParams } from "next/navigation";
+import { useCallback, useRef, useState, type FormEvent } from "react";
 import { BookingCalendar } from "@/components/BookingCalendar";
 import { SampleRequestForm } from "@/components/SampleRequestForm";
 import { COMMERCIAL } from "@/data/commercial";
@@ -124,24 +124,26 @@ function isIntentKey(val: string | null): val is IntentKey {
 }
 
 export function ConversationDesk() {
+  const pathname = usePathname();
   const searchParams = useSearchParams();
+  const searchKey = searchParams.toString();
   const initialParam = searchParams.get("intent");
 
-  const paramIntent: IntentKey = isIntentKey(initialParam)
+  const currentIntent: IntentKey = isIntentKey(initialParam)
     ? initialParam
     : "walkthrough";
-  const [manualSelection, setManualSelection] = useState<{
-    forParam: string | null;
-    intent: IntentKey;
-  } | null>(null);
-  const currentIntent: IntentKey =
-    manualSelection && manualSelection.forParam === initialParam
-      ? manualSelection.intent
-      : paramIntent;
 
-  const setCurrentIntent = (nextIntent: IntentKey) => {
-    setManualSelection({ forParam: initialParam, intent: nextIntent });
-  };
+  const setCurrentIntent = useCallback(
+    (nextIntent: IntentKey) => {
+      if (nextIntent === currentIntent && initialParam === nextIntent) {
+        return;
+      }
+      const nextParams = new URLSearchParams(searchKey);
+      nextParams.set("intent", nextIntent);
+      window.history.pushState(null, "", `${pathname}?${nextParams.toString()}`);
+    },
+    [currentIntent, initialParam, pathname, searchKey],
+  );
 
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -285,7 +287,7 @@ export function ConversationDesk() {
               >
                 {COMMERCIAL.loiReadinessSummary}{" "}
                 <Link className="text-link" href="/founding-firms#pricing">
-                  View pricing and terms
+                  See five-matter pricing and terms
                 </Link>
               </p>
               <p
@@ -389,6 +391,7 @@ export function ConversationDesk() {
                   const next = e.target.value;
                   if (isIntentKey(next)) {
                     setCurrentIntent(next);
+                    setSubmitState(null);
                   }
                 }}
               >
@@ -530,7 +533,7 @@ export function ConversationDesk() {
         <p className="booking-pricing-bar">
           Want to review published amounts before we talk?{" "}
           <Link className="text-link" href="/founding-firms#pricing">
-            View pricing and terms
+            See five-matter pricing and terms
           </Link>
         </p>
       </div>
@@ -551,7 +554,7 @@ export function ConversationDesk() {
             currentIntent === "loi") && (
             <p className="booking-pricing-bar">
               <Link className="text-link" href="/founding-firms#pricing">
-                View pricing and terms
+                See five-matter pricing and terms
               </Link>
             </p>
           )}

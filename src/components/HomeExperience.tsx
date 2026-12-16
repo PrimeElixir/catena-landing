@@ -4,7 +4,10 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { BillTrailSequence } from "@/components/BillTrailSequence";
 import { ClientCheckinPhone } from "@/components/ClientCheckinPhone";
-import { MorningGlance } from "@/components/MorningGlance";
+import {
+  MorningGlance,
+  type MorningGlanceHandle,
+} from "@/components/MorningGlance";
 import {
   ProofDrawer,
   type ProofDrawerTab,
@@ -233,6 +236,149 @@ function ScopeScalesIcon() {
   );
 }
 
+function ScopeOffersIcon() {
+  return (
+    <svg
+      className="scope-stage-svg"
+      width="24"
+      height="24"
+      viewBox="0 0 28 28"
+      fill="none"
+      aria-hidden="true"
+    >
+      <rect
+        x="4"
+        y="6"
+        width="20"
+        height="16"
+        rx="2.2"
+        stroke="currentColor"
+        strokeWidth="1.5"
+      />
+      <path
+        d="M5.5 8.5L14 14.5L22.5 8.5"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M9.5 18.5H18.5"
+        stroke="currentColor"
+        strokeWidth="1.4"
+        strokeLinecap="round"
+      />
+    </svg>
+  );
+}
+
+function ScopeClosingIcon() {
+  return (
+    <svg
+      className="scope-stage-svg"
+      width="24"
+      height="24"
+      viewBox="0 0 28 28"
+      fill="none"
+      aria-hidden="true"
+    >
+      <rect
+        x="5"
+        y="4.5"
+        width="18"
+        height="19"
+        rx="2.2"
+        stroke="currentColor"
+        strokeWidth="1.5"
+      />
+      <path
+        d="M9 10H19M9 14H15.5M9 18H13.5"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+      />
+      <path
+        d="M16.5 18.2L18.2 19.9L21.5 16.4"
+        stroke="currentColor"
+        strokeWidth="1.6"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
+interface ScopeGroupItem {
+  id: string;
+  name: string;
+  status: "Included" | "Optional";
+  description: string;
+  icon: "folder" | "calendar" | "ledger" | "draft" | "offers" | "closing";
+}
+
+const FOUNDING_SCOPE_GROUPS: readonly ScopeGroupItem[] = [
+  {
+    id: "case-assessment",
+    name: "Case Assessment",
+    status: "Optional",
+    description:
+      "Request crash reports, review available coverage information and prepare intake materials and draft limitation dates for counsel to confirm.",
+    icon: "folder",
+  },
+  {
+    id: "claim-opening-treatment",
+    name: "Claim Opening & Treatment",
+    status: "Included",
+    description:
+      "Open claims and submit letters of representation under firm authority. Follow treatment through approved written check-ins linked to secure forms.",
+    icon: "calendar",
+  },
+  {
+    id: "records-bill-verification",
+    name: "Records & Bill Verification",
+    status: "Included",
+    description:
+      "Pursue missing records and itemized bills, check incoming charges against signed notes and document gaps and follow-up.",
+    icon: "ledger",
+  },
+  {
+    id: "attorney-ready-demand",
+    name: "Attorney-Ready Demand",
+    status: "Included",
+    description:
+      "Using verified material and counsel's cutoff, prepare a cited draft in your format with a chronology, visual timeline, reconciled expenses, exhibits and open items. Or choose a packet for your drafting tool. The five-matter engagement ends at accepted handover.",
+    icon: "draft",
+  },
+] as const;
+
+const SEPARATE_SCOPE_GROUPS: readonly ScopeGroupItem[] = [
+  {
+    id: "demand-followup-offers",
+    name: "Demand Follow-Up & Offers",
+    status: "Optional",
+    description:
+      "From sent demand to an offer counsel can act on. We confirm the carrier has the demand, send the adjuster any missing documents you approve, and track the response deadline. Each offer reaches counsel with its terms, the offer history and what the client would net.",
+    icon: "offers",
+  },
+  {
+    id: "liens-closing",
+    name: "Liens & Closing",
+    status: "Optional",
+    description:
+      "From settlement to a closing statement ready for review. We request current written balances and final payoff letters from each provider and lienholder in scope, and chase them until they answer. We package each reduction request for your attorney to send, and draft the closing statement with each deduction tied to its source.",
+    icon: "closing",
+  },
+] as const;
+
+function ScopeGroupIcon({ icon }: { icon: ScopeGroupItem["icon"] }) {
+  if (icon === "folder") return <ScopeFolderIcon />;
+  if (icon === "calendar") return <ScopeCalendarIcon />;
+  if (icon === "ledger") return <ScopeLedgerCheckIcon />;
+  if (icon === "draft") return <ScopeDraftExhibitIcon />;
+  if (icon === "offers") return <ScopeOffersIcon />;
+  return <ScopeClosingIcon />;
+}
+
 export function HomeExperience() {
   const [proofOpen, setProofOpen] = useState(false);
   const [proofTab, setProofTab] = useState<ProofDrawerTab>("demand");
@@ -244,6 +390,8 @@ export function HomeExperience() {
   >("idle");
   const checkinDetailsRef = useRef<HTMLDetailsElement | null>(null);
   const rolesGridRef = useRef<HTMLDivElement | null>(null);
+  const heroSampleDecisionRef = useRef<HTMLButtonElement | null>(null);
+  const morningGlanceRef = useRef<MorningGlanceHandle | null>(null);
 
   useEffect(() => {
     const gridEl = rolesGridRef.current;
@@ -300,40 +448,43 @@ export function HomeExperience() {
               </span>
             </h1>
             <p className="hero-sub-v2">
-              Catena follows up on treatment, tracks down missing records and
-              itemized bills, and prepares a draft demand with citations for
-              your attorney. You can start earlier with optional case
-              assessment.
+              We run Catena OS for you. We track treatment, chase records and
+              itemized bills, and draft a demand with page citations. When we
+              need your authority, we send the evidence and a question. You
+              decide, and we follow through. Keep your case system. No new
+              dashboard to monitor. Your firm handles every client call and
+              legal decision.
             </p>
-            <div className="hero-cta-row">
-              <Link
-                className="btn-primary"
-                href="/conversation?intent=walkthrough"
-                data-cta="hero_walkthrough"
-                onClick={() =>
-                  trackSiteEvent("walkthrough_cta_clicked", {
-                    cta: "hero_walkthrough",
-                  })
-                }
-              >
-                Book a 15-minute walkthrough
-              </Link>
-              <div className="hero-secondary-links">
+            <div className="hero-cta-stack">
+              <div className="hero-cta-row">
                 <Link
-                  className="text-link"
-                  href="/records-to-demand"
-                  data-cta="hero_inspect_sample"
+                  className="btn-primary"
+                  href="/conversation?intent=walkthrough"
+                  data-cta="hero_walkthrough"
                   onClick={() =>
-                    trackSiteEvent("brief_inspection_clicked", {
-                      cta: "hero_inspect_sample",
+                    trackSiteEvent("walkthrough_cta_clicked", {
+                      cta: "hero_walkthrough",
                     })
                   }
                 >
-                  Inspect a sample demand
+                  Book a 15-minute walkthrough
                 </Link>
-                <span className="hero-link-sep" aria-hidden="true">
-                  ·
-                </span>
+                <button
+                  ref={heroSampleDecisionRef}
+                  type="button"
+                  className="btn-hero-secondary"
+                  data-cta="hero_try_sample_decision"
+                  onClick={() =>
+                    morningGlanceRef.current?.openDecision(
+                      "elena",
+                      heroSampleDecisionRef.current,
+                    )
+                  }
+                >
+                  Try a sample decision
+                </button>
+              </div>
+              <div className="hero-overview-row">
                 <button
                   type="button"
                   className="text-action hero-video-link"
@@ -349,14 +500,10 @@ export function HomeExperience() {
                 </button>
               </div>
             </div>
-            <p className="hero-reassurance">
-              Your paralegals keep the client relationships. Your attorneys keep
-              legal judgment. No one from Catena ever calls your clients.
-            </p>
           </div>
 
           <div className="container stage-shell">
-            <MorningGlance />
+            <MorningGlance ref={morningGlanceRef} />
           </div>
 
           <div className="container coexistence-band">
@@ -395,91 +542,132 @@ export function HomeExperience() {
                 Your paralegals keep the case. Catena owns the follow-through.
               </h3>
               <p>
-                From optional case assessment through an attorney-ready demand,
-                Catena carries the work under your firm&apos;s rules. Your
-                attorneys retain legal judgment. Your team handles every client
-                call.{" "}
-                <Link className="text-link-light" href="/founding-firms">
-                  View founding program scope
-                </Link>
+                What the five-matter founding engagement covers, what is
+                optional, and what is arranged separately.
               </p>
             </div>
 
             <div
-              className="scope-groups"
-              aria-label="Full Catena pre-litigation operating scope and firm ownership"
+              className="scope-map-six"
+              aria-label="Catena six-group service scope and firm boundary"
             >
-              <div className="scope-group-catena">
-                <div className="scope-group-label">Catena carries</div>
-                <ol className="scope-group-stages scope-group-stages-4">
-                  <li className="scope-stage-item">
-                    <div className="scope-stage-icon scope-stage-icon-catena">
-                      <ScopeFolderIcon />
-                    </div>
-                    <div className="scope-stage-text">
-                      <h4 className="scope-stage-heading">
-                        <span>Case Assessment</span>
-                        <span className="scope-optional-tag">Optional</span>
-                      </h4>
-                      <p>
-                        Crash reports, coverage checks and intake readiness.
-                      </p>
-                    </div>
-                  </li>
-                  <li className="scope-stage-item">
-                    <div className="scope-stage-icon scope-stage-icon-catena">
-                      <ScopeCalendarIcon />
-                    </div>
-                    <div className="scope-stage-text">
-                      <h4>Claim Opening &amp; Treatment</h4>
-                      <p>
-                        Claim opening, treatment check-ins and gap tracking.
-                      </p>
-                    </div>
-                  </li>
-                  <li className="scope-stage-item">
-                    <div className="scope-stage-icon scope-stage-icon-catena">
-                      <ScopeLedgerCheckIcon />
-                    </div>
-                    <div className="scope-stage-text">
-                      <h4>Records &amp; Bill Verification</h4>
-                      <p>
-                        Provider follow-up, itemized bills and verified charges.
-                      </p>
-                    </div>
-                  </li>
-                  <li className="scope-stage-item">
-                    <div className="scope-stage-icon scope-stage-icon-catena">
-                      <ScopeDraftExhibitIcon />
-                    </div>
-                    <div className="scope-stage-text">
-                      <h4>Attorney-Ready Demand</h4>
-                      <p>
-                        Cited draft, chronology, reconciled bills and exhibits.
-                      </p>
-                    </div>
-                  </li>
-                </ol>
+              <div className="scope-rows-grid" role="list">
+                {FOUNDING_SCOPE_GROUPS.map((group) => (
+                  <details
+                    key={group.id}
+                    className={`scope-row-card ${
+                      group.status === "Included" ? "is-included" : "is-optional"
+                    }`}
+                    role="listitem"
+                    open
+                  >
+                    <summary className="scope-row-summary">
+                      <span className="scope-row-title-wrap">
+                        <span
+                          className={`scope-stage-icon ${
+                            group.status === "Included"
+                              ? "scope-stage-icon-catena"
+                              : "scope-stage-icon-optional"
+                          }`}
+                        >
+                          <ScopeGroupIcon icon={group.icon} />
+                        </span>
+                        <span className="scope-row-title">{group.name}</span>
+                      </span>
+                      <span className="scope-row-right">
+                        <span
+                          className={`scope-status-pill ${
+                            group.status === "Included"
+                              ? "is-included"
+                              : "is-optional"
+                          }`}
+                        >
+                          {group.status}
+                        </span>
+                        <span
+                          className="scope-row-chevron"
+                          aria-hidden="true"
+                        />
+                      </span>
+                    </summary>
+                    <p className="scope-row-desc">{group.description}</p>
+                  </details>
+                ))}
               </div>
 
-              <div className="scope-group-firm">
-                <div className="scope-group-label scope-group-label-firm">
-                  Your firm exclusively
+              <div
+                className="scope-separate-divider"
+                role="separator"
+                aria-label="Arranged separately"
+              >
+                <div className="scope-separate-head">
+                  <span className="scope-separate-label">
+                    Arranged separately
+                  </span>
+                  <span className="scope-separate-rule" aria-hidden="true" />
                 </div>
-                <ol className="scope-group-stages" start={5}>
-                  <li className="scope-stage-item">
-                    <div className="scope-stage-icon scope-stage-icon-firm">
-                      <ScopeScalesIcon />
+                <p className="scope-separate-note">
+                  These two services are set up on their own, apart from the
+                  five-matter engagement. Ask us about timing.
+                </p>
+              </div>
+
+              <div
+                className="scope-rows-grid scope-rows-separate"
+                role="list"
+              >
+                {SEPARATE_SCOPE_GROUPS.map((group) => (
+                  <details
+                    key={group.id}
+                    className="scope-row-card is-separate"
+                    role="listitem"
+                    open
+                  >
+                    <summary className="scope-row-summary">
+                      <span className="scope-row-title-wrap">
+                        <span className="scope-stage-icon scope-stage-icon-separate">
+                          <ScopeGroupIcon icon={group.icon} />
+                        </span>
+                        <span className="scope-row-title">{group.name}</span>
+                      </span>
+                      <span className="scope-row-right">
+                        <span className="scope-status-pill is-optional">
+                          {group.status}
+                        </span>
+                        <span
+                          className="scope-row-chevron"
+                          aria-hidden="true"
+                        />
+                      </span>
+                    </summary>
+                    <p className="scope-row-desc">{group.description}</p>
+                  </details>
+                ))}
+              </div>
+
+              <div className="scope-firm-strip">
+                <div className="scope-firm-strip-inner">
+                  <span className="scope-stage-icon scope-stage-icon-firm">
+                    <ScopeScalesIcon />
+                  </span>
+                  <div>
+                    <div className="scope-group-label scope-group-label-firm">
+                      Your firm exclusively
                     </div>
-                    <div className="scope-stage-text">
-                      <h4>Valuation, Liens &amp; Settlement</h4>
-                      <p>
-                        Client calls, legal advice, valuation, negotiation, lien
-                        resolution and sign-off.
-                      </p>
-                    </div>
-                  </li>
-                </ol>
+                    <p className="scope-firm-strip-copy">
+                      The firm handles client calls, legal judgment, valuation,
+                      sending the demand, negotiation, releases, lien resolution
+                      and funds. The client decides whether to settle.
+                    </p>
+                  </div>
+                </div>
+                <Link
+                  className="text-link-light scope-pricing-link"
+                  href="/founding-firms#pricing"
+                  data-cta="scope_view_pricing"
+                >
+                  See five-matter pricing and terms →
+                </Link>
               </div>
             </div>
 
@@ -985,10 +1173,10 @@ export function HomeExperience() {
               <div className="section-intro offer-intro">
                 <h2>Start with five matters. See what your team gets back.</h2>
                 <p>
-                  Choose five active matters where Catena can carry the
-                  recurring pre-lit work. Evaluate the quality of the completed
-                  demand packages, how much time your team gets back and how
-                  well Catena fits your practice.
+                  Start with five matters for a fixed fee per matter, published
+                  in full. The final milestone is earned only when you accept
+                  the handover. Our errors are corrected at no charge. No
+                  automatic renewal.
                 </p>
               </div>
 
@@ -998,16 +1186,16 @@ export function HomeExperience() {
                   <dd>You choose the files</dd>
                 </div>
                 <div className="offer-term-cell">
-                  <dt>Fixed base fee</dt>
-                  <dd>Per matter</dd>
+                  <dt>Fixed fee</dt>
+                  <dd>Per matter, published in full</dd>
                 </div>
                 <div className="offer-term-cell">
-                  <dt>Milestone billing</dt>
-                  <dd>Pay as each stage is delivered</dd>
+                  <dt>Accepted handover</dt>
+                  <dd>Final milestone earned on acceptance</dd>
                 </div>
                 <div className="offer-term-cell">
                   <dt>No automatic renewal</dt>
-                  <dd>You decide whether to continue</dd>
+                  <dd>Our errors corrected at no charge</dd>
                 </div>
               </dl>
 
@@ -1025,7 +1213,7 @@ export function HomeExperience() {
                     href="/founding-firms#pricing"
                     data-cta="offer_view_pricing"
                   >
-                    View pricing and terms
+                    See five-matter pricing and terms
                   </Link>
                   <span className="hero-link-sep" aria-hidden="true">
                     ·

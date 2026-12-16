@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { DemandBinder } from "@/components/DemandBinder";
+import { DemandBinder, InspectInterimDraftLink } from "@/components/DemandBinder";
 import { ScopeBoundariesView } from "@/components/proof/ScopeBoundariesView";
 import { RouteTelemetry, TrackedLink } from "@/components/RouteTelemetry";
 import { SampleRequestForm } from "@/components/SampleRequestForm";
@@ -50,9 +50,7 @@ export default function RecordsToDemandPage() {
                 valuation, edits, and release.
               </p>
               <div className="hero-cta-row">
-                <a href="#rtd-demand-binder" className="btn-primary">
-                  Inspect August 10 interim draft
-                </a>
+                <InspectInterimDraftLink />
                 <div className="hero-cta-links">
                   <TrackedLink
                     href="/conversation?intent=walkthrough"

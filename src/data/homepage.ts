@@ -51,7 +51,7 @@ export interface HomepageFaqItem {
 
 /**
  * Single source of truth for both Band 5 visible <details> FAQs
- * and the homepage JSON-LD FAQPage schema (8/8 verbatim match).
+ * and the homepage JSON-LD FAQPage schema (11/11 verbatim match).
  */
 export const HOMEPAGE_FAQS: readonly HomepageFaqItem[] = [
   {
@@ -63,7 +63,7 @@ export const HOMEPAGE_FAQS: readonly HomepageFaqItem[] = [
   {
     question: "Does anyone from Catena ever call our clients?",
     answer:
-      "No. No one from Catena ever calls your clients. Firm-approved written check-ins by SMS or email contain zero clinical details and link to a secure web form to confirm recent visits. Written client replies go straight to firm staff, and when a client misses check-ins past your agreed threshold, Catena sends a concise call brief so your office places the call.",
+      "No. No one from Catena ever calls your clients. Firm-approved written check-ins by SMS or email contain zero clinical details and link to a secure web form to confirm recent visits. A client question goes to your staff straight away. If a client goes quiet, we keep sending reminders until the limits in your Firm Policy Card, then send your team a call brief.",
   },
   {
     question: "Will we need to change our existing systems or workflow?",
@@ -73,6 +73,22 @@ export const HOMEPAGE_FAQS: readonly HomepageFaqItem[] = [
       href: "/coexistence",
       label: "See how Catena fits into your existing workflow",
     },
+  },
+  {
+    question:
+      "What if a clinic is outside the retrieval network or sends only part of the file?",
+    answer:
+      "We confirm how the clinic accepts requests, submit what you authorize and follow up. We track missing records and bills separately and bring you any decision that needs your authority.",
+  },
+  {
+    question: "When will the demand be ready?",
+    answer:
+      "Timing depends on treatment, provider responses and your attorney's instructions. An interim draft covers verified material through counsel's cutoff and lists open items.",
+  },
+  {
+    question: "What happens when the work ends?",
+    answer:
+      "At accepted handover or cancellation, we return the work, list open items and end our access. Demand follow-up, offer and closing support are arranged separately. Ask us about timing.",
   },
   {
     question: "What happens if a case manager or paralegal leaves our firm?",
@@ -85,7 +101,8 @@ export const HOMEPAGE_FAQS: readonly HomepageFaqItem[] = [
       "Catena follows up on bare balance summaries until itemized CMS-1500 or UB-04 billing arrives, reconciles every charge against signed treatment notes, removes non-clinical administrative fees, and holds out unsupported visits until signed records confirm them.",
   },
   {
-    question: "How does Catena protect client information and preserve attorney oversight?",
+    question:
+      "How does Catena protect client information and preserve attorney oversight?",
     answer:
       "Before live work begins, both sides sign the MSA, HIPAA BAA, and Firm Policy Card and agree on a start window in writing. Client records stay isolated per firm, are never used to train public AI models, and follow ABA Formal Op. 512 and Texas Op. 706 boundaries with all legal judgment reserved for licensed attorneys.",
     link: {
@@ -99,7 +116,7 @@ export const HOMEPAGE_FAQS: readonly HomepageFaqItem[] = [
       "Choose five active tort-state pre-suit matters to evaluate Catena under a fixed base fee per matter, billed across fixed delivery milestones with no automatic renewal, zero charge for Catena-caused rework, and provider copy fees passed through at cost. Optional case assessment can be included upstream.",
     link: {
       href: "/founding-firms#pricing",
-      label: "View pricing and terms",
+      label: "See five-matter pricing and terms",
     },
   },
   {

@@ -9,7 +9,7 @@ export const metadata: Metadata = buildPageMetadata({
   path: "/founding-firms",
   title: "Founding Program | Start With Five Matters",
   description:
-    "Start with five tort-state pre-suit matters at a fixed base fee of $1,000 each, from claim opening through attorney-ready demand preparation, on 30/30/40 delivery milestones with no automatic renewal.",
+    `Start with five tort-state pre-suit matters at a fixed base fee of ${COMMERCIAL.fixedBaseFeeFormatted} each, from claim opening through attorney-ready demand preparation, on 30/30/40 delivery milestones with no automatic renewal.`,
 });
 
 const breadcrumbJsonLd = buildBreadcrumbJsonLd([
@@ -122,8 +122,8 @@ export default function FoundingFirmsPage() {
                       <strong className="founding-fee-primary">
                         {COMMERCIAL.fixedBaseFeeFormatted} per matter{" "}
                         <span className="founding-fee-post">
-                          ({COMMERCIAL.postCohort1FeeFormatted} after Cohort
-                          {"\u00A0"}1)
+                          ({COMMERCIAL.postCohort1FeeFormatted} per matter after
+                          Cohort{"\u00A0"}1)
                         </span>
                       </strong>
                       <span>
@@ -151,18 +151,42 @@ export default function FoundingFirmsPage() {
                     </dd>
                   </div>
                   <div className="subpage-term-row">
-                    <dt>{COMMERCIAL.optionalUpstreamIntake.name}</dt>
+                    <dt>Rework &amp; cancellation</dt>
                     <dd>
-                      <strong>
-                        {
-                          COMMERCIAL.optionalUpstreamIntake
-                            .perAssessedMatterFormatted
-                        }
-                      </strong>
-                      <span>{COMMERCIAL.optionalUpstreamIntake.summary}</span>
+                      <strong>{b.reworkCost}</strong>
+                      <span>{COMMERCIAL.cancellationRule}</span>
                     </dd>
                   </div>
                 </dl>
+                <div
+                  className="founding-optional-block"
+                  aria-label="Optional services"
+                >
+                  <div className="founding-optional-head">
+                    Optional services
+                  </div>
+                  <dl className="founding-optional-list">
+                    {COMMERCIAL.optionalGroups.map((group) => (
+                      <div
+                        key={group.name}
+                        className={`founding-optional-row ${
+                          group.arrangedSeparately ? "is-separate" : ""
+                        }`}
+                      >
+                        <dt>
+                          <span>{group.name}</span>
+                          <span className="founding-opt-pill">
+                            {group.status}
+                          </span>
+                        </dt>
+                        <dd>{group.wording}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                  <p className="founding-optional-boundary">
+                    {COMMERCIAL.separateServicesBoundary}
+                  </p>
+                </div>
                 <p className="subpage-terms-footnote">
                   {COMMERCIAL.selectionTimingNote}
                 </p>
@@ -222,7 +246,7 @@ export default function FoundingFirmsPage() {
 
               <div className="founding-milestone-foot">
                 <p className="founding-milestone-rule">
-                  <strong>Calendar time alone earns nothing.</strong>{" "}
+                  <strong>{COMMERCIAL.milestoneTwoRule}</strong>{" "}
                   <span>
                     Segment widths represent per-matter fee share, not elapsed
                     time.
@@ -291,7 +315,7 @@ export default function FoundingFirmsPage() {
                         $500 to $800
                       </td>
                       <td data-label="Catena Cohort 1" className="is-num is-accent">
-                        $1,000 fixed
+                        {COMMERCIAL.fixedBaseFeeFormatted} fixed
                       </td>
                     </tr>
                     <tr>
@@ -350,8 +374,8 @@ export default function FoundingFirmsPage() {
                 <details className="subpage-disclosure">
                   <summary>
                     <span>
-                      Scope bounds, extended providers, copy fees &amp; Case
-                      Assessment (+$350)
+                      Scope bounds, additional providers, copy fees &amp;
+                      optional services
                     </span>
                     <span className="topic-chevron" aria-hidden="true" />
                   </summary>
@@ -363,19 +387,30 @@ export default function FoundingFirmsPage() {
                       records and itemized-bill retrieval, reconciliation and
                       attorney-ready demand preparation. Each matter covers one
                       claimant and one incident, up to five providers, 1,500
-                      relevant pages and six months.
+                      relevant pages and six months. Catena stops at accepted
+                      handover under the five-matter engagement.
                     </p>
                     <p>
                       <strong>Optional Case Assessment.</strong>{" "}
                       {COMMERCIAL.optionalUpstreamIntake.note}
                     </p>
                     <p>
-                      <strong>Extended scope bounds:</strong>{" "}
-                      {b.extraProviderFee}; {b.continuationFee}.
+                      <strong>
+                        Optional Demand Follow-Up &amp; Offers and Liens &amp;
+                        Closing.
+                      </strong>{" "}
+                      Arranged separately. You decide which matters each service
+                      covers, and we agree a start date. Ask us about timing.{" "}
+                      {COMMERCIAL.separateServicesBoundary}
+                    </p>
+                    <p>
+                      <strong>Additional provider &amp; continuation:</strong>{" "}
+                      Additional provider: {b.extraProviderFee}. Optional
+                      continuation after month six: {b.continuationFee}.
                     </p>
                     <p>
                       <strong>Copy fees and rework:</strong>{" "}
-                      {b.passThroughFees} {b.reworkCost}
+                      {b.passThroughFees} {b.reworkCost} {b.renewalPolicy}
                     </p>
                   </div>
                 </details>
@@ -414,16 +449,14 @@ export default function FoundingFirmsPage() {
           </div>
         </section>
 
-        {/* Days 7 to 10 Baseline Gap Inventory */}
+        {/* 7-10 Day Baseline Inventory */}
         <section className="band-paper">
           <div className="container">
             <div className="subpage-band-head">
-              <h2>What arrives in Days 7 to 10 after matter admission</h2>
-              <p>
-                Before Milestone 1 clears, your office receives a Baseline
-                Requirement and Gap Inventory across all five matters exposing
-                incomplete vendor records, silent provider denials, missing
-                itemization, and treatment gaps.
+              <h2>What arrives 7–10 days after we admit each matter</h2>
+              <p>{COMMERCIAL.inventoryCommitment.primary}</p>
+              <p className="founding-inventory-boundary">
+                {COMMERCIAL.inventoryCommitment.boundary}
               </p>
             </div>
             <div className="subpage-well">
