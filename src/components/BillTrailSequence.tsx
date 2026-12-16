@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { ProofDrawerTab } from "@/components/proof/ProofDrawer";
 import { ALDER_CREEK_14_LINES } from "@/data/sample-matters";
@@ -417,6 +418,18 @@ export function BillTrailSequence({ onOpenProof }: BillTrailSequenceProps) {
         >
           See the full trail
         </button>
+        <Link
+          className="btn-trail-secondary"
+          href="/records-to-demand"
+          data-cta="bill_inspect_sample"
+          onClick={() =>
+            trackSiteEvent("brief_inspection_clicked", {
+              cta: "bill_inspect_sample",
+            })
+          }
+        >
+          Inspect a sample demand
+        </Link>
         <button
           type="button"
           className="btn-trail-replay"

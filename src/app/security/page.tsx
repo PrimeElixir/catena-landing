@@ -214,13 +214,13 @@ export default function SecurityPage() {
                       folder returns alongside Clio, Filevine, Litify,
                       SmartAdvocate, CASEpeer, Neos, or shared folders,
                       timestamped retrieval and approval records, and clean
-                      credential revocation upon completion or cancellation.
+                      credential revocation upon accepted handover under the
+                      five-matter engagement or cancellation.
                     </td>
                     <td data-label="Limits &amp; boundaries">
                       Direct CMS connectors are scoped with founding firms
-                      before go-live rather than assumed turnkey. Unassigned
-                      client files and firm-wide accounting remain outside
-                      scope.
+                      before go-live rather than assumed turnkey. Other client
+                      files and firm-wide accounting remain outside scope.
                     </td>
                     <td data-label="What you can inspect today">
                       Operational handoff, audit-trail, and revocation
@@ -270,13 +270,13 @@ export default function SecurityPage() {
 
                 <details className="subpage-disclosure">
                   <summary>
-                    <span>Scoped access limited strictly to assigned files</span>
+                    <span>Scoped access limited strictly to matters in scope</span>
                     <span className="topic-chevron" aria-hidden="true" />
                   </summary>
                   <div className="subpage-disclosure-body">
                     <p>
                       Operators and automated workflows interact strictly with
-                      matters your firm delegates. Unassigned client files and
+                      matters your firm places in scope. Other client files and
                       firm-wide accounting remain outside scope. Before live
                       work, {COMMERCIAL.contractingParty} and your firm execute
                       the MSA, HIPAA BAA, and Firm Policy Card and agree on a
@@ -301,14 +301,16 @@ export default function SecurityPage() {
 
                 <details className="subpage-disclosure">
                   <summary>
-                    <span>Clean revocation upon completion or cancellation</span>
+                    <span>Clean revocation upon accepted handover or cancellation</span>
                     <span className="topic-chevron" aria-hidden="true" />
                   </summary>
                   <div className="subpage-disclosure-body">
                     <p>
-                      Upon final handover or cancellation notice, all records
-                      and chronologies return in your firm&apos;s folder
-                      structure and Catena workspace credentials revoke cleanly.
+                      Catena stops at accepted handover under the five-matter
+                      engagement. Upon accepted handover or cancellation notice,
+                      all records and chronologies return in your firm&apos;s
+                      folder structure, open items are listed, and Catena
+                      workspace credentials revoke cleanly.
                     </p>
                   </div>
                 </details>

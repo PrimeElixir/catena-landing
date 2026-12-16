@@ -10,13 +10,40 @@ export const metadata: Metadata = buildPageMetadata({
   path: "/hiring",
   title: "Keep Five Files Moving While You Hire",
   description:
-    "Keep five active or backlogged pre-suit matters moving while you recruit and onboard a pre-litigation paralegal. $1,000 fixed base per matter, billed by milestone, with no automatic renewal.",
+    "Keep five active or backlogged pre-suit matters moving while you recruit and onboard a pre-litigation paralegal. Fixed fee per matter, billed by milestone, with no automatic renewal.",
 });
 
 const breadcrumbJsonLd = buildBreadcrumbJsonLd([
   { name: "Home", path: "/" },
   { name: "Hiring a Paralegal?", path: "/hiring" },
 ]);
+
+const HIRING_DELIVERY_STAGES = [
+  {
+    step: "Stage 1",
+    title: "Admission and Baseline Inventory",
+    timing: "7\u201310 days after matter admission",
+    body: COMMERCIAL.inventoryCommitment.primary,
+    note: COMMERCIAL.inventoryCommitment.boundary,
+    isFinal: false,
+  },
+  {
+    step: "Stage 2",
+    title: "First Verified Collection and Resolution Cycle",
+    timing: "Active follow-through",
+    body: "Verified itemized bills (CMS-1500 / UB-04) and clinical records reconciled against treatment visits, with firm decisions resolved through Morning Glance.",
+    note: "Billed on verified records returned and resolved items.",
+    isFinal: false,
+  },
+  {
+    step: "Stage 3",
+    title: "Accepted Handover and Attorney-Ready Demand Package",
+    timing: "Verified completion",
+    body: "Complete draft demand letter ready for attorney review in the firm's format (with page-cited chronology, reconciled specials and bill-to-visit audit, exhibits index, and explicit gaps list), or a clean reconciled packet for firms using their own drafting tool.",
+    note: "The final milestone is earned only when your firm accepts handover.",
+    isFinal: true,
+  },
+] as const;
 
 const HIRING_FAQS = [
   {
@@ -31,7 +58,7 @@ const HIRING_FAQS = [
     defaultOpen: false,
     paragraphs: [
       "We'll discuss your hiring timeline and agree on a start window in writing. Before live work begins, both parties sign the service agreement, HIPAA business associate agreement, and Firm Policy Card, and Catena completes its production and compliance checks.",
-      "Once we accept the matters, you receive an initial review of what's missing across all five files in days 7 to 10.",
+      `${COMMERCIAL.inventoryCommitment.primary} ${COMMERCIAL.inventoryCommitment.boundary}`,
     ],
   },
   {
@@ -52,10 +79,10 @@ const HIRING_FAQS = [
     question: "Can we take a matter back early?",
     defaultOpen: false,
     paragraphs: [
-      "If you cancel early, you owe only the milestones already earned. If you expect to bring a file back in-house, we'll review the work completed and discuss what the transition would involve.",
+      "Yes. If you expect to bring a file back in-house early, we return the work completed, list open items, end our access, and apply our published cancellation terms.",
     ],
-    linkHref: "/founding-firms",
-    linkLabel: "Review full Founding Program terms",
+    linkHref: "/founding-firms#pricing",
+    linkLabel: "See five-matter pricing and terms",
   },
 ] as const;
 
@@ -108,12 +135,12 @@ export default function HiringPage() {
                 </p>
                 <p className="hiring-hero-pricing-line">
                   <span>
-                    {COMMERCIAL.fixedBaseFeeFormatted} base per matter · Billed
-                    by milestone · {b.renewalPolicy}
+                    Fixed fee per matter · Billed by milestone ·{" "}
+                    {b.renewalPolicy}
                   </span>
-                  <a href="#pricing" className="text-link">
-                    See pricing and scope
-                  </a>
+                  <Link href="/founding-firms#pricing" className="text-link">
+                    See five-matter pricing and terms
+                  </Link>
                 </p>
               </div>
             </div>
@@ -183,37 +210,30 @@ export default function HiringPage() {
           </div>
         </section>
 
-        {/* BAND 4: ECONOMICS & MILESTONES */}
+        {/* BAND 4: DELIVERY STAGES & LINK TO FOUNDING PRICING */}
         <section className="band-paper-alt" id="pricing">
           <div className="container">
             <div className="subpage-band-head">
-              <h2>
-                Five matters. {COMMERCIAL.foundingBatchTotalFormatted} total
-                base fee.
-              </h2>
+              <h2>Five matters. Fixed fee per matter.</h2>
               <p>
-                The founding rate is {COMMERCIAL.fixedBaseFeeFormatted} per
-                matter. You pay as Catena delivers each stage. There&apos;s no
-                automatic renewal.
+                Published in full on the Founding Program page. You pay as
+                Catena delivers each stage, with no automatic renewal.
               </p>
             </div>
 
             <div className="milestone-grid-3">
-              {COMMERCIAL.milestones.map((m, idx) => (
+              {HIRING_DELIVERY_STAGES.map((stage) => (
                 <article
-                  key={m.index}
-                  className={`milestone-card ${idx === 2 ? "is-final" : ""}`}
+                  key={stage.step}
+                  className={`milestone-card ${stage.isFinal ? "is-final" : ""}`}
                 >
                   <div className="milestone-top">
-                    <span className="milestone-share">{m.amount}</span>
-                    <span className="milestone-amount">
-                      Per matter · {m.share}
-                    </span>
+                    <span className="milestone-share">{stage.step}</span>
+                    <span className="milestone-amount">{stage.timing}</span>
                   </div>
-                  <h3>{m.title}</h3>
-                  <p className="milestone-timing">{m.timing}</p>
-                  <p className="milestone-body">{m.deliverable}</p>
-                  <p className="milestone-rule">{m.rule}</p>
+                  <h3>{stage.title}</h3>
+                  <p className="milestone-body">{stage.body}</p>
+                  <p className="milestone-rule">{stage.note}</p>
                 </article>
               ))}
             </div>
@@ -231,9 +251,8 @@ export default function HiringPage() {
                 <div className="hiring-term-item">
                   <dt>Additional costs</dt>
                   <dd>
-                    {b.extraProviderAmountFormatted} per additional provider
-                    with notice. Provider retrieval and copy fees pass through
-                    at cost.
+                    Additional providers are billed with firm notice. Provider
+                    retrieval and copy fees pass through at cost.
                   </dd>
                 </div>
                 <div className="hiring-term-item">
@@ -241,17 +260,16 @@ export default function HiringPage() {
                   <dd>
                     If treatment continues or records are still outstanding,
                     your firm can accept a verified handover showing completed
-                    work and open items, or elect to continue for{" "}
-                    {COMMERCIAL.monthlyContinuationFee} per matter per month.
-                    The final {COMMERCIAL.milestones[2].amount} is earned on
-                    acceptance of the qualifying handover.
+                    work and open items, or elect to continue month to month.
+                    The final milestone is earned only when your firm accepts
+                    handover.
                   </dd>
                 </div>
               </dl>
 
               <div className="hiring-terms-foot">
                 <Link href="/founding-firms#pricing" className="text-link">
-                  Review full eligibility, milestones and terms →
+                  See five-matter pricing and terms →
                 </Link>
               </div>
             </div>
@@ -319,8 +337,8 @@ export default function HiringPage() {
               >
                 Inspect a simulated demand package
               </TrackedLink>
-              <Link href="/founding-firms" className="text-link-on-dark">
-                Review full founding terms
+              <Link href="/founding-firms#pricing" className="text-link-on-dark">
+                See five-matter pricing and terms
               </Link>
             </div>
           </div>

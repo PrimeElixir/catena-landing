@@ -57,6 +57,26 @@ export function HiringFiveFilesBoard() {
     });
   };
 
+  const elenaChosen = chosenById["elena"];
+  const drewChosen = chosenById["drew"];
+  const movedToCatenaCount =
+    (elenaChosen && elenaChosen.targetBucket === "handling" ? 1 : 0) +
+    (drewChosen && drewChosen.targetBucket === "handling" ? 1 : 0);
+
+  let decisionBreakdown = "All 2 decisions recorded";
+  if (!elenaChosen && !drewChosen) {
+    decisionBreakdown = "1 fee approval · 1 attorney decision";
+  } else if (!elenaChosen && drewChosen) {
+    decisionBreakdown = "1 fee approval remaining · 1 decision recorded";
+  } else if (elenaChosen && !drewChosen) {
+    decisionBreakdown = "1 attorney decision remaining · 1 decision recorded";
+  }
+
+  const catenaGroupMeta =
+    movedToCatenaCount > 0
+      ? `${catenaCount} active files (${movedToCatenaCount} returned from your team above) · No staff follow-up needed today`
+      : `${catenaCount} active files · No staff follow-up needed today`;
+
   const ratioCallout =
     remainingDecisions === 0
       ? "All simulated decisions recorded."
@@ -76,7 +96,7 @@ export function HiringFiveFilesBoard() {
             <span className="hiring-sim-pill">Simulated</span>
           </div>
           <span className="hiring-board-window">
-            Days 7 to 10 after admission
+            7–10 days after matter admission
           </span>
         </div>
 
@@ -108,7 +128,7 @@ export function HiringFiveFilesBoard() {
           <div
             className="proportion-bar hiring-prop-bar"
             role="img"
-            aria-label={`Simulated five-file split: ${readyCount} ready for draft, ${catenaCount} handled by Catena, ${remainingDecisions} needing your team`}
+            aria-label={`Simulated five-file split: ${readyCount} ready for draft, ${catenaCount} with Catena, ${remainingDecisions} needs firm`}
           >
             {readyCount > 0 && (
               <div
@@ -128,19 +148,17 @@ export function HiringFiveFilesBoard() {
             )}
           </div>
 
-          <div className="hiring-board-counts">
+          <div className="hiring-board-counts" aria-live="polite">
+            <span className="hiring-count-chip is-ready">
+              <strong>{readyCount}</strong> ready for draft
+            </span>
             <span className="hiring-count-chip is-catena">
               <strong>{catenaCount}</strong> with Catena
             </span>
             <span className="hiring-count-chip is-firm">
               <strong>{remainingDecisions}</strong>{" "}
-              {remainingDecisions === 1 ? "needs your team" : "need your team"}
+              {remainingDecisions === 1 ? "needs firm" : "need firm"}
             </span>
-            {readyCount > 0 && (
-              <span className="hiring-count-chip is-ready">
-                <strong>{readyCount}</strong> ready for interim draft
-              </span>
-            )}
           </div>
         </div>
 
@@ -149,12 +167,19 @@ export function HiringFiveFilesBoard() {
           <div className="hiring-group">
             <div className="hiring-group-head">
               <div className="hiring-group-title-wrap">
-                <span className="hiring-group-dot is-firm" aria-hidden="true" />
-                <h3>Your team decides</h3>
+                <span
+                  className={`hiring-group-dot ${
+                    remainingDecisions === 0 ? "is-catena" : "is-firm"
+                  }`}
+                  aria-hidden="true"
+                />
+                <h3>
+                  {remainingDecisions === 0
+                    ? "Recorded firm decisions"
+                    : "Your team decides"}
+                </h3>
               </div>
-              <span className="hiring-group-meta">
-                1 paralegal call · 1 attorney decision
-              </span>
+              <span className="hiring-group-meta">{decisionBreakdown}</span>
             </div>
 
             <div className="hiring-decision-grid">
@@ -166,6 +191,16 @@ export function HiringFiveFilesBoard() {
                   decision.options.find(
                     (o) => o.id === decision.quickOptionId,
                   ) ?? decision.options[0];
+                const resolvedStatusLabel = chosen
+                  ? chosen.targetBucket === "ready"
+                    ? "Ready for draft"
+                    : "With Catena"
+                  : file.ownerLabel;
+                const resolvedStatusTone = chosen
+                  ? chosen.targetBucket === "ready"
+                    ? "is-ready"
+                    : "is-catena"
+                  : "is-firm";
 
                 return (
                   <article
@@ -174,8 +209,8 @@ export function HiringFiveFilesBoard() {
                   >
                     <div className="hiring-row-head">
                       <span className="hiring-matter-id">{file.code}</span>
-                      <span className="hiring-owner-pill is-firm">
-                        {file.ownerLabel}
+                      <span className={`hiring-owner-pill ${resolvedStatusTone}`}>
+                        {resolvedStatusLabel}
                       </span>
                     </div>
 
@@ -189,16 +224,31 @@ export function HiringFiveFilesBoard() {
                         <dd>{file.whatCameUp}</dd>
                       </div>
                       <div className="hiring-fact-row">
-                        <dt>Next action</dt>
-                        <dd>{file.whatHappensNext}</dd>
+                        <dt>{chosen ? "Next with Catena" : "Next action"}</dt>
+                        <dd>{chosen ? chosen.nextStep : file.whatHappensNext}</dd>
                       </div>
                     </dl>
 
                     {chosen ? (
                       <div className="hiring-recorded-box" role="status">
-                        <span className="hiring-recorded-tag">
-                          Simulated choice recorded
-                        </span>
+                        <div className="hiring-recorded-head">
+                          <span className="hiring-recorded-tag">
+                            Simulated choice recorded
+                          </span>
+                          <button
+                            type="button"
+                            className="text-action hiring-reopen-proof"
+                            onClick={() => {
+                              setDrawerDecisionId(file.decisionId);
+                              trackSiteEvent("glance_drilldown_opened", {
+                                decision_id: file.decisionId,
+                                source: "hiring_five_files_review",
+                              });
+                            }}
+                          >
+                            Inspect proof
+                          </button>
+                        </div>
                         <p>{chosen.outcome}</p>
                       </div>
                     ) : (
@@ -243,9 +293,7 @@ export function HiringFiveFilesBoard() {
                 />
                 <h3>Catena is handling</h3>
               </div>
-              <span className="hiring-group-meta">
-                3 active files · No staff follow-up needed today
-              </span>
+              <span className="hiring-group-meta">{catenaGroupMeta}</span>
             </div>
 
             <div className="hiring-catena-list">

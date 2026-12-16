@@ -144,7 +144,7 @@ test("Morning Glance counter transitions only increment Ready for demand on Drew
   );
 });
 
-test("Homepage JSON-LD includes Organization, Service, and verbatim 8-item FAQPage", () => {
+test("Homepage JSON-LD includes Organization, Service, and verbatim 11-item FAQPage", () => {
   const graph = buildHomepageJsonLd()["@graph"];
   assert.deepEqual(
     graph.map((node) => node["@type"]),
@@ -152,13 +152,16 @@ test("Homepage JSON-LD includes Organization, Service, and verbatim 8-item FAQPa
   );
   const faqNode = graph.find((node) => node["@type"] === "FAQPage");
   assert.equal(faqNode.mainEntity.length, HOMEPAGE_FAQS.length);
-  assert.equal(HOMEPAGE_FAQS.length, 8);
+  assert.equal(HOMEPAGE_FAQS.length, 11);
   assert.deepEqual(
     HOMEPAGE_FAQS.map((item) => item.question),
     [
       "What stays with my team?",
       "Does anyone from Catena ever call our clients?",
       "Will we need to change our existing systems or workflow?",
+      "What if a clinic is outside the retrieval network or sends only part of the file?",
+      "When will the demand be ready?",
+      "What happens when the work ends?",
       "What happens if a case manager or paralegal leaves our firm?",
       "How does Catena prevent unverified numbers from reaching a demand?",
       "How does Catena protect client information and preserve attorney oversight?",
@@ -198,6 +201,7 @@ test("/privacy Section 4 matches self-hosted Newsreader and Plus Jakarta Sans fo
 test("Redesigned homepage, proof components, and CSS pass legal and anti-overclaim hygiene checks", () => {
   const files = [
     "src/components/HomeExperience.tsx",
+    "src/components/LifecycleScopeExplorer.tsx",
     "src/components/BillTrailSequence.tsx",
     "src/components/MorningGlance.tsx",
     "src/components/ClientCheckinPhone.tsx",
@@ -245,11 +249,12 @@ test("Redesigned homepage, proof components, and CSS pass legal and anti-overcla
   assert.ok(boundariesSrc.includes(CANONICAL_ZERO_PHI_SMS.fullText));
 
   const homeSrc = readRepoFile("src/components/HomeExperience.tsx");
+  const lifecycleExplorerSrc = readRepoFile("src/components/LifecycleScopeExplorer.tsx");
   const homepageDataSrc = readRepoFile("src/data/homepage.ts");
-  for (const src of [homeSrc, homepageDataSrc]) {
+  for (const src of [homeSrc, lifecycleExplorerSrc, homepageDataSrc]) {
     assert.equal(src.includes("$350"), false, "Homepage should not list intake price");
     assert.equal(src.includes("$1,000"), false, "Homepage should not list founding base price");
-    assert.equal(/add-on/i.test(src), false, "Homepage should not use 'add-on' wording");
+    assert.equal(/add-in/i.test(src), false, "Homepage should not use software plug-in 'add-in' wording");
     assert.equal(/earned milestone/i.test(src), false, "Use 'fixed delivery milestones' instead of 'earned milestone'");
   }
   assert.ok(homeSrc.includes("Start from where you sit."));
@@ -283,9 +288,15 @@ test("Redesigned homepage, proof components, and CSS pass legal and anti-overcla
     false,
     "Section 3 headline should communicate end-to-end ownership instead of only retrieval",
   );
-  assert.ok(homeSrc.includes("Your paralegals keep the case. Catena owns the follow-through."));
+  assert.ok(
+    homeSrc.includes("Your paralegals keep the case.") &&
+      homeSrc.includes("Catena owns the follow-through."),
+  );
   assert.ok(homeSrc.includes("Start with five matters. See what your team gets back."));
-  assert.ok(homeSrc.includes("Evaluate the quality of the completed"));
+  assert.ok(
+    homeSrc.includes("Start with five matters for a fixed fee per matter, published") &&
+      homeSrc.includes("Our errors are corrected at no charge. No"),
+  );
   assert.equal(
     homeSrc.includes("Catena takes no share of legal fees.") ||
       homeSrc.includes("offer-fee-rule"),
@@ -302,7 +313,7 @@ test("Redesigned homepage, proof components, and CSS pass legal and anti-overcla
     "Founding Program terms and Security & Governance boundaries must retain fee-sharing disclosure",
   );
   assert.ok(homeSrc.includes("/founding-firms#pricing"));
-  assert.ok(homeSrc.includes("View pricing and terms"));
+  assert.ok(homeSrc.includes("See five-matter pricing and terms"));
   assert.ok(homeSrc.includes("Would Catena fit the way your firm works?"));
   assert.ok(homeSrc.includes("Built like payments infrastructure."));
   assert.ok(homeSrc.includes("What would still be on your team&apos;s desk?"));
@@ -371,9 +382,9 @@ test("Phase 2 subpages stay reconciled with homepage terminology, hygiene, and o
       `${rel} boxes buyer into stalled-only files`,
     );
     assert.equal(
-      /add-on/i.test(content),
+      /add-in/i.test(content),
       false,
-      `${rel} uses eliminated 'add-on' wording`,
+      `${rel} uses software plug-in 'add-in' wording`,
     );
   }
 
@@ -388,8 +399,8 @@ test("Phase 2 subpages stay reconciled with homepage terminology, hygiene, and o
   const commercialSrc = readRepoFile("src/data/commercial.ts");
   assert.ok(foundingSrc.includes('id="pricing"'));
   assert.ok(foundingSrc.includes('id="commercial-terms"'));
-  assert.ok(foundingSrc.includes("$1,000"));
-  assert.ok(foundingSrc.includes("+$350"));
+  assert.ok(commercialSrc.includes("FIXED_BASE_FEE = 1000"));
+  assert.ok(commercialSrc.includes("CASE_ASSESSMENT_FEE = 350"));
   assert.ok(foundingSrc.includes("30 / 30 / 40"));
   assert.ok(foundingSrc.includes("Catena handles"));
   assert.ok(foundingSrc.includes("Your firm exclusively"));
@@ -417,11 +428,11 @@ test("Phase 2 subpages stay reconciled with homepage terminology, hygiene, and o
   );
   assert.ok(
     foundingSrc.includes("Standard engagement.") &&
-      foundingSrc.includes("Optional Case Assessment.") &&
+      foundingSrc.includes("Case Assessment add-on.") &&
       commercialSrc.includes(
         "Claim opening and letters of representation are included either way.",
       ),
-    "/founding-firms commercial terms must state the Standard engagement and Optional Case Assessment boundary",
+    "/founding-firms commercial terms must state the Standard engagement and Case Assessment add-on boundary",
   );
   for (const rel of [
     "src/data/commercial.ts",
@@ -442,9 +453,9 @@ test("Phase 2 subpages stay reconciled with homepage terminology, hygiene, and o
     commercialSrc.includes(
       "Up to 5 providers · Up to 1,500 relevant pages · Up to 6 months",
     ) &&
-      commercialSrc.includes("+$150 each, with firm notice") &&
+      commercialSrc.includes("each, with firm notice") &&
       commercialSrc.includes("Passed through at cost") &&
-      commercialSrc.includes("$167 per matter per month"),
+      commercialSrc.includes("per matter per month"),
     "Shared commercial data must expose all four visible per-matter scope limits and extras",
   );
 
@@ -465,7 +476,7 @@ test("Phase 2 subpages stay reconciled with homepage terminology, hygiene, and o
     "/conversation must not include the free pilot or one-file offer sentence",
   );
   assert.ok(conversationSrc.includes("/founding-firms#pricing"));
-  assert.ok(conversationSrc.includes("View pricing and terms"));
+  assert.ok(conversationSrc.includes("See five-matter pricing and terms"));
   assert.ok(
     conversationSrc.includes(
       "Considering the paid five-matter Founding Program? Have five active or backlogged pre-suit matters in mind. In 15 minutes we'll cover fit, scope, cost and timing. No client names, identifying details or files needed.",
@@ -766,10 +777,9 @@ test("Release 2 Priority 2: Founding Program uses 30/30/40 proportional strip an
     hiringSrc.includes("milestone-grid-3"),
     "/hiring must retain its existing milestone-grid-3 card layout untouched",
   );
-  assert.equal(
-    (foundingSrc.match(/Calendar time alone earns nothing/g) || []).length,
-    1,
-    "/founding-firms should display 'Calendar time alone earns nothing' once",
+  assert.ok(
+    foundingSrc.includes("COMMERCIAL.milestoneTwoRule"),
+    "/founding-firms must display the confirmed milestone-two rule from COMMERCIAL",
   );
   assert.ok(
     foundingSrc.includes("See full milestone deliverables and conditions"),
@@ -828,7 +838,178 @@ test("Release 2 Priority 3: /security uses responsive control-to-evidence table 
   );
   assert.ok(
     securitySrc.includes("How file one moves before live admission") &&
-      securitySrc.includes("Clean revocation upon completion or cancellation"),
-    "/security must preserve existing operational disclosures",
+      securitySrc.includes("Clean revocation upon accepted handover or cancellation"),
+    "/security must preserve existing operational disclosures with qualified handover wording",
   );
+});
+
+test("December 15 brief acceptance checks: pricing centralization, six-group scope, terms, check-ins, Day 10, and exclusions", () => {
+  const homeSrc = readRepoFile("src/components/HomeExperience.tsx");
+  const morningGlanceSrc = readRepoFile("src/components/MorningGlance.tsx");
+  const billTrailSrc = readRepoFile("src/components/BillTrailSequence.tsx");
+  const hiringSrc = readRepoFile("src/app/hiring/page.tsx");
+  const foundingSrc = readRepoFile("src/app/founding-firms/page.tsx");
+  const coexistenceSrc = readRepoFile("src/app/coexistence/page.tsx");
+  const securitySrc = readRepoFile("src/app/security/page.tsx");
+  const commercialSrc = readRepoFile("src/data/commercial.ts");
+  const sampleSrc = readRepoFile("src/data/sample-matters.ts");
+  const homepageDataSrc = readRepoFile("src/data/homepage.ts");
+  const llmsSrc = readRepoFile("public/llms.txt");
+
+  // 1. Hero copy & 3-action hierarchy + Morning Glance 2 edits
+  assert.ok(homeSrc.includes("We run Catena OS for you."));
+  assert.ok(
+    homeSrc.indexOf("Book a 15-minute walkthrough") <
+      homeSrc.indexOf("Try a sample decision") &&
+      homeSrc.indexOf("Try a sample decision") <
+        homeSrc.indexOf("Watch the 3-minute overview"),
+    "Hero must present the 3 approved actions in priority order",
+  );
+  assert.equal(
+    homeSrc.includes("Inspect a sample demand"),
+    false,
+    "Inspect a sample demand must move out of the hero to BillTrailSequence",
+  );
+  assert.ok(
+    billTrailSrc.includes("Inspect a sample demand") &&
+      billTrailSrc.includes('href="/records-to-demand"'),
+    "BillTrailSequence must link 'Inspect a sample demand' to /records-to-demand",
+  );
+  assert.equal(
+    morningGlanceSrc.includes("pre-suit matters"),
+    false,
+    "Morning Glance opening count must remove 'pre-suit'",
+  );
+  assert.ok(morningGlanceSrc.includes("1 fee approval · 1 attorney decision"));
+  assert.equal(morningGlanceSrc.includes("paralegal call"), false);
+
+  // 2. Six-stage chronological lifecycle explorer (3 Included, 3 Add-on, arranged separately)
+  const lifecycleSrc = readRepoFile("src/components/LifecycleScopeExplorer.tsx");
+  assert.ok(homeSrc.includes("<LifecycleScopeExplorer />"));
+  assert.ok(
+    lifecycleSrc.includes("Before you accept") &&
+      lifecycleSrc.includes("Claim through demand") &&
+      lifecycleSrc.includes("After the demand"),
+    "LifecycleScopeExplorer must label the three case phases chronologically",
+  );
+  assert.ok(lifecycleSrc.includes("arranged separately"));
+  assert.equal((lifecycleSrc.match(/status:\s*"Included",/g) || []).length, 3);
+  assert.equal((lifecycleSrc.match(/status:\s*"Add-on",/g) || []).length, 3);
+  assert.equal(
+    /\$1,000|\$5,000|\$1,250|\$350|\$150|\$167|\b30%|\b40%|30\s*\/\s*30/i.test(
+      lifecycleSrc,
+    ),
+    false,
+    "LifecycleScopeExplorer must not duplicate Catena pricing or fee percentages",
+  );
+
+  // 3. Pricing centralization: no Catena fees/percentages on Homepage, Hiring, Coexistence, Security, Conversation, llms.txt
+  for (const [name, src] of [
+    ["HomeExperience", homeSrc],
+    ["homepage.ts", homepageDataSrc],
+    ["hiring/page.tsx", hiringSrc],
+    ["coexistence/page.tsx", coexistenceSrc],
+    ["security/page.tsx", securitySrc],
+    ["llms.txt", llmsSrc],
+  ]) {
+    assert.equal(
+      /\$1,000|\$5,000|\$1,250|\$350|\$150|\$167|\b30%|\b40%|30\s*\/\s*30/i.test(
+        src,
+      ),
+      false,
+      `${name} must not duplicate Catena pricing or fee percentages`,
+    );
+  }
+
+  // 4. Exact milestone-two and cancellation sentences on Founding Program ONLY
+  assert.ok(
+    commercialSrc.includes("Time or reminders alone earn nothing.") &&
+      commercialSrc.includes(
+        "If you cancel early, you owe only earned milestones and preapproved third-party costs already incurred.",
+      ),
+  );
+  assert.ok(
+    foundingSrc.includes("COMMERCIAL.milestoneTwoRule") &&
+      foundingSrc.includes("COMMERCIAL.cancellationRule"),
+  );
+  for (const [name, src] of [
+    ["HomeExperience", homeSrc],
+    ["hiring/page.tsx", hiringSrc],
+    ["coexistence/page.tsx", coexistenceSrc],
+    ["security/page.tsx", securitySrc],
+    ["ConversationDesk", readRepoFile("src/components/ConversationDesk.tsx")],
+  ]) {
+    assert.equal(
+      src.includes("Time or reminders alone earn nothing") ||
+        src.includes("If you cancel early, you owe only"),
+      false,
+      `${name} must not restate Founding Program milestone-two or cancellation sentences`,
+    );
+  }
+
+  // 5. Check-in distinction consistent across Coexistence, Scope, and FAQ
+  assert.equal(
+    /whenever a client asks a question or misses a check-in/i.test(
+      coexistenceSrc,
+    ),
+    false,
+    "Coexistence must not say a missed check-in pauses reminders immediately",
+  );
+  assert.ok(
+    coexistenceSrc.includes(
+      "which set the number of missed check-ins and",
+    ) &&
+      sampleSrc.includes("which set the number of missed check-ins and the days of silence") &&
+      homepageDataSrc.includes("If a client goes quiet, we keep sending reminders"),
+  );
+
+  // 6. Day 10 inventory & limited lien promise & Maya examples preserved
+  assert.equal(
+    commercialSrc.includes("Complete provider verification"),
+    false,
+    "Replace 'Complete provider verification' in Milestone 1",
+  );
+  assert.equal(
+    commercialSrc.includes("unpaid subrogation lien"),
+    false,
+    "Limit lien promise in 'See what comes with the draft'",
+  );
+  assert.ok(
+    commercialSrc.includes(
+      "flag possible reimbursement issues in the records we review",
+    ),
+  );
+  assert.ok(
+    readRepoFile("src/components/DemandBinder.tsx").includes(
+      "Disbursement · Health-Plan Subrogation Itemization",
+    ) &&
+      readRepoFile("src/components/proof/ProofDrawer.tsx").includes(
+        "Disbursement · Health-Plan Subrogation Itemization",
+      ),
+    "Preserve both Maya Torres subrogation examples",
+  );
+
+  // 7. Excluded public words & no Page 8 internal GTM content
+  const publicFiles = [
+    "src/components/HomeExperience.tsx",
+    "src/data/homepage.ts",
+    "src/app/founding-firms/page.tsx",
+    "src/app/hiring/page.tsx",
+    "src/app/coexistence/page.tsx",
+    "src/app/security/page.tsx",
+    "src/app/records-to-demand/page.tsx",
+    "src/components/ConversationDesk.tsx",
+    "src/data/commercial.ts",
+    "public/llms.txt",
+  ];
+  const forbiddenRe =
+    /\b(for discussion only|unavailable to order|exploring|coming soon|phase one|phase two|by separate agreement|announced date|carry over|assign|assigned|unassigned|date to be announced|first pilot scope)\b/i;
+  for (const rel of publicFiles) {
+    const content = readRepoFile(rel);
+    assert.equal(
+      forbiddenRe.test(content),
+      false,
+      `${rel} matched excluded wording: ${content.match(forbiddenRe)?.[0]}`,
+    );
+  }
 });
