@@ -113,7 +113,7 @@ export const HOMEPAGE_FAQS: readonly HomepageFaqItem[] = [
   {
     question: "How does the five-matter Founding Program work?",
     answer:
-      "Choose five active tort-state pre-suit matters to evaluate Catena under a fixed base fee per matter, billed across fixed delivery milestones with no automatic renewal, zero charge for Catena-caused rework, and provider copy fees passed through at cost. Optional case assessment can be included upstream.",
+      "Choose five active tort-state pre-suit matters to evaluate Catena under a fixed base fee per matter, billed across fixed delivery milestones with no automatic renewal, zero charge for Catena-caused rework, and provider copy fees passed through at cost. Case Assessment is available upstream as an add-on.",
     link: {
       href: "/founding-firms#pricing",
       label: "See five-matter pricing and terms",

@@ -160,10 +160,10 @@ export default function FoundingFirmsPage() {
                 </dl>
                 <div
                   className="founding-optional-block"
-                  aria-label="Optional services"
+                  aria-label="Add-on services"
                 >
                   <div className="founding-optional-head">
-                    Optional services
+                    Add-on services
                   </div>
                   <dl className="founding-optional-list">
                     {COMMERCIAL.optionalGroups.map((group) => (
@@ -374,8 +374,8 @@ export default function FoundingFirmsPage() {
                 <details className="subpage-disclosure">
                   <summary>
                     <span>
-                      Scope bounds, additional providers, copy fees &amp;
-                      optional services
+                      Scope bounds, additional providers, copy fees &amp; add-on
+                      services
                     </span>
                     <span className="topic-chevron" aria-hidden="true" />
                   </summary>
@@ -391,13 +391,13 @@ export default function FoundingFirmsPage() {
                       handover under the five-matter engagement.
                     </p>
                     <p>
-                      <strong>Optional Case Assessment.</strong>{" "}
+                      <strong>Case Assessment add-on.</strong>{" "}
                       {COMMERCIAL.optionalUpstreamIntake.note}
                     </p>
                     <p>
                       <strong>
-                        Optional Demand Follow-Up &amp; Offers and Liens &amp;
-                        Closing.
+                        Demand Follow-Up &amp; Offers and Liens &amp; Closing
+                        add-ons.
                       </strong>{" "}
                       Arranged separately. You decide which matters each service
                       covers, and we agree a start date. Ask us about timing.{" "}

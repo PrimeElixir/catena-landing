@@ -208,7 +208,7 @@ export const COMMERCIAL = {
   optionalGroups: [
     {
       name: "Case Assessment",
-      status: "Optional" as const,
+      status: "Add-on" as const,
       wording: `${CASE_ASSESSMENT_FEE_FMT} per assessed matter.`,
       detail:
         "Request crash reports, review available coverage information and prepare intake materials and draft limitation dates for counsel to confirm.",
@@ -216,7 +216,7 @@ export const COMMERCIAL = {
     },
     {
       name: "Demand Follow-Up & Offers",
-      status: "Optional" as const,
+      status: "Add-on" as const,
       wording:
         "Arranged separately. You decide which matters each service covers, and we agree a start date. Ask us about timing.",
       detail:
@@ -225,7 +225,7 @@ export const COMMERCIAL = {
     },
     {
       name: "Liens & Closing",
-      status: "Optional" as const,
+      status: "Add-on" as const,
       wording:
         "Arranged separately. You decide which matters each service covers, and we agree a start date. Ask us about timing.",
       detail:

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { BillTrailSequence } from "@/components/BillTrailSequence";
 import { ClientCheckinPhone } from "@/components/ClientCheckinPhone";
+import { LifecycleScopeExplorer } from "@/components/LifecycleScopeExplorer";
 import {
   MorningGlance,
   type MorningGlanceHandle,
@@ -36,180 +37,12 @@ function PlayTriangleIcon() {
   );
 }
 
-function ScopeFolderIcon() {
-  return (
-    <svg
-      className="scope-stage-svg"
-      width="28"
-      height="28"
-      viewBox="0 0 28 28"
-      fill="none"
-      aria-hidden="true"
-    >
-      <path
-        d="M3.5 8.5C3.5 7.4 4.4 6.5 5.5 6.5H10.6L12.6 8.5H22.5C23.6 8.5 24.5 9.4 24.5 10.5V20.5C24.5 21.6 23.6 22.5 22.5 22.5H5.5C4.4 22.5 3.5 21.6 3.5 20.5V8.5Z"
-        stroke="currentColor"
-        strokeWidth="1.5"
-        strokeLinejoin="round"
-      />
-      <path
-        d="M8.5 13H14.5M8.5 16.5H12.5"
-        stroke="currentColor"
-        strokeWidth="1.5"
-        strokeLinecap="round"
-      />
-      <path
-        d="M15.8 16.4L17.6 18.2L21 14.3"
-        stroke="currentColor"
-        strokeWidth="1.6"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
-  );
-}
-
-function ScopeCalendarIcon() {
-  return (
-    <svg
-      className="scope-stage-svg"
-      width="28"
-      height="28"
-      viewBox="0 0 28 28"
-      fill="none"
-      aria-hidden="true"
-    >
-      <rect
-        x="4"
-        y="6.5"
-        width="20"
-        height="17"
-        rx="2.5"
-        stroke="currentColor"
-        strokeWidth="1.5"
-      />
-      <path
-        d="M9 4.5V8M19 4.5V8M4 11.5H24"
-        stroke="currentColor"
-        strokeWidth="1.5"
-        strokeLinecap="round"
-      />
-      <circle cx="9.5" cy="16" r="1.6" fill="currentColor" />
-      <circle cx="14" cy="16" r="1.6" fill="currentColor" />
-      <circle
-        cx="18.5"
-        cy="16"
-        r="1.8"
-        stroke="currentColor"
-        strokeWidth="1.4"
-      />
-      <path
-        d="M9.5 19.75H14.5"
-        stroke="currentColor"
-        strokeWidth="1.4"
-        strokeLinecap="round"
-      />
-    </svg>
-  );
-}
-
-function ScopeLedgerCheckIcon() {
-  return (
-    <svg
-      className="scope-stage-svg"
-      width="28"
-      height="28"
-      viewBox="0 0 28 28"
-      fill="none"
-      aria-hidden="true"
-    >
-      <rect
-        x="3.5"
-        y="5.5"
-        width="10.5"
-        height="17"
-        rx="1.8"
-        stroke="currentColor"
-        strokeWidth="1.5"
-      />
-      <rect
-        x="15.5"
-        y="5.5"
-        width="9"
-        height="17"
-        rx="1.8"
-        stroke="currentColor"
-        strokeWidth="1.5"
-      />
-      <path
-        d="M6.2 10.2L7.5 11.5L9.8 9M6.2 14.7L7.5 16L9.8 13.5M6.2 19H11.2"
-        stroke="currentColor"
-        strokeWidth="1.4"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-      <path
-        d="M18 10.5H22M18 14.5H22M18 18.5H20.5"
-        stroke="currentColor"
-        strokeWidth="1.4"
-        strokeLinecap="round"
-      />
-    </svg>
-  );
-}
-
-function ScopeDraftExhibitIcon() {
-  return (
-    <svg
-      className="scope-stage-svg"
-      width="28"
-      height="28"
-      viewBox="0 0 28 28"
-      fill="none"
-      aria-hidden="true"
-    >
-      <rect
-        x="4"
-        y="5"
-        width="12.5"
-        height="18"
-        rx="1.8"
-        stroke="currentColor"
-        strokeWidth="1.5"
-      />
-      <path
-        d="M7 9.5H13.5M7 13H13.5M7 16.5H11"
-        stroke="currentColor"
-        strokeWidth="1.4"
-        strokeLinecap="round"
-      />
-      <path
-        d="M13 16.5H18.5"
-        stroke="currentColor"
-        strokeWidth="1.4"
-        strokeLinecap="round"
-      />
-      <path
-        d="M19 8.5H22.2C23.2 8.5 24 9.3 24 10.3V21.2C24 22.2 23.2 23 22.2 23H18.5V10.5H21.2"
-        stroke="currentColor"
-        strokeWidth="1.5"
-        strokeLinejoin="round"
-      />
-      <path
-        d="M18.5 10.5V7.8C18.5 7.1 19.1 6.5 19.8 6.5H21.8C22.5 6.5 23 7.1 23 7.8V8.5"
-        stroke="currentColor"
-        strokeWidth="1.4"
-      />
-    </svg>
-  );
-}
-
 function ScopeScalesIcon() {
   return (
     <svg
       className="scope-stage-svg"
-      width="28"
-      height="28"
+      width="18"
+      height="18"
       viewBox="0 0 28 28"
       fill="none"
       aria-hidden="true"
@@ -217,166 +50,23 @@ function ScopeScalesIcon() {
       <path
         d="M14 5.5V22.5M9.5 22.5H18.5M6.5 9H21.5"
         stroke="currentColor"
-        strokeWidth="1.5"
+        strokeWidth="1.7"
         strokeLinecap="round"
       />
       <path
         d="M7.5 9L4.8 15.5H10.2L7.5 9ZM20.5 9L17.8 15.5H23.2L20.5 9Z"
         stroke="currentColor"
-        strokeWidth="1.4"
+        strokeWidth="1.5"
         strokeLinejoin="round"
       />
       <path
         d="M4.8 15.5C5.2 17.2 6.3 18 7.5 18C8.7 18 9.8 17.2 10.2 15.5M17.8 15.5C18.2 17.2 19.3 18 20.5 18C21.7 18 22.8 17.2 23.2 15.5"
         stroke="currentColor"
-        strokeWidth="1.4"
+        strokeWidth="1.5"
         strokeLinecap="round"
       />
     </svg>
   );
-}
-
-function ScopeOffersIcon() {
-  return (
-    <svg
-      className="scope-stage-svg"
-      width="24"
-      height="24"
-      viewBox="0 0 28 28"
-      fill="none"
-      aria-hidden="true"
-    >
-      <rect
-        x="4"
-        y="6"
-        width="20"
-        height="16"
-        rx="2.2"
-        stroke="currentColor"
-        strokeWidth="1.5"
-      />
-      <path
-        d="M5.5 8.5L14 14.5L22.5 8.5"
-        stroke="currentColor"
-        strokeWidth="1.5"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-      <path
-        d="M9.5 18.5H18.5"
-        stroke="currentColor"
-        strokeWidth="1.4"
-        strokeLinecap="round"
-      />
-    </svg>
-  );
-}
-
-function ScopeClosingIcon() {
-  return (
-    <svg
-      className="scope-stage-svg"
-      width="24"
-      height="24"
-      viewBox="0 0 28 28"
-      fill="none"
-      aria-hidden="true"
-    >
-      <rect
-        x="5"
-        y="4.5"
-        width="18"
-        height="19"
-        rx="2.2"
-        stroke="currentColor"
-        strokeWidth="1.5"
-      />
-      <path
-        d="M9 10H19M9 14H15.5M9 18H13.5"
-        stroke="currentColor"
-        strokeWidth="1.5"
-        strokeLinecap="round"
-      />
-      <path
-        d="M16.5 18.2L18.2 19.9L21.5 16.4"
-        stroke="currentColor"
-        strokeWidth="1.6"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
-  );
-}
-
-interface ScopeGroupItem {
-  id: string;
-  name: string;
-  status: "Included" | "Optional";
-  description: string;
-  icon: "folder" | "calendar" | "ledger" | "draft" | "offers" | "closing";
-}
-
-const FOUNDING_SCOPE_GROUPS: readonly ScopeGroupItem[] = [
-  {
-    id: "case-assessment",
-    name: "Case Assessment",
-    status: "Optional",
-    description:
-      "Request crash reports, review available coverage information and prepare intake materials and draft limitation dates for counsel to confirm.",
-    icon: "folder",
-  },
-  {
-    id: "claim-opening-treatment",
-    name: "Claim Opening & Treatment",
-    status: "Included",
-    description:
-      "Open claims and submit letters of representation under firm authority. Follow treatment through approved written check-ins linked to secure forms.",
-    icon: "calendar",
-  },
-  {
-    id: "records-bill-verification",
-    name: "Records & Bill Verification",
-    status: "Included",
-    description:
-      "Pursue missing records and itemized bills, check incoming charges against signed notes and document gaps and follow-up.",
-    icon: "ledger",
-  },
-  {
-    id: "attorney-ready-demand",
-    name: "Attorney-Ready Demand",
-    status: "Included",
-    description:
-      "Using verified material and counsel's cutoff, prepare a cited draft in your format with a chronology, visual timeline, reconciled expenses, exhibits and open items. Or choose a packet for your drafting tool. The five-matter engagement ends at accepted handover.",
-    icon: "draft",
-  },
-] as const;
-
-const SEPARATE_SCOPE_GROUPS: readonly ScopeGroupItem[] = [
-  {
-    id: "demand-followup-offers",
-    name: "Demand Follow-Up & Offers",
-    status: "Optional",
-    description:
-      "From sent demand to an offer counsel can act on. We confirm the carrier has the demand, send the adjuster any missing documents you approve, and track the response deadline. Each offer reaches counsel with its terms, the offer history and what the client would net.",
-    icon: "offers",
-  },
-  {
-    id: "liens-closing",
-    name: "Liens & Closing",
-    status: "Optional",
-    description:
-      "From settlement to a closing statement ready for review. We request current written balances and final payoff letters from each provider and lienholder in scope, and chase them until they answer. We package each reduction request for your attorney to send, and draft the closing statement with each deduction tied to its source.",
-    icon: "closing",
-  },
-] as const;
-
-function ScopeGroupIcon({ icon }: { icon: ScopeGroupItem["icon"] }) {
-  if (icon === "folder") return <ScopeFolderIcon />;
-  if (icon === "calendar") return <ScopeCalendarIcon />;
-  if (icon === "ledger") return <ScopeLedgerCheckIcon />;
-  if (icon === "draft") return <ScopeDraftExhibitIcon />;
-  if (icon === "offers") return <ScopeOffersIcon />;
-  return <ScopeClosingIcon />;
 }
 
 export function HomeExperience() {
@@ -536,140 +226,6 @@ export function HomeExperience() {
             </div>
 
             <BillTrailSequence onOpenProof={openProof} />
-
-            <div className="slice-intro">
-              <h3>
-                Your paralegals keep the case. Catena owns the follow-through.
-              </h3>
-              <p>
-                What the five-matter founding engagement covers, what is
-                optional, and what is arranged separately.
-              </p>
-            </div>
-
-            <div
-              className="scope-map-six"
-              aria-label="Catena six-group service scope and firm boundary"
-            >
-              <div className="scope-rows-grid" role="list">
-                {FOUNDING_SCOPE_GROUPS.map((group) => (
-                  <details
-                    key={group.id}
-                    className={`scope-row-card ${
-                      group.status === "Included" ? "is-included" : "is-optional"
-                    }`}
-                    role="listitem"
-                    open
-                  >
-                    <summary className="scope-row-summary">
-                      <span className="scope-row-title-wrap">
-                        <span
-                          className={`scope-stage-icon ${
-                            group.status === "Included"
-                              ? "scope-stage-icon-catena"
-                              : "scope-stage-icon-optional"
-                          }`}
-                        >
-                          <ScopeGroupIcon icon={group.icon} />
-                        </span>
-                        <span className="scope-row-title">{group.name}</span>
-                      </span>
-                      <span className="scope-row-right">
-                        <span
-                          className={`scope-status-pill ${
-                            group.status === "Included"
-                              ? "is-included"
-                              : "is-optional"
-                          }`}
-                        >
-                          {group.status}
-                        </span>
-                        <span
-                          className="scope-row-chevron"
-                          aria-hidden="true"
-                        />
-                      </span>
-                    </summary>
-                    <p className="scope-row-desc">{group.description}</p>
-                  </details>
-                ))}
-              </div>
-
-              <div
-                className="scope-separate-divider"
-                role="separator"
-                aria-label="Arranged separately"
-              >
-                <div className="scope-separate-head">
-                  <span className="scope-separate-label">
-                    Arranged separately
-                  </span>
-                  <span className="scope-separate-rule" aria-hidden="true" />
-                </div>
-                <p className="scope-separate-note">
-                  These two services are set up on their own, apart from the
-                  five-matter engagement. Ask us about timing.
-                </p>
-              </div>
-
-              <div
-                className="scope-rows-grid scope-rows-separate"
-                role="list"
-              >
-                {SEPARATE_SCOPE_GROUPS.map((group) => (
-                  <details
-                    key={group.id}
-                    className="scope-row-card is-separate"
-                    role="listitem"
-                    open
-                  >
-                    <summary className="scope-row-summary">
-                      <span className="scope-row-title-wrap">
-                        <span className="scope-stage-icon scope-stage-icon-separate">
-                          <ScopeGroupIcon icon={group.icon} />
-                        </span>
-                        <span className="scope-row-title">{group.name}</span>
-                      </span>
-                      <span className="scope-row-right">
-                        <span className="scope-status-pill is-optional">
-                          {group.status}
-                        </span>
-                        <span
-                          className="scope-row-chevron"
-                          aria-hidden="true"
-                        />
-                      </span>
-                    </summary>
-                    <p className="scope-row-desc">{group.description}</p>
-                  </details>
-                ))}
-              </div>
-
-              <div className="scope-firm-strip">
-                <div className="scope-firm-strip-inner">
-                  <span className="scope-stage-icon scope-stage-icon-firm">
-                    <ScopeScalesIcon />
-                  </span>
-                  <div>
-                    <div className="scope-group-label scope-group-label-firm">
-                      Your firm exclusively
-                    </div>
-                    <p className="scope-firm-strip-copy">
-                      The firm handles client calls, legal judgment, valuation,
-                      sending the demand, negotiation, releases, lien resolution
-                      and funds. The client decides whether to settle.
-                    </p>
-                  </div>
-                </div>
-                <Link
-                  className="text-link-light scope-pricing-link"
-                  href="/founding-firms#pricing"
-                  data-cta="scope_view_pricing"
-                >
-                  See five-matter pricing and terms →
-                </Link>
-              </div>
-            </div>
 
             {/* Native <details name="matter-lane"> Disclosures (Closed by Default, JS-Off Safe) */}
             <div className="lifecycle-band">
@@ -878,6 +434,50 @@ export function HomeExperience() {
                   </div>
                 </details>
               </div>
+            </div>
+          </div>
+        </section>
+
+        {/* BAND 2B: PRE-LITIGATION LIFECYCLE & SCOPE (WHITE SURFACE + DARK NAVY PANEL) */}
+        <section
+          className="section-light lifecycle-scope-section"
+          id="lifecycle-scope"
+        >
+          <div className="container">
+            <div className="lifecycle-scope-header">
+              <h2>
+                Your paralegals keep the case.{" "}
+                <span className="lifecycle-scope-accent">
+                  Catena owns the follow-through.
+                </span>
+              </h2>
+              <p className="lifecycle-scope-subhead">
+                From crash report to closing statement. Select any stage to see
+                the follow-through.
+              </p>
+            </div>
+
+            <LifecycleScopeExplorer />
+
+            <div className="lifecycle-scope-footer">
+              <div className="lifecycle-firm-boundary">
+                <span className="lifecycle-firm-icon" aria-hidden="true">
+                  <ScopeScalesIcon />
+                </span>
+                <span>
+                  <strong>Your firm exclusively:</strong> Client calls, legal
+                  judgment, valuation, sending the demand, negotiation,
+                  releases, lien resolution and funds. The client decides
+                  whether to settle.
+                </span>
+              </div>
+              <Link
+                className="lifecycle-pricing-link"
+                href="/founding-firms#pricing"
+                data-cta="scope_view_pricing"
+              >
+                See five-matter pricing and terms →
+              </Link>
             </div>
           </div>
         </section>

@@ -1257,7 +1257,7 @@ export const MATTER_2048_LIFECYCLE = [
     id: "intake",
     stepNumber: "01",
     title: "Case Assessment",
-    laneLabel: "Optional upstream",
+    laneLabel: "Upstream add-on",
     laneTone: "neutral" as const,
     description:
       "Crash reports, coverage checks, draft limitation dates and intake readiness. Claim opening and letters of representation are included in the standard engagement.",

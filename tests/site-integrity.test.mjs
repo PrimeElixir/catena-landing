@@ -201,6 +201,7 @@ test("/privacy Section 4 matches self-hosted Newsreader and Plus Jakarta Sans fo
 test("Redesigned homepage, proof components, and CSS pass legal and anti-overclaim hygiene checks", () => {
   const files = [
     "src/components/HomeExperience.tsx",
+    "src/components/LifecycleScopeExplorer.tsx",
     "src/components/BillTrailSequence.tsx",
     "src/components/MorningGlance.tsx",
     "src/components/ClientCheckinPhone.tsx",
@@ -248,11 +249,12 @@ test("Redesigned homepage, proof components, and CSS pass legal and anti-overcla
   assert.ok(boundariesSrc.includes(CANONICAL_ZERO_PHI_SMS.fullText));
 
   const homeSrc = readRepoFile("src/components/HomeExperience.tsx");
+  const lifecycleExplorerSrc = readRepoFile("src/components/LifecycleScopeExplorer.tsx");
   const homepageDataSrc = readRepoFile("src/data/homepage.ts");
-  for (const src of [homeSrc, homepageDataSrc]) {
+  for (const src of [homeSrc, lifecycleExplorerSrc, homepageDataSrc]) {
     assert.equal(src.includes("$350"), false, "Homepage should not list intake price");
     assert.equal(src.includes("$1,000"), false, "Homepage should not list founding base price");
-    assert.equal(/add-on/i.test(src), false, "Homepage should not use 'add-on' wording");
+    assert.equal(/add-in/i.test(src), false, "Homepage should not use software plug-in 'add-in' wording");
     assert.equal(/earned milestone/i.test(src), false, "Use 'fixed delivery milestones' instead of 'earned milestone'");
   }
   assert.ok(homeSrc.includes("Start from where you sit."));
@@ -286,7 +288,10 @@ test("Redesigned homepage, proof components, and CSS pass legal and anti-overcla
     false,
     "Section 3 headline should communicate end-to-end ownership instead of only retrieval",
   );
-  assert.ok(homeSrc.includes("Your paralegals keep the case. Catena owns the follow-through."));
+  assert.ok(
+    homeSrc.includes("Your paralegals keep the case.") &&
+      homeSrc.includes("Catena owns the follow-through."),
+  );
   assert.ok(homeSrc.includes("Start with five matters. See what your team gets back."));
   assert.ok(
     homeSrc.includes("Start with five matters for a fixed fee per matter, published") &&
@@ -377,9 +382,9 @@ test("Phase 2 subpages stay reconciled with homepage terminology, hygiene, and o
       `${rel} boxes buyer into stalled-only files`,
     );
     assert.equal(
-      /add-on/i.test(content),
+      /add-in/i.test(content),
       false,
-      `${rel} uses eliminated 'add-on' wording`,
+      `${rel} uses software plug-in 'add-in' wording`,
     );
   }
 
@@ -423,11 +428,11 @@ test("Phase 2 subpages stay reconciled with homepage terminology, hygiene, and o
   );
   assert.ok(
     foundingSrc.includes("Standard engagement.") &&
-      foundingSrc.includes("Optional Case Assessment.") &&
+      foundingSrc.includes("Case Assessment add-on.") &&
       commercialSrc.includes(
         "Claim opening and letters of representation are included either way.",
       ),
-    "/founding-firms commercial terms must state the Standard engagement and Optional Case Assessment boundary",
+    "/founding-firms commercial terms must state the Standard engagement and Case Assessment add-on boundary",
   );
   for (const rel of [
     "src/data/commercial.ts",
@@ -878,15 +883,25 @@ test("December 15 brief acceptance checks: pricing centralization, six-group sco
   assert.ok(morningGlanceSrc.includes("1 fee approval · 1 attorney decision"));
   assert.equal(morningGlanceSrc.includes("paralegal call"), false);
 
-  // 2. Six-group scope (3 Included, 3 Optional, single Arranged separately line)
-  assert.ok(homeSrc.includes("Arranged separately"));
+  // 2. Six-stage chronological lifecycle explorer (3 Included, 3 Add-on, arranged separately)
+  const lifecycleSrc = readRepoFile("src/components/LifecycleScopeExplorer.tsx");
+  assert.ok(homeSrc.includes("<LifecycleScopeExplorer />"));
   assert.ok(
-    homeSrc.includes(
-      "These two services are set up on their own, apart from the",
-    ),
+    lifecycleSrc.includes("Before you accept") &&
+      lifecycleSrc.includes("Claim through demand") &&
+      lifecycleSrc.includes("After the demand"),
+    "LifecycleScopeExplorer must label the three case phases chronologically",
   );
-  assert.equal((homeSrc.match(/status:\s*"Included",/g) || []).length, 3);
-  assert.equal((homeSrc.match(/status:\s*"Optional",/g) || []).length, 3);
+  assert.ok(lifecycleSrc.includes("arranged separately"));
+  assert.equal((lifecycleSrc.match(/status:\s*"Included",/g) || []).length, 3);
+  assert.equal((lifecycleSrc.match(/status:\s*"Add-on",/g) || []).length, 3);
+  assert.equal(
+    /\$1,000|\$5,000|\$1,250|\$350|\$150|\$167|\b30%|\b40%|30\s*\/\s*30/i.test(
+      lifecycleSrc,
+    ),
+    false,
+    "LifecycleScopeExplorer must not duplicate Catena pricing or fee percentages",
+  );
 
   // 3. Pricing centralization: no Catena fees/percentages on Homepage, Hiring, Coexistence, Security, Conversation, llms.txt
   for (const [name, src] of [
