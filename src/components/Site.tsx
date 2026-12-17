@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type MouseEvent } from "react";
 import { Arrow } from "@/components/SiteIcons";
 import { CONTACT_EMAIL } from "@/lib/booking";
 import { getFilmEngagementContext } from "@/lib/film";
@@ -87,6 +87,32 @@ export function SiteHeader() {
   const hiddenForDemo = isBareDemoPath(pathname);
   const drawerOpen = drawerPath === (pathname ?? "__root__");
 
+  const handleNavClick = (
+    event: MouseEvent<HTMLAnchorElement>,
+    href: string,
+    closeMobileDrawer = false,
+  ) => {
+    if (closeMobileDrawer) {
+      setDrawerPath(null);
+    }
+    if (pathname === "/" && href.startsWith("/#")) {
+      const targetId = href.slice(2);
+      const target = document.getElementById(targetId);
+      if (target) {
+        event.preventDefault();
+        const reducedMotion = Boolean(
+          window.matchMedia &&
+            window.matchMedia("(prefers-reduced-motion: reduce)").matches,
+        );
+        window.history.replaceState(null, "", `/#${targetId}`);
+        target.scrollIntoView({
+          behavior: reducedMotion ? "auto" : "smooth",
+          block: "start",
+        });
+      }
+    }
+  };
+
   useEffect(() => {
     if (hiddenForDemo) return;
 
@@ -145,6 +171,7 @@ export function SiteHeader() {
                   <Link
                     href={item.href}
                     aria-current={active ? "page" : undefined}
+                    onClick={(event) => handleNavClick(event, item.href)}
                   >
                     {item.label}
                   </Link>
@@ -190,7 +217,10 @@ export function SiteHeader() {
         <ul>
           {PRIMARY_NAV.map((item) => (
             <li key={item.href}>
-              <Link href={item.href} onClick={() => setDrawerPath(null)}>
+              <Link
+                href={item.href}
+                onClick={(event) => handleNavClick(event, item.href, true)}
+              >
                 {item.label}
               </Link>
             </li>
