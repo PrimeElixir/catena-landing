@@ -891,9 +891,9 @@ test("December 15 brief acceptance checks: pricing centralization, six-group sco
   const filmLibSrc = readRepoFile("src/lib/film.ts");
   assert.ok(
     filmLibSrc.includes(
-      "Brian McLeod appears as himself with AI-assisted styling and digital eye contact adjustment. The other characters and their voices are AI-generated. The referral is a dramatization. The firm, case and practice figures are illustrative.",
+      "Brian McLeod appears as himself. Other characters and voices are AI-generated dramatizations; firm and case figures are illustrative.",
     ),
-    "Film integration must include the exact approved AI and dramatization disclosure",
+    "Film integration must include the compact AI and dramatization disclosure",
   );
   for (const mediaRel of [
     "public/media/shell-make-time-preview.mp4",

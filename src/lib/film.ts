@@ -14,7 +14,7 @@ export const SHELL_MAKE_TIME_FILM = {
   posterSrc: "/media/shell-make-time-poster.jpg",
   captionsSrc: "/media/shell-make-time.en.vtt",
   disclosure:
-    "Brian McLeod appears as himself with AI-assisted styling and digital eye contact adjustment. The other characters and their voices are AI-generated. The referral is a dramatization. The firm, case and practice figures are illustrative.",
+    "Brian McLeod appears as himself. Other characters and voices are AI-generated dramatizations; firm and case figures are illustrative.",
 } as const;
 
 const FILM_SESSION_KEY = "catena_film_session_v1";
