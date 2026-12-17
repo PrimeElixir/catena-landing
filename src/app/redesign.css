@@ -1237,6 +1237,29 @@ body {
   scroll-margin-top: 88px;
 }
 
+.operational-walkthrough-row {
+  margin-top: 20px;
+}
+
+.operational-walkthrough-link {
+  display: inline-flex;
+  align-items: center;
+  font-size: var(--text-sm);
+  font-weight: 500;
+  color: var(--ink-on-dark-muted);
+  text-decoration: underline;
+  text-decoration-color: rgba(173, 189, 204, 0.45);
+  text-underline-offset: 4px;
+  transition:
+    color 160ms var(--ease-editorial),
+    text-decoration-color 160ms var(--ease-editorial);
+}
+
+.operational-walkthrough-link:hover {
+  color: #FFFFFF;
+  text-decoration-color: rgba(255, 255, 255, 0.85);
+}
+
 #bill-to-draft,
 #roles,
 #adoption,

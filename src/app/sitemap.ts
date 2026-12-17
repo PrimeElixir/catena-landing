@@ -15,6 +15,7 @@ const SITEMAP_ROUTES: ReadonlyArray<{
   { path: "/coexistence", changeFrequency: "monthly", priority: 0.8 },
   { path: "/security", changeFrequency: "monthly", priority: 0.8 },
   { path: "/demo/shell-make-time", changeFrequency: "monthly", priority: 0.8 },
+  { path: "/demo/catenamonday", changeFrequency: "monthly", priority: 0.7 },
   { path: "/conversation", changeFrequency: "monthly", priority: 0.8 },
   { path: "/privacy", changeFrequency: "yearly", priority: 0.3 },
 ];

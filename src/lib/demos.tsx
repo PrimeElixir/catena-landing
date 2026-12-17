@@ -59,7 +59,7 @@ export const DEMO_CATALOG: Record<string, DemoSpec> = {
     aliases: ["catenamonday", "monday", "pi", "owners"],
     title: "Ninety seconds on Monday.",
     subtitle:
-      "Walkthrough of a managing partner\u2019s ninety-second Monday morning routine.",
+      "Three-minute walkthrough of a managing partner\u2019s ninety-second Monday morning routine.",
     videoSrc: "/media/catenamonday.mp4?v=3",
     posterSrc: "/media/catenamonday-poster.png?v=3",
     metaTitle: "Ninety Seconds on Monday",
@@ -81,7 +81,7 @@ export const DEMO_CATALOG: Record<string, DemoSpec> = {
 };
 
 export function resolveDemoSpec(slug?: string): DemoSpec | null {
-  if (!slug) return DEMO_CATALOG["shell-make-time"];
+  if (!slug) return DEMO_CATALOG.catenamonday;
   const normalized = slug.trim().toLowerCase().replace(/^demo-/, "");
   if (DEMO_CATALOG[normalized]) return DEMO_CATALOG[normalized];
   for (const spec of Object.values(DEMO_CATALOG)) {

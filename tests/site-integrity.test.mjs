@@ -178,10 +178,11 @@ test("Homepage JSON-LD includes Organization, Service, and verbatim 11-item FAQP
   }
 });
 
-test("sitemap includes /demo/shell-make-time (9 indexed URLs) and excludes counsel draft comparison pages", () => {
+test("sitemap includes both /demo/shell-make-time and preserved /demo/catenamonday (10 indexed URLs) and excludes counsel draft comparison pages", () => {
   const urls = sitemap().map((entry) => entry.url);
-  assert.equal(urls.length, 9);
+  assert.equal(urls.length, 10);
   assert.ok(urls.includes("https://www.catenaos.com/demo/shell-make-time"));
+  assert.ok(urls.includes("https://www.catenaos.com/demo/catenamonday"));
   assert.equal(urls.some((u) => u.includes("/vs-")), false);
 });
 
@@ -274,9 +275,21 @@ test("Redesigned homepage, proof components, and CSS pass legal and anti-overcla
   );
   assert.ok(homeSrc.includes("Watch the 90-second film"));
   assert.equal(
-    /3-minute overview|3-min walkthrough/i.test(homeSrc),
+    /Watch the 3-minute overview|3-min walkthrough/i.test(homeSrc),
     false,
-    "Homepage must not retain stale 3-minute overview references",
+    "Homepage hero must not retain the old 3-minute overview link",
+  );
+  assert.ok(
+    homeSrc.includes('href="/demo/catenamonday"') &&
+      homeSrc.includes("Watch the 3-minute operational walkthrough"),
+    "How It Works (#bill-to-draft) must retain discreet click-to-play link to Ninety Seconds on Monday",
+  );
+  assert.ok(
+    homeSrc.indexOf('id="bill-to-draft"') <
+      homeSrc.indexOf("Watch the 3-minute operational walkthrough") &&
+      homeSrc.indexOf("Watch the 3-minute operational walkthrough") <
+        homeSrc.indexOf('id="lifecycle-scope"'),
+    "Operational walkthrough link must sit inside the How It Works (#bill-to-draft) section",
   );
   const siteSrc = readRepoFile("src/components/Site.tsx");
   assert.equal(
@@ -655,7 +668,7 @@ test("QR and mailer attribution keys (qr_batch, qr_firm, r, ref) survive route n
 
 test("SEO metadata, sitemap timestamps, subpage breadcrumbs, and /llms.txt stay crawler-ready and clean", () => {
   const entries = sitemap();
-  assert.equal(entries.length, 9);
+  assert.equal(entries.length, 10);
   for (const entry of entries) {
     assert.ok(entry.lastModified instanceof Date, `${entry.url} must define lastModified`);
     assert.ok(entry.changeFrequency, `${entry.url} must define changeFrequency`);
@@ -900,6 +913,8 @@ test("December 15 brief acceptance checks: pricing centralization, six-group sco
     "public/media/shell-make-time-720p.mp4",
     "public/media/shell-make-time-poster.jpg",
     "public/media/shell-make-time.en.vtt",
+    "public/media/catenamonday.mp4",
+    "public/media/catenamonday-poster.png",
   ]) {
     assert.equal(
       existsSync(path.join(ROOT, mediaRel)),

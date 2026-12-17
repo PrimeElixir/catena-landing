@@ -21,5 +21,6 @@ Operated by Prime Elixir LLC d/b/a Catena. Led by Brian McLeod, former Director 
 - [CMS & Team Coexistence](https://www.catenaos.com/coexistence): How Catena works alongside Clio, Filevine, Litify, SmartAdvocate, CASEpeer, Neos, or shared folders, and alongside existing staff or retrieval vendors.
 - [Security & Bar Governance](https://www.catenaos.com/security): HIPAA BAA obligations, firm-isolated data handling, zero public AI model training, ABA Formal Op. 512 and Texas Op. 706 hygiene, and attorney authority lock.
 - [90-Second Film: She'll Make Time](https://www.catenaos.com/demo/shell-make-time): Ninety-second founder film on growing a personal injury practice without losing client trust.
+- [3-Minute Operational Walkthrough: Ninety Seconds on Monday](https://www.catenaos.com/demo/catenamonday): Standalone operational walkthrough of how Catena surfaces decisions and reconciles pre-litigation files.
 - [Book a 15-Minute Walkthrough](https://www.catenaos.com/conversation): Schedule a 15-minute founder walkthrough, discuss five candidate matters, or request sample deliverables and security packets with no client files required.
 - [Website Privacy Notice](https://www.catenaos.com/privacy): Plain-language disclosure of website analytics, self-hosted fonts, scheduling, and inquiry delivery.

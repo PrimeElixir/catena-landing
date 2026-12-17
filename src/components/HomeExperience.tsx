@@ -463,6 +463,22 @@ export function HomeExperience() {
                   </div>
                 </details>
               </div>
+
+              <div className="operational-walkthrough-row">
+                <Link
+                  className="operational-walkthrough-link"
+                  href="/demo/catenamonday"
+                  data-cta="how_it_works_operational_walkthrough"
+                  onClick={() =>
+                    trackSiteEvent("demo_cta_clicked", {
+                      cta: "how_it_works_operational_walkthrough",
+                      ...getFilmEngagementContext(),
+                    })
+                  }
+                >
+                  Watch the 3-minute operational walkthrough →
+                </Link>
+              </div>
             </div>
           </div>
         </section>
