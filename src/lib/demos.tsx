@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { BareDemoPlayer } from "@/components/BareDemoPlayer";
 import { TrackedLink } from "@/components/RouteTelemetry";
+import { SHELL_MAKE_TIME_FILM } from "@/lib/film";
 
 export interface DemoScene {
   num: number;
@@ -12,10 +13,15 @@ export interface DemoSpec {
   slug: string;
   aliases: string[];
   title: string;
+  subtitle: string;
   videoSrc: string;
   posterSrc: string;
+  captionsSrc?: string;
   metaTitle: string;
   metaDescription: string;
+  durationIso: string;
+  uploadDate: string;
+  disclosure: string;
   scenes: DemoScene[];
 }
 
@@ -26,14 +32,41 @@ export const DEMO_VIEWPORT: Viewport = {
 };
 
 export const DEMO_CATALOG: Record<string, DemoSpec> = {
+  "shell-make-time": {
+    slug: "shell-make-time",
+    aliases: ["shell-make-time", "film", "watch", "90s"],
+    title: SHELL_MAKE_TIME_FILM.title,
+    subtitle:
+      "90-second founder film. Twenty cases become two hundred. How do you keep that promise?",
+    videoSrc: SHELL_MAKE_TIME_FILM.videoSrc,
+    posterSrc: SHELL_MAKE_TIME_FILM.posterSrc,
+    captionsSrc: SHELL_MAKE_TIME_FILM.captionsSrc,
+    metaTitle: "She\u2019ll Make Time (90-Second Film)",
+    metaDescription:
+      "Watch She\u2019ll Make Time, a 90-second film on growing a personal injury practice without losing client trust.",
+    durationIso: "PT1M30S",
+    uploadDate: "2026-12-17",
+    disclosure: SHELL_MAKE_TIME_FILM.disclosure,
+    scenes: [
+      { num: 1, id: "scene_1_referral", startSec: 0 },
+      { num: 2, id: "scene_2_missing_report", startSec: 21 },
+      { num: 3, id: "scene_3_practice_scale", startSec: 49 },
+      { num: 4, id: "scene_4_the_call", startSec: 74 },
+    ],
+  },
   catenamonday: {
     slug: "catenamonday",
     aliases: ["catenamonday", "monday", "pi", "owners"],
     title: "Ninety seconds on Monday.",
+    subtitle:
+      "Walkthrough of a managing partner\u2019s ninety-second Monday morning routine.",
     videoSrc: "/media/catenamonday.mp4?v=3",
     posterSrc: "/media/catenamonday-poster.png?v=3",
     metaTitle: "Ninety Seconds on Monday",
     metaDescription: "Ninety Seconds on Monday. Catena Pre-Lit Operations Demo.",
+    durationIso: "PT3M",
+    uploadDate: "2026-10-05",
+    disclosure: "Simulated firm and matters. No real patient or client data.",
     scenes: [
       { num: 1, id: "scene_1_monday_memo", startSec: 0 },
       { num: 2, id: "scene_2_paralegal_380_65", startSec: 26.3 },
@@ -48,7 +81,7 @@ export const DEMO_CATALOG: Record<string, DemoSpec> = {
 };
 
 export function resolveDemoSpec(slug?: string): DemoSpec | null {
-  if (!slug) return DEMO_CATALOG.catenamonday;
+  if (!slug) return DEMO_CATALOG["shell-make-time"];
   const normalized = slug.trim().toLowerCase().replace(/^demo-/, "");
   if (DEMO_CATALOG[normalized]) return DEMO_CATALOG[normalized];
   for (const spec of Object.values(DEMO_CATALOG)) {
@@ -85,13 +118,12 @@ export function DemoWatchPage({ spec }: { spec: DemoSpec }) {
     "@context": "https://schema.org",
     "@type": "VideoObject",
     name: spec.metaTitle,
-    description:
-      "Three-minute walkthrough of a managing partner's ninety-second Monday morning routine in Catena (simulated firm data).",
+    description: spec.metaDescription,
     thumbnailUrl: [`https://www.catenaos.com${spec.posterSrc}`],
     contentUrl: `https://www.catenaos.com${spec.videoSrc}`,
     embedUrl: `https://www.catenaos.com/demo/${spec.slug}`,
-    duration: "PT3M",
-    uploadDate: "2026-10-05",
+    duration: spec.durationIso,
+    uploadDate: spec.uploadDate,
     publisher: {
       "@type": "Organization",
       name: "Prime Elixir LLC d/b/a Catena",
@@ -235,19 +267,17 @@ export function DemoWatchPage({ spec }: { spec: DemoSpec }) {
       `}</style>
       <div className="bare-demo-container">
         <h1 className="bare-demo-title">{spec.title}</h1>
-        <p className="bare-demo-subtitle">
-          Three-minute walkthrough of a managing partner&apos;s ninety-second
-          Monday morning routine.
-        </p>
+        <p className="bare-demo-subtitle">{spec.subtitle}</p>
         <BareDemoPlayer
           demoSlug={spec.slug}
           title={spec.title}
           videoSrc={spec.videoSrc}
           posterSrc={spec.posterSrc}
+          captionsSrc={spec.captionsSrc}
           scenes={spec.scenes}
         />
         <div className="bare-demo-meta-footer">
-          <p>Simulated firm and matters. No real patient or client data.</p>
+          <p>{spec.disclosure}</p>
           <p>
             Brian McLeod, Founder of Catena. Former Director of Engineering in
             Payments at Disney Streaming; prior engineering leadership at Payspan.

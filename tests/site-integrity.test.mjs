@@ -178,10 +178,10 @@ test("Homepage JSON-LD includes Organization, Service, and verbatim 11-item FAQP
   }
 });
 
-test("sitemap includes /demo/catenamonday (9 indexed URLs) and excludes counsel draft comparison pages", () => {
+test("sitemap includes /demo/shell-make-time (9 indexed URLs) and excludes counsel draft comparison pages", () => {
   const urls = sitemap().map((entry) => entry.url);
   assert.equal(urls.length, 9);
-  assert.ok(urls.includes("https://www.catenaos.com/demo/catenamonday"));
+  assert.ok(urls.includes("https://www.catenaos.com/demo/shell-make-time"));
   assert.equal(urls.some((u) => u.includes("/vs-")), false);
 });
 
@@ -201,6 +201,8 @@ test("/privacy Section 4 matches self-hosted Newsreader and Plus Jakarta Sans fo
 test("Redesigned homepage, proof components, and CSS pass legal and anti-overclaim hygiene checks", () => {
   const files = [
     "src/components/HomeExperience.tsx",
+    "src/components/FilmPreviewSection.tsx",
+    "src/components/proof/FilmModal.tsx",
     "src/components/LifecycleScopeExplorer.tsx",
     "src/components/BillTrailSequence.tsx",
     "src/components/MorningGlance.tsx",
@@ -270,7 +272,22 @@ test("Redesigned homepage, proof components, and CSS pass legal and anti-overcla
       homeSrc.indexOf("Legal Ops &amp; Consultants"),
     "Role cards must place Hiring a Paralegal? before Legal Ops & Consultants",
   );
-  assert.ok(homeSrc.includes("Watch the 3-minute overview"));
+  assert.ok(homeSrc.includes("Watch the 90-second film"));
+  assert.equal(
+    /3-minute overview|3-min walkthrough/i.test(homeSrc),
+    false,
+    "Homepage must not retain stale 3-minute overview references",
+  );
+  const siteSrc = readRepoFile("src/components/Site.tsx");
+  assert.equal(
+    /3-minute overview|3-min walkthrough/i.test(siteSrc),
+    false,
+    "Navigation and footer must not retain stale 3-minute overview references",
+  );
+  assert.ok(
+    siteSrc.includes("90-second film"),
+    "Navigation and footer must reference the 90-second film",
+  );
   assert.equal(
     homeSrc.includes("hero-hiring-shortcut") ||
       homeSrc.includes("See how Catena carries five files while you"),
@@ -862,9 +879,34 @@ test("December 15 brief acceptance checks: pricing centralization, six-group sco
     homeSrc.indexOf("Book a 15-minute walkthrough") <
       homeSrc.indexOf("Try a sample decision") &&
       homeSrc.indexOf("Try a sample decision") <
-        homeSrc.indexOf("Watch the 3-minute overview"),
+        homeSrc.indexOf("Watch the 90-second film"),
     "Hero must present the 3 approved actions in priority order",
   );
+  assert.ok(
+    homeSrc.indexOf("MorningGlance") < homeSrc.indexOf("<FilmPreviewSection") &&
+      homeSrc.indexOf("<FilmPreviewSection") <
+        homeSrc.indexOf('id="bill-to-draft"'),
+    "She'll Make Time film preview must sit between Morning Glance and Records-to-Demand",
+  );
+  const filmLibSrc = readRepoFile("src/lib/film.ts");
+  assert.ok(
+    filmLibSrc.includes(
+      "Brian McLeod appears as himself with AI-assisted styling and digital eye contact adjustment. The other characters and their voices are AI-generated. The referral is a dramatization. The firm, case and practice figures are illustrative.",
+    ),
+    "Film integration must include the exact approved AI and dramatization disclosure",
+  );
+  for (const mediaRel of [
+    "public/media/shell-make-time-preview.mp4",
+    "public/media/shell-make-time-720p.mp4",
+    "public/media/shell-make-time-poster.jpg",
+    "public/media/shell-make-time.en.vtt",
+  ]) {
+    assert.equal(
+      existsSync(path.join(ROOT, mediaRel)),
+      true,
+      `Film asset must exist at ${mediaRel}`,
+    );
+  }
   assert.equal(
     homeSrc.includes("Inspect a sample demand"),
     false,

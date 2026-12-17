@@ -9,6 +9,7 @@ interface BareDemoPlayerProps {
   title: string;
   videoSrc: string;
   posterSrc: string;
+  captionsSrc?: string;
   scenes: DemoScene[];
 }
 
@@ -88,6 +89,7 @@ export function BareDemoPlayer({
   title,
   videoSrc,
   posterSrc,
+  captionsSrc,
   scenes,
 }: BareDemoPlayerProps) {
   const videoRef = useRef<HTMLVideoElement | null>(null);
@@ -421,6 +423,15 @@ export function BareDemoPlayer({
         aria-label={title}
       >
         <source src={videoSrc} type="video/mp4" />
+        {captionsSrc && (
+          <track
+            kind="captions"
+            src={captionsSrc}
+            srcLang="en"
+            label="English"
+            default
+          />
+        )}
       </video>
     </div>
   );

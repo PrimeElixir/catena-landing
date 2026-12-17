@@ -1,7 +1,7 @@
 import type { MetadataRoute } from "next";
 
 const SITE_ORIGIN = "https://www.catenaos.com";
-const LAST_MODIFIED = new Date("2026-12-13T00:00:00.000Z");
+const LAST_MODIFIED = new Date("2026-12-17T00:00:00.000Z");
 
 const SITEMAP_ROUTES: ReadonlyArray<{
   path: string;
@@ -14,7 +14,7 @@ const SITEMAP_ROUTES: ReadonlyArray<{
   { path: "/hiring", changeFrequency: "monthly", priority: 0.9 },
   { path: "/coexistence", changeFrequency: "monthly", priority: 0.8 },
   { path: "/security", changeFrequency: "monthly", priority: 0.8 },
-  { path: "/demo/catenamonday", changeFrequency: "monthly", priority: 0.8 },
+  { path: "/demo/shell-make-time", changeFrequency: "monthly", priority: 0.8 },
   { path: "/conversation", changeFrequency: "monthly", priority: 0.8 },
   { path: "/privacy", changeFrequency: "yearly", priority: 0.3 },
 ];

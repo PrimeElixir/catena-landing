@@ -4,22 +4,29 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { BillTrailSequence } from "@/components/BillTrailSequence";
 import { ClientCheckinPhone } from "@/components/ClientCheckinPhone";
+import { FilmPreviewSection } from "@/components/FilmPreviewSection";
 import { LifecycleScopeExplorer } from "@/components/LifecycleScopeExplorer";
 import {
   MorningGlance,
   type MorningGlanceHandle,
 } from "@/components/MorningGlance";
+import { FilmModal } from "@/components/proof/FilmModal";
 import {
   ProofDrawer,
   type ProofDrawerTab,
 } from "@/components/proof/ProofDrawer";
-import { WalkthroughModal } from "@/components/proof/WalkthroughModal";
 import { HOMEPAGE_FAQS } from "@/data/homepage";
 import {
   HIRING_CARD_FILES,
   MATTER_2048_PROOF,
   MATTER_2048_TOTALS,
 } from "@/data/sample-matters";
+import {
+  SHELL_MAKE_TIME_FILM,
+  getFilmEngagementContext,
+  recordFilmSessionUpdate,
+  type FilmLaunchSource,
+} from "@/lib/film";
 import { trackSiteEvent } from "@/lib/posthog";
 
 function PlayTriangleIcon() {
@@ -73,7 +80,8 @@ export function HomeExperience() {
   const [proofOpen, setProofOpen] = useState(false);
   const [proofTab, setProofTab] = useState<ProofDrawerTab>("demand");
   const [proofFocusId, setProofFocusId] = useState<string | null>(null);
-  const [walkthroughOpen, setWalkthroughOpen] = useState(false);
+  const [filmOpen, setFilmOpen] = useState(false);
+  const [filmSource, setFilmSource] = useState<FilmLaunchSource>("hero");
   const [phonePlayTrigger, setPhonePlayTrigger] = useState(0);
   const [rolesRevealState, setRolesRevealState] = useState<
     "idle" | "ready" | "revealed"
@@ -81,7 +89,23 @@ export function HomeExperience() {
   const checkinDetailsRef = useRef<HTMLDetailsElement | null>(null);
   const rolesGridRef = useRef<HTMLDivElement | null>(null);
   const heroSampleDecisionRef = useRef<HTMLButtonElement | null>(null);
+  const heroFilmLinkRef = useRef<HTMLButtonElement | null>(null);
+  const filmTriggerRef = useRef<HTMLElement | null>(null);
   const morningGlanceRef = useRef<MorningGlanceHandle | null>(null);
+
+  const openFilm = (
+    source: FilmLaunchSource,
+    trigger: HTMLElement | null = null,
+  ) => {
+    filmTriggerRef.current = trigger;
+    setFilmSource(source);
+    setFilmOpen(true);
+    recordFilmSessionUpdate({ source });
+    trackSiteEvent("film_opened", {
+      film_id: SHELL_MAKE_TIME_FILM.id,
+      source,
+    });
+  };
 
   useEffect(() => {
     const gridEl = rolesGridRef.current;
@@ -154,6 +178,7 @@ export function HomeExperience() {
                   onClick={() =>
                     trackSiteEvent("walkthrough_cta_clicked", {
                       cta: "hero_walkthrough",
+                      ...getFilmEngagementContext(),
                     })
                   }
                 >
@@ -176,17 +201,15 @@ export function HomeExperience() {
               </div>
               <div className="hero-overview-row">
                 <button
+                  ref={heroFilmLinkRef}
                   type="button"
                   className="text-action hero-video-link"
-                  onClick={() => {
-                    setWalkthroughOpen(true);
-                    trackSiteEvent("demo_cta_clicked", {
-                      cta: "hero_watch_monday",
-                    });
-                  }}
+                  data-cta="hero_watch_film"
+                  aria-haspopup="dialog"
+                  onClick={() => openFilm("hero", heroFilmLinkRef.current)}
                 >
                   <PlayTriangleIcon />
-                  <span>Watch the 3-minute overview</span>
+                  <span>Watch the 90-second film</span>
                 </button>
               </div>
             </div>
@@ -207,6 +230,12 @@ export function HomeExperience() {
             </p>
           </div>
         </section>
+
+        {/* FILM PREVIEW: SHE'LL MAKE TIME (10s SILENT LOOP -> 1:30 FULL FILM MODAL) */}
+        <FilmPreviewSection
+          filmModalOpen={filmOpen}
+          onOpenFilm={(trigger) => openFilm("preview", trigger)}
+        />
 
         {/* SCREEN 2: $4,200 BILL-TO-DRAFT PROOF + COMBINED SCOPE & OWNERSHIP + #2048 ACCORDIONS */}
         <section className="section-dark sequence-section" id="bill-to-draft">
@@ -566,6 +595,7 @@ export function HomeExperience() {
                     onClick={() =>
                       trackSiteEvent("walkthrough_cta_clicked", {
                         cta: "role_mp_five_matters",
+                        ...getFilmEngagementContext(),
                       })
                     }
                   >
@@ -755,6 +785,7 @@ export function HomeExperience() {
                     onClick={() =>
                       trackSiteEvent("walkthrough_cta_clicked", {
                         cta: "role_consult_security",
+                        ...getFilmEngagementContext(),
                       })
                     }
                   >
@@ -825,6 +856,7 @@ export function HomeExperience() {
                     onClick={() =>
                       trackSiteEvent("walkthrough_cta_clicked", {
                         cta: "offer_five_matters",
+                        ...getFilmEngagementContext(),
                       })
                     }
                   >
@@ -897,6 +929,7 @@ export function HomeExperience() {
                   onClick={() =>
                     trackSiteEvent("walkthrough_cta_clicked", {
                       cta: "footer_walkthrough",
+                      ...getFilmEngagementContext(),
                     })
                   }
                 >
@@ -922,9 +955,18 @@ export function HomeExperience() {
         onClose={() => setProofOpen(false)}
       />
 
-      <WalkthroughModal
-        open={walkthroughOpen}
-        onClose={() => setWalkthroughOpen(false)}
+      <FilmModal
+        open={filmOpen}
+        source={filmSource}
+        triggerRef={filmTriggerRef}
+        onClose={() => setFilmOpen(false)}
+        onTrySampleDecision={() => {
+          setFilmOpen(false);
+          morningGlanceRef.current?.openDecision(
+            "elena",
+            heroSampleDecisionRef.current,
+          );
+        }}
       />
     </>
   );

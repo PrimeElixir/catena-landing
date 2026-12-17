@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useCallback, useImperativeHandle, useRef, useState, type Ref } from "react";
 import { createPortal } from "react-dom";
 import { MONDAY_MEMO } from "@/data/sample-matters";
+import { getFilmEngagementContext } from "@/lib/film";
 import { trackSiteEvent } from "@/lib/posthog";
 import { useDialogFocusTrap } from "./proof/useDialogFocusTrap";
 
@@ -360,6 +361,7 @@ export function MorningGlance({ ref }: MorningGlanceProps = {}) {
           ? "catena_decision_desk"
           : "outlook_email_drawer",
         ...(source ? { source } : {}),
+        ...getFilmEngagementContext(),
       });
     },
     [chosenById, escalatedElena],
