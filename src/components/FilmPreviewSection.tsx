@@ -181,23 +181,23 @@ export function FilmPreviewSection({
             >
               {isPlaying ? (
                 <svg
-                  width="14"
-                  height="14"
+                  width="12"
+                  height="12"
                   viewBox="0 0 16 16"
                   fill="currentColor"
                   aria-hidden="true"
                 >
-                  <path d="M3 2H6.5V14H3V2ZM9.5 2H13V14H9.5V2Z" />
+                  <path d="M3.5 2H6.5V14H3.5V2ZM9.5 2H12.5V14H9.5V2Z" />
                 </svg>
               ) : (
                 <svg
-                  width="14"
-                  height="14"
+                  width="12"
+                  height="12"
                   viewBox="0 0 16 16"
                   fill="currentColor"
                   aria-hidden="true"
                 >
-                  <path d="M3.5 1.75L14 8L3.5 14.25V1.75Z" />
+                  <path d="M4 2L13.5 8L4 14V2Z" />
                 </svg>
               )}
             </button>
