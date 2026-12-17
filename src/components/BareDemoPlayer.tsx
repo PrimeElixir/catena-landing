@@ -119,7 +119,7 @@ export function BareDemoPlayer({
     let landscapeUsed = getDeviceEnv().orientation === "landscape";
     let pauseCount = 0;
     let replayCount = 0;
-    let nextHeartbeatThreshold = 30;
+    let nextHeartbeatThreshold = 15;
     let pendingPause: PendingPause | null = null;
     let endedSent = false;
     let lastHiddenSentUnique = -1;
@@ -177,9 +177,9 @@ export function BareDemoPlayer({
       if (!opened) return;
       const durationSec = Number.isFinite(v.duration)
         ? Math.round(v.duration)
-        : 181;
+        : 90;
       const uniqueWatched = uniqueSeconds.size;
-      const completionTarget = Math.max(150, Math.floor(durationSec * 0.85));
+      const completionTarget = Math.max(1, Math.floor(durationSec * 0.85));
 
       captureDemoEvent(
         "demo_session_heartbeat",
@@ -274,7 +274,7 @@ export function BareDemoPlayer({
 
         if (uniqueSeconds.size >= nextHeartbeatThreshold) {
           while (uniqueSeconds.size >= nextHeartbeatThreshold) {
-            nextHeartbeatThreshold += 30;
+            nextHeartbeatThreshold += 15;
           }
           emitHeartbeat("interval");
         }

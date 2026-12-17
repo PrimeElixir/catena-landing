@@ -908,6 +908,34 @@ test("December 15 brief acceptance checks: pricing centralization, six-group sco
     ),
     "Film integration must include the compact AI and dramatization disclosure",
   );
+  assert.ok(
+    filmLibSrc.includes("SHELL_MAKE_TIME_SCENES") &&
+      filmLibSrc.includes("scene_1_referral") &&
+      filmLibSrc.includes("scene_4_radiology_change") &&
+      filmLibSrc.includes("scene_9_end_card"),
+    "She'll Make Time must define granular scene checkpoints for PostHog telemetry",
+  );
+  const filmModalSrc = readRepoFile("src/components/proof/FilmModal.tsx");
+  for (const evt of [
+    "film_play_started",
+    "film_scene_reached",
+    "film_progress_milestone",
+    "film_paused_to_inspect",
+    "film_replayed_segment",
+    "film_session_heartbeat",
+    "film_closed",
+  ]) {
+    assert.ok(
+      filmModalSrc.includes(evt),
+      `FilmModal must emit ${evt} PostHog telemetry`,
+    );
+  }
+  const bareDemoSrc = readRepoFile("src/components/BareDemoPlayer.tsx");
+  assert.equal(
+    bareDemoSrc.includes("Math.max(150"),
+    false,
+    "BareDemoPlayer completed_85pct must scale with durationSec so 90s films can complete",
+  );
   for (const mediaRel of [
     "public/media/shell-make-time-preview.mp4",
     "public/media/shell-make-time-720p.mp4",

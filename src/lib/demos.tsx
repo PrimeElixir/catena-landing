@@ -1,7 +1,10 @@
 import type { Metadata, Viewport } from "next";
 import { BareDemoPlayer } from "@/components/BareDemoPlayer";
 import { TrackedLink } from "@/components/RouteTelemetry";
-import { SHELL_MAKE_TIME_FILM } from "@/lib/film";
+import {
+  SHELL_MAKE_TIME_FILM,
+  SHELL_MAKE_TIME_SCENES,
+} from "@/lib/film";
 
 export interface DemoScene {
   num: number;
@@ -47,12 +50,7 @@ export const DEMO_CATALOG: Record<string, DemoSpec> = {
     durationIso: "PT1M30S",
     uploadDate: "2026-12-17",
     disclosure: SHELL_MAKE_TIME_FILM.disclosure,
-    scenes: [
-      { num: 1, id: "scene_1_referral", startSec: 0 },
-      { num: 2, id: "scene_2_missing_report", startSec: 21 },
-      { num: 3, id: "scene_3_practice_scale", startSec: 49 },
-      { num: 4, id: "scene_4_the_call", startSec: 74 },
-    ],
+    scenes: [...SHELL_MAKE_TIME_SCENES],
   },
   catenamonday: {
     slug: "catenamonday",
