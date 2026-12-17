@@ -1208,8 +1208,8 @@ body {
 
 /* Native <details name="matter-lane"> Disclosures */
 .lifecycle-band {
-  margin-top: 44px;
-  padding-top: 32px;
+  margin-top: 34px;
+  padding-top: 30px;
   border-top: 1px solid var(--border-obsidian);
 }
 
@@ -1237,6 +1237,57 @@ body {
   scroll-margin-top: 88px;
 }
 
+.operational-walkthrough-row {
+  margin-top: 16px;
+}
+
+.operational-walkthrough-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: #E2E8F0;
+  text-decoration: none;
+  transition: color 160ms var(--ease-editorial);
+}
+
+.operational-play-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--accent-dark-surface);
+  transition:
+    color 160ms var(--ease-editorial),
+    transform 160ms var(--ease-editorial);
+}
+
+.operational-play-badge .play-inline-icon {
+  color: currentColor;
+}
+
+.operational-walkthrough-text {
+  text-decoration: underline;
+  text-decoration-color: rgba(129, 140, 248, 0.55);
+  text-underline-offset: 4px;
+  text-decoration-thickness: 1px;
+  transition: text-decoration-color 160ms var(--ease-editorial);
+}
+
+.operational-walkthrough-link:hover {
+  color: #FFFFFF;
+}
+
+.operational-walkthrough-link:hover .operational-play-badge {
+  color: #A5B4FC;
+  transform: translateX(1px);
+}
+
+.operational-walkthrough-link:hover .operational-walkthrough-text {
+  text-decoration-color: #FFFFFF;
+}
+
+#shell-make-time,
 #bill-to-draft,
 #roles,
 #adoption,
@@ -9553,5 +9604,423 @@ body {
 
   .lifecycle-panel-caret {
     transition: none;
+  }
+}
+
+/* ==========================================================================
+   She'll Make Time Film Preview Band & Full-Film Cinema Modal
+   ========================================================================== */
+
+.film-preview-section {
+  position: relative;
+  overflow: hidden;
+  background-color: var(--bg-paper-alt);
+  border-top: 1px solid var(--border-hairline);
+  padding: clamp(56px, 6.5vw, 84px) 0;
+}
+
+.film-preview-section::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(60% 85% at 16% 52%, rgba(79, 70, 229, 0.055), transparent 72%),
+    radial-gradient(46% 78% at 88% 22%, rgba(14, 165, 233, 0.045), transparent 68%);
+  pointer-events: none;
+}
+
+.film-preview-grid {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1.32fr) minmax(0, 0.94fr);
+  gap: clamp(32px, 5vw, 72px);
+  align-items: center;
+}
+
+.film-stage-frame {
+  position: relative;
+  margin: 0;
+  border-radius: 14px;
+  overflow: hidden;
+  background-color: var(--bg-obsidian);
+  border: 1px solid rgba(10, 37, 64, 0.14);
+  box-shadow:
+    0 24px 56px -24px rgba(10, 37, 64, 0.28),
+    0 4px 14px -6px rgba(10, 37, 64, 0.1);
+}
+
+.film-preview-video {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  background-color: var(--bg-obsidian);
+  transition: transform 320ms var(--ease-editorial);
+}
+
+.film-stage-frame:hover .film-preview-video {
+  transform: scale(1.015);
+}
+
+.film-watch-overlay {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  padding: 18px 20px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-end;
+  cursor: pointer;
+  background: linear-gradient(
+    180deg,
+    rgba(10, 37, 64, 0) 56%,
+    rgba(10, 37, 64, 0.66) 100%
+  );
+  transition: background-color 180ms var(--ease-editorial);
+}
+
+.film-watch-overlay:focus-visible {
+  outline: 3px solid var(--accent-dark-surface);
+  outline-offset: -4px;
+  border-radius: 14px;
+}
+
+.film-watch-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  height: 44px;
+  padding: 0 20px;
+  border-radius: 999px;
+  background-color: rgba(10, 37, 64, 0.82);
+  border: 1px solid rgba(255, 255, 255, 0.78);
+  color: #FFFFFF;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  letter-spacing: -0.005em;
+  backdrop-filter: blur(10px);
+  transition:
+    background-color 180ms var(--ease-editorial),
+    border-color 180ms var(--ease-editorial),
+    transform 180ms var(--ease-editorial);
+}
+
+.film-watch-play-icon {
+  flex-shrink: 0;
+}
+
+.film-watch-overlay:hover .film-watch-pill,
+.film-watch-overlay:focus-visible .film-watch-pill {
+  background-color: var(--accent);
+  border-color: var(--accent);
+  transform: translateY(-1px);
+}
+
+.film-preview-toggle {
+  position: absolute;
+  left: 12px;
+  bottom: 14px;
+  z-index: 2;
+  width: 36px;
+  height: 36px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background-color: transparent;
+  border: 0;
+  color: #FFFFFF;
+  cursor: pointer;
+  transition: background-color 160ms var(--ease-editorial);
+}
+
+.film-preview-toggle svg {
+  filter: drop-shadow(0 1px 3px rgba(6, 17, 31, 0.72));
+}
+
+.film-preview-toggle:hover {
+  background-color: rgba(10, 37, 64, 0.52);
+}
+
+.film-preview-toggle:focus-visible {
+  outline: 2px solid var(--accent-dark-surface);
+  outline-offset: 2px;
+  background-color: rgba(10, 37, 64, 0.58);
+}
+
+.film-copy-col {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.film-eyebrow {
+  margin: 0;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  letter-spacing: 0.085em;
+  text-transform: uppercase;
+  color: var(--accent);
+  max-width: none;
+}
+
+.film-headline {
+  margin: 16px 0 0;
+  font-family: var(--font-serif), Georgia, serif;
+  font-weight: 500;
+  font-size: clamp(2rem, 3.25vw, 3rem);
+  line-height: 1.09;
+  letter-spacing: -0.028em;
+  color: var(--ink-primary);
+  text-wrap: balance;
+  max-width: 15ch;
+}
+
+.film-supporting {
+  margin: 18px 0 0;
+  font-size: clamp(1.0625rem, 1.3vw, 1.1875rem);
+  line-height: 1.55;
+  color: var(--ink-muted);
+  max-width: 34ch;
+  text-wrap: pretty;
+}
+
+/* Full-Film Cinema Modal */
+.film-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 220;
+  background-color: rgba(6, 17, 31, 0.84);
+  backdrop-filter: blur(6px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(12px, 2.5vw, 24px);
+}
+
+.film-modal-box {
+  width: min(940px, 100%, calc((94dvh - 210px) * 16 / 9));
+  min-width: min(320px, 100%);
+  max-height: 94dvh;
+  overflow-y: auto;
+  background-color: #0A1A2E;
+  color: #FFFFFF;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 14px;
+  box-shadow: 0 32px 84px rgba(0, 0, 0, 0.58);
+  display: flex;
+  flex-direction: column;
+}
+
+.film-modal-box :focus-visible {
+  outline: 2px solid var(--accent-dark-surface);
+  outline-offset: 2px;
+}
+
+.film-modal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 20px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.film-modal-title-row {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 10px;
+}
+
+.film-modal-title-row h3 {
+  margin: 0;
+  font-family: var(--font-serif), Georgia, serif;
+  font-size: 1.25rem;
+  font-weight: 500;
+  line-height: 1.2;
+  color: #FFFFFF;
+}
+
+.film-modal-duration {
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--ink-on-dark-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.film-modal-close {
+  width: 36px;
+  height: 36px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  background-color: rgba(255, 255, 255, 0.08);
+  color: #FFFFFF;
+  font-size: 1.35rem;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition:
+    background-color 160ms var(--ease-editorial),
+    border-color 160ms var(--ease-editorial);
+}
+
+.film-modal-close:hover {
+  background-color: var(--accent);
+  border-color: var(--accent);
+}
+
+.film-modal-stage {
+  background-color: #050E19;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.film-modal-video {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background-color: #050E19;
+}
+
+.film-modal-video::cue {
+  font-family: var(--font-sans), -apple-system, BlinkMacSystemFont, sans-serif;
+  color: #FFFFFF;
+  background-color: rgba(6, 17, 31, 0.88);
+}
+
+.film-modal-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 18px;
+  flex-wrap: wrap;
+  padding: 14px 20px;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.film-modal-cta-group {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.film-modal-box .btn-primary {
+  background-color: #FFFFFF;
+  color: var(--ink-primary);
+  border-color: #FFFFFF;
+}
+
+.film-modal-box .btn-primary:hover {
+  background-color: #EEF2FF;
+  border-color: #EEF2FF;
+  color: var(--ink-primary);
+}
+
+.film-modal-standalone {
+  white-space: nowrap;
+}
+
+.film-modal-disclosure {
+  margin: 0;
+  padding: 11px 20px 14px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  font-size: 0.78125rem;
+  line-height: 1.5;
+  color: #B4C3D4;
+  max-width: none;
+}
+
+@media (max-width: 860px) {
+  .film-preview-section {
+    padding: 48px 0;
+  }
+
+  .film-preview-grid {
+    display: flex;
+    flex-direction: column-reverse;
+    gap: 24px;
+    align-items: stretch;
+  }
+
+  .film-copy-col,
+  .film-stage-frame {
+    width: 100%;
+  }
+
+  .film-headline {
+    margin-top: 10px;
+    max-width: none;
+    font-size: clamp(1.85rem, 7.2vw, 2.45rem);
+  }
+
+  .film-supporting {
+    margin-top: 12px;
+    max-width: none;
+  }
+
+  .film-watch-overlay {
+    padding: 12px 14px;
+  }
+
+  .film-watch-pill {
+    height: 38px;
+    padding: 0 15px;
+    font-size: 0.875rem;
+  }
+
+  .film-preview-toggle {
+    left: 10px;
+    bottom: 10px;
+    width: 36px;
+    height: 36px;
+  }
+
+  .film-modal-head,
+  .film-modal-actions,
+  .film-modal-disclosure {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+
+  .film-modal-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .film-modal-cta-group {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .film-modal-cta-group .btn-primary,
+  .film-modal-cta-group .btn-ghost-light {
+    width: 100%;
+    justify-content: center;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .film-preview-video,
+  .film-watch-pill,
+  .film-preview-toggle,
+  .film-modal-close {
+    transition: none;
+  }
+
+  .film-stage-frame:hover .film-preview-video {
+    transform: none;
+  }
+
+  .film-watch-overlay:hover .film-watch-pill,
+  .film-watch-overlay:focus-visible .film-watch-pill {
+    transform: none;
   }
 }

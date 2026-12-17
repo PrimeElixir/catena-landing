@@ -152,6 +152,7 @@ export function captureDemoEvent(
 export function trackSiteEvent(
   eventName: string,
   props: Record<string, unknown> = {},
+  options?: { beacon?: boolean },
 ): Record<string, unknown> {
   if (typeof window === "undefined") {
     return { event: eventName, ...props };
@@ -172,7 +173,7 @@ export function trackSiteEvent(
   }
   window.__catenaTelemetry.push(payload);
 
-  captureDemoEvent(eventName, payload);
+  captureDemoEvent(eventName, payload, options);
 
   if (ENABLE_META_PIXEL && typeof window.fbq === "function") {
     window.fbq("trackCustom", eventName, { route: routeTag });

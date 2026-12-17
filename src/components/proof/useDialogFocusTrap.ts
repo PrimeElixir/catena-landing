@@ -64,7 +64,7 @@ export function useDialogFocusTrap(
       document.removeEventListener("keydown", handleKeyDown);
       document.body.style.overflow = prevOverflow;
       if (previousActive && typeof previousActive.focus === "function") {
-        previousActive.focus();
+        previousActive.focus({ preventScroll: true });
       }
     };
   }, [open, dialogRef, onClose, triggerRef]);

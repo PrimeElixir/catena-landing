@@ -2,9 +2,10 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type MouseEvent } from "react";
 import { Arrow } from "@/components/SiteIcons";
 import { CONTACT_EMAIL } from "@/lib/booking";
+import { getFilmEngagementContext } from "@/lib/film";
 import { trackSiteEvent } from "@/lib/posthog";
 
 const PRIMARY_NAV = [
@@ -19,8 +20,8 @@ const PLATFORM_FOOTER_LINKS = [
   { href: "/records-to-demand", label: "Records-to-Demand brief" },
   { href: "/coexistence", label: "Works with your stack" },
   {
-    href: "/demo/catenamonday",
-    label: "3-min walkthrough: Ninety seconds on Monday",
+    href: "/demo/shell-make-time",
+    label: "90-second film: She\u2019ll Make Time",
   },
   { href: "/hiring", label: "Keep five files moving while you hire" },
 ] as const;
@@ -86,6 +87,32 @@ export function SiteHeader() {
   const hiddenForDemo = isBareDemoPath(pathname);
   const drawerOpen = drawerPath === (pathname ?? "__root__");
 
+  const handleNavClick = (
+    event: MouseEvent<HTMLAnchorElement>,
+    href: string,
+    closeMobileDrawer = false,
+  ) => {
+    if (closeMobileDrawer) {
+      setDrawerPath(null);
+    }
+    if (pathname === "/" && href.startsWith("/#")) {
+      const targetId = href.slice(2);
+      const target = document.getElementById(targetId);
+      if (target) {
+        event.preventDefault();
+        const reducedMotion = Boolean(
+          window.matchMedia &&
+            window.matchMedia("(prefers-reduced-motion: reduce)").matches,
+        );
+        window.history.replaceState(null, "", `/#${targetId}`);
+        target.scrollIntoView({
+          behavior: reducedMotion ? "auto" : "smooth",
+          block: "start",
+        });
+      }
+    }
+  };
+
   useEffect(() => {
     if (hiddenForDemo) return;
 
@@ -144,6 +171,7 @@ export function SiteHeader() {
                   <Link
                     href={item.href}
                     aria-current={active ? "page" : undefined}
+                    onClick={(event) => handleNavClick(event, item.href)}
                   >
                     {item.label}
                   </Link>
@@ -161,6 +189,7 @@ export function SiteHeader() {
             onClick={() =>
               trackSiteEvent("walkthrough_cta_clicked", {
                 cta: "nav_walkthrough",
+                ...getFilmEngagementContext(),
               })
             }
           >
@@ -188,17 +217,25 @@ export function SiteHeader() {
         <ul>
           {PRIMARY_NAV.map((item) => (
             <li key={item.href}>
-              <Link href={item.href} onClick={() => setDrawerPath(null)}>
+              <Link
+                href={item.href}
+                onClick={(event) => handleNavClick(event, item.href, true)}
+              >
                 {item.label}
               </Link>
             </li>
           ))}
           <li>
             <Link
-              href="/demo/catenamonday"
-              onClick={() => setDrawerPath(null)}
+              href="/demo/shell-make-time"
+              onClick={() => {
+                setDrawerPath(null);
+                trackSiteEvent("film_nav_clicked", {
+                  source: "mobile_drawer",
+                });
+              }}
             >
-              Watch 3-min walkthrough: Ninety seconds on Monday
+              Watch the 90-second film: She&rsquo;ll Make Time
             </Link>
           </li>
         </ul>
@@ -209,6 +246,7 @@ export function SiteHeader() {
             setDrawerPath(null);
             trackSiteEvent("walkthrough_cta_clicked", {
               cta: "mobile_nav_walkthrough",
+              ...getFilmEngagementContext(),
             });
           }}
         >
