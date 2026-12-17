@@ -285,11 +285,11 @@ test("Redesigned homepage, proof components, and CSS pass legal and anti-overcla
     "How It Works (#bill-to-draft) must retain discreet click-to-play link to Ninety Seconds on Monday",
   );
   assert.ok(
-    homeSrc.indexOf('id="bill-to-draft"') <
+    homeSrc.indexOf("<BillTrailSequence") <
       homeSrc.indexOf("Watch the 3-minute operational walkthrough") &&
       homeSrc.indexOf("Watch the 3-minute operational walkthrough") <
-        homeSrc.indexOf('id="lifecycle-scope"'),
-    "Operational walkthrough link must sit inside the How It Works (#bill-to-draft) section",
+        homeSrc.indexOf('className="lifecycle-band"'),
+    "Operational walkthrough link must sit directly below BillTrailSequence and above the accordions divider",
   );
   const siteSrc = readRepoFile("src/components/Site.tsx");
   assert.equal(

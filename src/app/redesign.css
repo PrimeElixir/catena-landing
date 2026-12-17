@@ -1208,8 +1208,8 @@ body {
 
 /* Native <details name="matter-lane"> Disclosures */
 .lifecycle-band {
-  margin-top: 44px;
-  padding-top: 32px;
+  margin-top: 34px;
+  padding-top: 30px;
   border-top: 1px solid var(--border-obsidian);
 }
 
@@ -1238,26 +1238,53 @@ body {
 }
 
 .operational-walkthrough-row {
-  margin-top: 20px;
+  margin-top: 16px;
 }
 
 .operational-walkthrough-link {
   display: inline-flex;
   align-items: center;
-  font-size: var(--text-sm);
-  font-weight: 500;
-  color: var(--ink-on-dark-muted);
-  text-decoration: underline;
-  text-decoration-color: rgba(173, 189, 204, 0.45);
-  text-underline-offset: 4px;
+  gap: 8px;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: #E2E8F0;
+  text-decoration: none;
+  transition: color 160ms var(--ease-editorial);
+}
+
+.operational-play-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--accent-dark-surface);
   transition:
     color 160ms var(--ease-editorial),
-    text-decoration-color 160ms var(--ease-editorial);
+    transform 160ms var(--ease-editorial);
+}
+
+.operational-play-badge .play-inline-icon {
+  color: currentColor;
+}
+
+.operational-walkthrough-text {
+  text-decoration: underline;
+  text-decoration-color: rgba(129, 140, 248, 0.55);
+  text-underline-offset: 4px;
+  text-decoration-thickness: 1px;
+  transition: text-decoration-color 160ms var(--ease-editorial);
 }
 
 .operational-walkthrough-link:hover {
   color: #FFFFFF;
-  text-decoration-color: rgba(255, 255, 255, 0.85);
+}
+
+.operational-walkthrough-link:hover .operational-play-badge {
+  color: #A5B4FC;
+  transform: translateX(1px);
+}
+
+.operational-walkthrough-link:hover .operational-walkthrough-text {
+  text-decoration-color: #FFFFFF;
 }
 
 #bill-to-draft,

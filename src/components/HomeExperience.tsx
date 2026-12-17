@@ -256,6 +256,27 @@ export function HomeExperience() {
 
             <BillTrailSequence onOpenProof={openProof} />
 
+            <div className="operational-walkthrough-row">
+              <Link
+                className="operational-walkthrough-link"
+                href="/demo/catenamonday"
+                data-cta="how_it_works_operational_walkthrough"
+                onClick={() =>
+                  trackSiteEvent("demo_cta_clicked", {
+                    cta: "how_it_works_operational_walkthrough",
+                    ...getFilmEngagementContext(),
+                  })
+                }
+              >
+                <span className="operational-play-badge" aria-hidden="true">
+                  <PlayTriangleIcon />
+                </span>
+                <span className="operational-walkthrough-text">
+                  Watch the 3-minute operational walkthrough
+                </span>
+              </Link>
+            </div>
+
             {/* Native <details name="matter-lane"> Disclosures (Closed by Default, JS-Off Safe) */}
             <div className="lifecycle-band">
               <div className="lifecycle-bar">
@@ -462,22 +483,6 @@ export function HomeExperience() {
                     </div>
                   </div>
                 </details>
-              </div>
-
-              <div className="operational-walkthrough-row">
-                <Link
-                  className="operational-walkthrough-link"
-                  href="/demo/catenamonday"
-                  data-cta="how_it_works_operational_walkthrough"
-                  onClick={() =>
-                    trackSiteEvent("demo_cta_clicked", {
-                      cta: "how_it_works_operational_walkthrough",
-                      ...getFilmEngagementContext(),
-                    })
-                  }
-                >
-                  Watch the 3-minute operational walkthrough →
-                </Link>
               </div>
             </div>
           </div>
