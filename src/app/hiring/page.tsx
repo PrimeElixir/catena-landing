@@ -98,7 +98,10 @@ export default function HiringPage() {
       <RouteTelemetry route="hiring" />
       <main id="main-content" tabIndex={-1}>
         {/* BAND 1: HIRING DECISION HERO */}
-        <section className="hero-section subpage-hero hiring-hero">
+        <section
+          className="hero-section subpage-hero hiring-hero"
+          data-site-section="hiring-hero"
+        >
           <div className="container">
             <div className="hiring-hero-inner">
               <p className="hero-category">
@@ -148,7 +151,11 @@ export default function HiringPage() {
         </section>
 
         {/* BAND 2: INTERACTIVE FIVE-FILE BOARD + INLINE #2104 NEW-HIRE VIEW */}
-        <section className="band-paper-alt hiring-board-band" id="five-files">
+        <section
+          className="band-paper-alt hiring-board-band"
+          id="five-files"
+          data-site-section="hiring-five-files"
+        >
           <div className="container">
             <div className="subpage-band-head">
               <p className="hiring-section-caption">
@@ -166,7 +173,7 @@ export default function HiringPage() {
         </section>
 
         {/* BAND 3: OWNERSHIP IN THREE SHORT BLOCKS */}
-        <section className="band-paper">
+        <section className="band-paper" data-site-section="hiring-ownership">
           <div className="container">
             <div className="subpage-band-head">
               <h2>Who handles what while you hire?</h2>
@@ -211,7 +218,11 @@ export default function HiringPage() {
         </section>
 
         {/* BAND 4: DELIVERY STAGES & LINK TO FOUNDING PRICING */}
-        <section className="band-paper-alt" id="pricing">
+        <section
+          className="band-paper-alt"
+          id="pricing"
+          data-site-section="hiring-delivery-stages"
+        >
           <div className="container">
             <div className="subpage-band-head">
               <h2>Five matters. Fixed fee per matter.</h2>
@@ -277,7 +288,11 @@ export default function HiringPage() {
         </section>
 
         {/* BAND 5: HIRING-SPECIFIC FAQS */}
-        <section className="band-paper" id="hiring-faq">
+        <section
+          className="band-paper"
+          id="hiring-faq"
+          data-site-section="hiring-faq"
+        >
           <div className="container faq-layout">
             <div className="faq-intro">
               <h2>Questions hiring firms ask.</h2>
@@ -310,7 +325,7 @@ export default function HiringPage() {
         </section>
 
         {/* BAND 6: HIRING-SPECIFIC CLOSING CTA */}
-        <section className="band-obsidian">
+        <section className="band-obsidian" data-site-section="hiring-closing">
           <div className="container">
             <div className="subpage-band-head is-dark">
               <h2>Which five files would you like help with while you hire?</h2>

@@ -250,7 +250,10 @@ export function ConversationDesk() {
   };
 
   const formColumn = (
-    <div className="panel-surface panel-form-col">
+    <div
+      className="panel-surface panel-form-col"
+      data-site-section="conversation-inquiry-form"
+    >
       {currentIntent === "sample" ? (
         <>
           <SampleRequestForm
@@ -452,7 +455,10 @@ export function ConversationDesk() {
   );
 
   const scheduleColumn = (
-    <div className="panel-surface panel-schedule-col">
+    <div
+      className="panel-surface panel-schedule-col"
+      data-site-section="conversation-schedule"
+    >
       <h3>
         {cfg.formFirst
           ? "Optional: schedule a 15-minute walkthrough"
@@ -543,7 +549,7 @@ export function ConversationDesk() {
   return (
     <section className="hero-section subpage-hero">
       <div className="container">
-        <div className="subpage-hero-top">
+        <div className="subpage-hero-top" data-site-section="conversation-intro">
           <p className="hero-category">
             Direct founder conversation · {COMMERCIAL.contractingParty}
           </p>

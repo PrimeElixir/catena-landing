@@ -1,0 +1,958 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import path from "node:path";
+import test from "node:test";
+import { fileURLToPath } from "node:url";
+import {
+  COMMERCIAL_PAGE_VERSION,
+  COMMERCIAL_ROUTES,
+  getCommercialRouteMetadata,
+} from "../src/data/commercial-telemetry.ts";
+import { GUIDE_1_META } from "../src/data/guide-demand-readiness.ts";
+import {
+  createGuideViewId,
+  createSiteViewId,
+  SitePageTracker,
+} from "../src/lib/guide-telemetry.ts";
+import {
+  clearGuideContext,
+  clearSiteContext,
+  getActiveGuideContext,
+  getActiveSiteContext,
+  initSitePostHog,
+  isPostHogOnlyEvent,
+  isProductionTelemetryHost,
+  setGuideContext,
+  setSiteContext,
+  trackSiteEvent,
+} from "../src/lib/posthog.ts";
+import { measureCommercialViewport } from "../src/lib/site-telemetry.ts";
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+
+function readRepoFile(relPath) {
+  return readFileSync(path.join(ROOT, relPath), "utf8");
+}
+
+function createMockBus(context) {
+  const events = [];
+  const emit = (eventName, props = {}, options) => {
+    events.push({
+      event: eventName,
+      props: { ...context, ...props },
+      beacon: Boolean(options?.beacon),
+    });
+  };
+  return { events, emit };
+}
+
+test("commercial telemetry registry matches every instrumented commercial and demo route and keeps Guides and counsel drafts separate", () => {
+  const routeSourceMap = {
+    home: [
+      "src/app/page.tsx",
+      "src/components/HomeExperience.tsx",
+      "src/components/FilmPreviewSection.tsx",
+    ],
+    "records-to-demand": ["src/app/records-to-demand/page.tsx"],
+    "founding-cohort": ["src/app/founding-firms/page.tsx"],
+    coexistence: ["src/app/coexistence/page.tsx"],
+    security: ["src/app/security/page.tsx"],
+    conversation: [
+      "src/app/conversation/page.tsx",
+      "src/components/ConversationDesk.tsx",
+    ],
+    hiring: ["src/app/hiring/page.tsx"],
+    privacy: ["src/app/privacy/page.tsx"],
+    "demo-shell-make-time": [
+      "src/lib/demos.tsx",
+      "src/components/BareDemoPlayer.tsx",
+    ],
+    "demo-catenamonday": [
+      "src/lib/demos.tsx",
+      "src/components/BareDemoPlayer.tsx",
+    ],
+  };
+
+  for (const [route, files] of Object.entries(routeSourceMap)) {
+    const meta = getCommercialRouteMetadata(route);
+    assert.ok(meta, `Missing commercial metadata for route ${route}`);
+    assert.equal(meta.trackEngagement, true);
+    assert.equal(meta.pageVersion, COMMERCIAL_PAGE_VERSION);
+
+    const combinedSrc = files.map(readRepoFile).join("\n");
+    if (!route.startsWith("demo-")) {
+      assert.ok(
+        combinedSrc.includes(`RouteTelemetry route="${route}"`),
+        `${route} must mount <RouteTelemetry route="${route}" />`,
+      );
+    } else {
+      assert.ok(
+        combinedSrc.includes("RouteTelemetry route={`demo-${spec.slug}`}"),
+        "DemoWatchPage must mount RouteTelemetry with demo-${spec.slug}",
+      );
+      assert.ok(
+        combinedSrc.includes('data-playback-separate="true"'),
+        "BareDemoPlayer video must mark data-playback-separate='true'",
+      );
+    }
+
+    assert.ok(
+      meta.sections.length >= 2,
+      `Route ${route} should define at least 2 stable sections`,
+    );
+
+    const seenIds = new Set();
+    for (const sec of meta.sections) {
+      assert.equal(
+        seenIds.has(sec.id),
+        false,
+        `Duplicate section_id ${sec.id} on ${route}`,
+      );
+      seenIds.add(sec.id);
+      assert.ok(
+        combinedSrc.includes(`data-site-section="${sec.id}"`),
+        `Source for ${route} missing data-site-section="${sec.id}"`,
+      );
+    }
+  }
+
+  // Records-to-Demand must explicitly distinguish binder, sample request, examples, and scope
+  const rtdSectionIds = COMMERCIAL_ROUTES["records-to-demand"].sections.map(
+    (s) => s.id,
+  );
+  assert.deepEqual(rtdSectionIds, [
+    "rtd-hero",
+    "rtd-binder",
+    "rtd-sample-request",
+    "rtd-supporting-examples",
+    "rtd-operating-scope",
+  ]);
+
+  // Guides pages must remain strictly excluded from commercial RouteTelemetry
+  for (const guideFile of [
+    "src/app/guides/page.tsx",
+    "src/app/guides/personal-injury-demand-letter-checklist/page.tsx",
+  ]) {
+    const src = readRepoFile(guideFile);
+    assert.equal(src.includes("<RouteTelemetry"), false);
+    assert.equal(src.includes("data-site-section"), false);
+  }
+
+  // Counsel-gated drafts stay gated, noindex, and engagement-disabled
+  for (const route of ["vs-evenup", "vs-finch"]) {
+    const meta = getCommercialRouteMetadata(route);
+    assert.ok(meta);
+    assert.equal(meta.surface, "counsel_draft");
+    assert.equal(meta.trackEngagement, false);
+    const pageSrc = readRepoFile(`src/app/${route}/page.tsx`);
+    assert.ok(pageSrc.includes("robots: { index: false, follow: false }"));
+    assert.ok(pageSrc.includes("notFound()"));
+  }
+});
+
+test("normal scroll emits 25/50/75/100 once each, qualifies 2s visible sections, and deduplicates repeat scrolling", () => {
+  const sectionIds = COMMERCIAL_ROUTES.home.sections.map((s) => s.id);
+  const ctx = {
+    route: "home",
+    page_version: "v1",
+    site_view_id: createSiteViewId(),
+  };
+  const { events, emit } = createMockBus(ctx);
+  const t0 = 1_000_000;
+
+  const tracker = new SitePageTracker({
+    sectionIds,
+    emit,
+    initialNowMs: t0,
+  });
+
+  let now = t0;
+  for (let y = 0; y <= 6500; y += 500) {
+    now += 800;
+    const idx = Math.min(
+      sectionIds.length - 1,
+      Math.floor((y / 6500) * sectionIds.length),
+    );
+    tracker.observeViewport(
+      {
+        scrollY: y,
+        viewportHeight: 900,
+        articleTop: 72 - y,
+        articleHeight: 7200,
+        visibleSections: [
+          { id: sectionIds[idx], visiblePx: 520, visibleRatio: 0.7 },
+        ],
+      },
+      now,
+      { isScrollEvent: y > 0 },
+    );
+    now += 2100;
+    tracker.tick(now);
+  }
+
+  // Repeat scrolling back up and down must not duplicate section or depth events
+  for (const y of [3200, 1000, 5000, 6400]) {
+    now += 600;
+    tracker.observeViewport(
+      {
+        scrollY: y,
+        viewportHeight: 900,
+        articleTop: 72 - y,
+        articleHeight: 7200,
+        visibleSections: [
+          { id: "home-roles", visiblePx: 500, visibleRatio: 0.65 },
+        ],
+      },
+      now,
+      { isScrollEvent: true },
+    );
+    now += 2200;
+    tracker.tick(now);
+  }
+
+  tracker.emitExitSummary(now + 400, { endReason: "route_change" });
+
+  assert.deepEqual(
+    events
+      .filter((e) => e.event === "site_scroll_depth")
+      .map((e) => e.props.percent),
+    [25, 50, 75, 100],
+  );
+
+  const viewedSections = events
+    .filter((e) => e.event === "site_section_viewed")
+    .map((e) => e.props.section_id);
+  assert.equal(new Set(viewedSections).size, viewedSections.length);
+  assert.ok(viewedSections.includes("home-hero"));
+  assert.ok(viewedSections.includes("home-closing"));
+
+  const summaries = events.filter((e) => e.event === "site_read_summary");
+  assert.equal(summaries.length, 1);
+  assert.equal(summaries[0].props.max_percent, 100);
+  assert.equal(summaries[0].props.end_reason, "route_change");
+  assert.equal(summaries[0].props.last_section, "home-closing");
+  assert.ok(Number(summaries[0].props.active_seconds) > 25);
+});
+
+test("quick pass (<2s) does not emit site_section_viewed and anchor jump does not credit skipped content", () => {
+  const sectionIds = COMMERCIAL_ROUTES["records-to-demand"].sections.map(
+    (s) => s.id,
+  );
+  const { events, emit } = createMockBus({
+    route: "records-to-demand",
+    page_version: "v1",
+    site_view_id: createSiteViewId(),
+  });
+  const t0 = 2_000_000;
+
+  const tracker = new SitePageTracker({
+    sectionIds,
+    emit,
+    initialNowMs: t0,
+  });
+
+  // Quick pass over rtd-hero (<2s) then anchor jump straight to #request-sample-pdf
+  tracker.observeViewport(
+    {
+      scrollY: 0,
+      viewportHeight: 900,
+      articleTop: 72,
+      articleHeight: 6000,
+      visibleSections: [{ id: "rtd-hero", visiblePx: 300, visibleRatio: 0.8 }],
+    },
+    t0,
+    { isScrollEvent: false },
+  );
+
+  tracker.tick(t0 + 900);
+  tracker.notifyAnchorJump(t0 + 1000);
+  tracker.observeViewport(
+    {
+      scrollY: 3400,
+      viewportHeight: 900,
+      articleTop: 72 - 3400,
+      articleHeight: 6000,
+      visibleSections: [
+        { id: "rtd-sample-request", visiblePx: 620, visibleRatio: 0.8 },
+      ],
+    },
+    t0 + 1150,
+    { isScrollEvent: true },
+  );
+
+  // Dwell 2.2s on rtd-sample-request
+  tracker.tick(t0 + 3400);
+  tracker.emitExitSummary(t0 + 3600, { endReason: "pagehide", beacon: true });
+
+  assert.equal(
+    events.filter((e) => e.event === "site_scroll_depth").length,
+    0,
+    "Anchor jump must never credit skipped scroll depth milestones",
+  );
+  assert.deepEqual(
+    events
+      .filter((e) => e.event === "site_section_viewed")
+      .map((e) => e.props.section_id),
+    ["rtd-sample-request"],
+  );
+
+  const summary = events.find((e) => e.event === "site_read_summary");
+  assert.ok(summary);
+  assert.equal(summary.beacon, true);
+  assert.equal(summary.props.end_reason, "pagehide");
+  assert.equal(summary.props.last_section, "rtd-sample-request");
+  assert.equal(summary.props.max_percent, 0);
+});
+
+test("hidden tab, blur, and 30s idle pause active_seconds without emitting premature exit summary and resume cleanly", () => {
+  const sectionIds = COMMERCIAL_ROUTES.security.sections.map((s) => s.id);
+  const { events, emit } = createMockBus({
+    route: "security",
+    page_version: "v1",
+    site_view_id: createSiteViewId(),
+  });
+  const t0 = 3_000_000;
+
+  const tracker = new SitePageTracker({
+    sectionIds,
+    emit,
+    initialNowMs: t0,
+  });
+
+  tracker.observeViewport(
+    {
+      scrollY: 0,
+      viewportHeight: 900,
+      articleTop: 72,
+      articleHeight: 4000,
+      visibleSections: [
+        { id: "security-gates", visiblePx: 420, visibleRatio: 0.75 },
+      ],
+    },
+    t0,
+    { isScrollEvent: false },
+  );
+
+  // Switch tab at 1.2s (cancels <2s dwell, pauses clock, must NOT emit read summary)
+  tracker.setVisibility(false, t0 + 1200);
+  tracker.tick(t0 + 40_000);
+  assert.equal(
+    events.filter((e) => e.event === "site_read_summary").length,
+    0,
+  );
+  assert.equal(
+    events.filter((e) => e.event === "site_section_viewed").length,
+    0,
+  );
+
+  // Return to tab, then blur at 1.0s (still <2s continuous dwell)
+  tracker.setVisibility(true, t0 + 40_000);
+  tracker.setFocus(false, t0 + 41_000);
+  tracker.tick(t0 + 60_000);
+  assert.equal(
+    events.filter((e) => e.event === "site_section_viewed").length,
+    0,
+  );
+
+  // Refocus and dwell 2.5s -> section qualifies
+  tracker.setFocus(true, t0 + 60_000);
+  tracker.tick(t0 + 62_500);
+  assert.deepEqual(
+    events
+      .filter((e) => e.event === "site_section_viewed")
+      .map((e) => e.props.section_id),
+    ["security-gates"],
+  );
+
+  // Leave idle for 50s -> clock caps at +30s from last activity (t0 + 60_000)
+  tracker.tick(t0 + 110_000);
+  // Resume on genuine activity for 3 more seconds
+  tracker.recordActivity(t0 + 110_000);
+  tracker.emitExitSummary(t0 + 113_000, { endReason: "pagehide", beacon: true });
+
+  // Active time: 1.2s + 1.0s + 30.0s + 3.0s = 35.2s -> 35s
+  const summary = events.find((e) => e.event === "site_read_summary");
+  assert.ok(summary);
+  assert.equal(summary.props.active_seconds, 35);
+  assert.equal(summary.props.last_section, "security-gates");
+  assert.equal(summary.props.end_reason, "pagehide");
+});
+
+test("short scrollable pages reach 100%, non-scrollable viewports emit zero artificial scroll depth, and dynamic height shifts do not falsely credit skipped depth", () => {
+  // 1. Short scrollable page (e.g. /conversation on 900px screen, main height 1250px)
+  const shortBus = createMockBus({ route: "conversation", page_version: "v1" });
+  const t0 = 4_000_000;
+  const shortTracker = new SitePageTracker({
+    sectionIds: COMMERCIAL_ROUTES.conversation.sections.map((s) => s.id),
+    emit: shortBus.emit,
+    initialNowMs: t0,
+  });
+
+  shortTracker.observeViewport(
+    {
+      scrollY: 0,
+      viewportHeight: 900,
+      articleTop: 72,
+      articleHeight: 1250,
+      visibleSections: [
+        { id: "conversation-intro", visiblePx: 260, visibleRatio: 0.9 },
+      ],
+    },
+    t0,
+    { isScrollEvent: false },
+  );
+  assert.equal(
+    shortBus.events.filter((e) => e.event === "site_scroll_depth").length,
+    0,
+  );
+
+  // Organic scroll to bottom
+  shortTracker.observeViewport(
+    {
+      scrollY: 422,
+      viewportHeight: 900,
+      articleTop: -350,
+      articleHeight: 1250,
+      visibleSections: [
+        { id: "conversation-schedule", visiblePx: 500, visibleRatio: 0.8 },
+        { id: "conversation-inquiry-form", visiblePx: 500, visibleRatio: 0.8 },
+      ],
+    },
+    t0 + 1200,
+    { isScrollEvent: true },
+  );
+  assert.deepEqual(
+    shortBus.events
+      .filter((e) => e.event === "site_scroll_depth")
+      .map((e) => e.props.percent),
+    [25, 50, 75, 100],
+  );
+
+  // 2. Non-scrollable viewport (e.g. desktop bare demo theater 840px in 900px viewport)
+  const demoBus = createMockBus({
+    route: "demo-catenamonday",
+    page_version: "v1",
+  });
+  const demoTracker = new SitePageTracker({
+    sectionIds: COMMERCIAL_ROUTES["demo-catenamonday"].sections.map((s) => s.id),
+    emit: demoBus.emit,
+    initialNowMs: t0,
+  });
+
+  demoTracker.observeViewport(
+    {
+      scrollY: 0,
+      viewportHeight: 900,
+      articleTop: 0,
+      articleHeight: 840,
+      visibleSections: [
+        { id: "demo-intro", visiblePx: 92, visibleRatio: 1 },
+        { id: "demo-context-cta", visiblePx: 110, visibleRatio: 1 },
+      ],
+    },
+    t0,
+    { isScrollEvent: false },
+  );
+  demoTracker.tick(t0 + 2200);
+  demoTracker.emitExitSummary(t0 + 3000, { endReason: "route_change" });
+
+  assert.equal(
+    demoBus.events.filter((e) => e.event === "site_scroll_depth").length,
+    0,
+  );
+  assert.deepEqual(
+    demoBus.events
+      .filter((e) => e.event === "site_section_viewed")
+      .map((e) => e.props.section_id),
+    ["demo-intro", "demo-context-cta"],
+  );
+  assert.equal(
+    demoBus.events.find((e) => e.event === "site_read_summary")?.props
+      .max_percent,
+    0,
+  );
+
+  // 3. Dynamic layout shift (e.g. switching binder tab shrinks height from 5000px to 2600px)
+  const shiftBus = createMockBus({
+    route: "records-to-demand",
+    page_version: "v1",
+  });
+  const shiftTracker = new SitePageTracker({
+    sectionIds: COMMERCIAL_ROUTES["records-to-demand"].sections.map((s) => s.id),
+    emit: shiftBus.emit,
+    initialNowMs: t0,
+  });
+
+  shiftTracker.observeViewport(
+    {
+      scrollY: 0,
+      viewportHeight: 900,
+      articleTop: 72,
+      articleHeight: 5000,
+      visibleSections: [{ id: "rtd-hero", visiblePx: 300, visibleRatio: 0.9 }],
+    },
+    t0,
+    { isScrollEvent: false },
+  );
+  // Small organic scroll near top
+  shiftTracker.observeViewport(
+    {
+      scrollY: 300,
+      viewportHeight: 900,
+      articleTop: -228,
+      articleHeight: 5000,
+      visibleSections: [{ id: "rtd-binder", visiblePx: 500, visibleRatio: 0.3 }],
+    },
+    t0 + 800,
+    { isScrollEvent: true },
+  );
+  // Tab switch shrinks main height dynamically without scrolling
+  shiftTracker.observeViewport(
+    {
+      scrollY: 300,
+      viewportHeight: 900,
+      articleTop: -228,
+      articleHeight: 2600,
+      visibleSections: [{ id: "rtd-binder", visiblePx: 500, visibleRatio: 0.6 }],
+    },
+    t0 + 1400,
+    { isScrollEvent: false },
+  );
+  assert.equal(
+    shiftBus.events
+      .filter((e) => e.event === "site_scroll_depth")
+      .some((e) => Number(e.props.percent) >= 50),
+    false,
+    "Dynamic layout shrink without scrolling must not credit 50/75/100 depth",
+  );
+});
+
+test("demo video playback time stays strictly separate from site_read_summary active_seconds", () => {
+  const { events, emit } = createMockBus({
+    route: "demo-shell-make-time",
+    page_version: "v1",
+    site_view_id: createSiteViewId(),
+  });
+  const t0 = 5_000_000;
+
+  const tracker = new SitePageTracker({
+    sectionIds: COMMERCIAL_ROUTES["demo-shell-make-time"].sections.map(
+      (s) => s.id,
+    ),
+    emit,
+    initialNowMs: t0,
+  });
+
+  tracker.observeViewport(
+    {
+      scrollY: 0,
+      viewportHeight: 900,
+      articleTop: 0,
+      articleHeight: 820,
+      visibleSections: [
+        { id: "demo-intro", visiblePx: 96, visibleRatio: 1 },
+        { id: "demo-context-cta", visiblePx: 115, visibleRatio: 1 },
+      ],
+    },
+    t0,
+    { isScrollEvent: false },
+  );
+
+  // Visitor reads framing for 4 seconds, then plays 90-second video for 60 seconds
+  tracker.tick(t0 + 4000);
+  tracker.setMediaPlaying(true, t0 + 4000);
+  tracker.tick(t0 + 64_000);
+
+  // Video pauses; visitor reads CTA for 3 seconds then clicks walkthrough link
+  tracker.setMediaPlaying(false, t0 + 64_000);
+  tracker.emitExitSummary(t0 + 67_000, { endReason: "route_change" });
+
+  const summary = events.find((e) => e.event === "site_read_summary");
+  assert.ok(summary);
+  assert.equal(
+    summary.props.active_seconds,
+    7,
+    "60s of separate video playback must not be mixed into page active_seconds",
+  );
+  assert.equal(summary.props.end_reason, "route_change");
+});
+
+test("measureCommercialViewport excludes hidden panels, sticky header overlap, and background content behind open modals", () => {
+  const prevWindow = globalThis.window;
+  const prevDocument = globalThis.document;
+  const prevHTMLElement = globalThis.HTMLElement;
+
+  class MockHTMLElement {
+    constructor(opts = {}) {
+      this.hidden = Boolean(opts.hidden);
+      this.attrs = opts.attrs ?? {};
+      this.rect = opts.rect ?? { top: 0, bottom: 0, width: 0, height: 0 };
+      this.style = opts.style ?? {
+        display: "block",
+        visibility: "visible",
+        opacity: "1",
+      };
+      this.inHiddenAncestor = Boolean(opts.inHiddenAncestor);
+      this.inStickyNav = Boolean(opts.inStickyNav);
+    }
+    getAttribute(name) {
+      return this.attrs[name] ?? null;
+    }
+    closest(selector) {
+      if (selector.includes("[hidden]") && this.inHiddenAncestor) return this;
+      if (selector.includes("#site-header") && this.inStickyNav) return this;
+      return null;
+    }
+    getBoundingClientRect() {
+      return this.rect;
+    }
+  }
+
+  let modalOpen = false;
+  const headerEl = new MockHTMLElement({
+    rect: { top: 0, bottom: 72, width: 1440, height: 72 },
+  });
+  const mainEl = new MockHTMLElement({
+    rect: { top: 72, bottom: 3072, width: 1440, height: 3000 },
+  });
+  const modalEl = new MockHTMLElement({
+    attrs: { "aria-modal": "true" },
+    rect: { top: 0, bottom: 900, width: 1440, height: 900 },
+  });
+
+  const sections = {
+    "visible-sec": new MockHTMLElement({
+      rect: { top: 100, bottom: 500, width: 1200, height: 400 },
+    }),
+    "hidden-attr-sec": new MockHTMLElement({
+      hidden: true,
+      rect: { top: 100, bottom: 500, width: 1200, height: 400 },
+    }),
+    "display-none-sec": new MockHTMLElement({
+      style: { display: "none", visibility: "visible", opacity: "1" },
+      rect: { top: 100, bottom: 500, width: 1200, height: 400 },
+    }),
+    "behind-sticky-header": new MockHTMLElement({
+      rect: { top: 0, bottom: 64, width: 1200, height: 64 },
+    }),
+    "in-sticky-nav": new MockHTMLElement({
+      inStickyNav: true,
+      rect: { top: 100, bottom: 500, width: 1200, height: 400 },
+    }),
+  };
+
+  globalThis.HTMLElement = MockHTMLElement;
+  globalThis.window = {
+    innerHeight: 900,
+    scrollY: 0,
+    getComputedStyle: (el) => el.style,
+  };
+  globalThis.document = {
+    getElementById: (id) => {
+      if (id === "site-header") return headerEl;
+      if (id === "main-content") return mainEl;
+      return null;
+    },
+    querySelector: (selector) => {
+      const m = selector.match(/^\[data-site-section="([^"]+)"\]$/);
+      if (m) return sections[m[1]] ?? null;
+      return null;
+    },
+    querySelectorAll: (selector) => {
+      if (selector === '[aria-modal="true"]') {
+        return modalOpen ? [modalEl] : [];
+      }
+      return [];
+    },
+  };
+
+  try {
+    const measured = measureCommercialViewport(Object.keys(sections));
+    assert.deepEqual(
+      measured.visibleSections.map((s) => s.id),
+      ["visible-sec"],
+    );
+
+    modalOpen = true;
+    const whileModalOpen = measureCommercialViewport(Object.keys(sections));
+    assert.deepEqual(whileModalOpen.visibleSections, []);
+  } finally {
+    globalThis.window = prevWindow;
+    globalThis.document = prevDocument;
+    globalThis.HTMLElement = prevHTMLElement;
+  }
+});
+
+test("end-to-end commercial journeys (RTD->Conversation, RTD early exit, bfcache restore, Commercial->Guide->Commercial) and PostHog-only privacy guards", () => {
+  const store = new Map();
+  const fbqCalls = [];
+  const prevWindow = globalThis.window;
+  const prevDocument = globalThis.document;
+  const prevSessionStorage = globalThis.sessionStorage;
+
+  const mockWindow = {
+    location: {
+      hostname:
+        "catena-landing-git-feat-commercial-site-telemetry-v1-prime-elixir.vercel.app",
+      pathname: "/records-to-demand",
+      search: "?utm_source=linkedin&utm_medium=social",
+    },
+    __catenaTelemetry: [],
+    fbq: (...args) => fbqCalls.push(args),
+  };
+  const mockDocument = { body: { dataset: {} } };
+
+  globalThis.window = mockWindow;
+  globalThis.document = mockDocument;
+  globalThis.sessionStorage = {
+    getItem: (k) => (store.has(k) ? store.get(k) : null),
+    setItem: (k, v) => store.set(k, String(v)),
+  };
+
+  try {
+    // Production host & Meta Pixel guards
+    assert.equal(isProductionTelemetryHost(), false);
+    assert.equal(isPostHogOnlyEvent("site_section_viewed"), true);
+    assert.equal(isPostHogOnlyEvent("site_scroll_depth"), true);
+    assert.equal(isPostHogOnlyEvent("site_read_summary"), true);
+    assert.equal(isPostHogOnlyEvent("guide_section_viewed"), true);
+    assert.equal(isPostHogOnlyEvent("guide_read_summary"), true);
+    assert.equal(isPostHogOnlyEvent("walkthrough_cta_clicked"), false);
+
+    // ------------------------------------------------------------------
+    // JOURNEY 1: /records-to-demand binder -> tab click -> #request-sample-pdf
+    //            -> navigate to /conversation (route_change)
+    // ------------------------------------------------------------------
+    const rtdView1 = createSiteViewId();
+    setSiteContext({ site_view_id: rtdView1, page_version: "v1" });
+    initSitePostHog("records-to-demand", {}, { preserveSiteContext: true });
+
+    const rtdTracker1 = new SitePageTracker({
+      sectionIds: COMMERCIAL_ROUTES["records-to-demand"].sections.map(
+        (s) => s.id,
+      ),
+      emit: (name, props, opts) => trackSiteEvent(name, props, opts),
+      initialNowMs: 10_000,
+    });
+
+    rtdTracker1.observeViewport(
+      {
+        scrollY: 0,
+        viewportHeight: 900,
+        articleTop: 72,
+        articleHeight: 4800,
+        visibleSections: [
+          { id: "rtd-hero", visiblePx: 260, visibleRatio: 0.9 },
+          { id: "rtd-binder", visiblePx: 500, visibleRatio: 0.35 },
+        ],
+      },
+      10_000,
+      { isScrollEvent: false },
+    );
+    rtdTracker1.tick(12_200);
+
+    // Click Specials tab inside binder (separate from section visibility)
+    trackSiteEvent("binder_tab_selected", {
+      tab: "specials",
+      source: "records_to_demand",
+    });
+
+    // Organic scroll down to #request-sample-pdf in realistic viewport increments
+    for (const [y, ts] of [
+      [550, 13_000],
+      [1100, 13_500],
+      [1600, 14_000],
+    ]) {
+      rtdTracker1.observeViewport(
+        {
+          scrollY: y,
+          viewportHeight: 900,
+          articleTop: 72 - y,
+          articleHeight: 4800,
+          visibleSections:
+            y >= 1600
+              ? [{ id: "rtd-sample-request", visiblePx: 580, visibleRatio: 0.75 }]
+              : [{ id: "rtd-binder", visiblePx: 520, visibleRatio: 0.35 }],
+        },
+        ts,
+        { isScrollEvent: true },
+      );
+    }
+    rtdTracker1.tick(16_300);
+
+    // Click walkthrough CTA and navigate to /conversation (without submitting sample form)
+    trackSiteEvent("walkthrough_cta_clicked", { cta: "brief_walkthrough" });
+    rtdTracker1.emitExitSummary(16_800, { endReason: "route_change" });
+    clearSiteContext(rtdView1);
+    assert.equal(getActiveSiteContext(), null);
+
+    // Mount /conversation with fresh site_view_id
+    mockWindow.location.pathname = "/conversation";
+    mockWindow.location.search = "?intent=walkthrough";
+    const convView1 = createSiteViewId();
+    assert.notEqual(convView1, rtdView1);
+    setSiteContext({ site_view_id: convView1, page_version: "v1" });
+    initSitePostHog("conversation", {}, { preserveSiteContext: true });
+    clearSiteContext(convView1);
+
+    // ------------------------------------------------------------------
+    // JOURNEY 2: /records-to-demand binder -> pagehide exit BEFORE #request-sample-pdf
+    //            + bfcache pageshow restore creates fresh site_view_id
+    // ------------------------------------------------------------------
+    mockWindow.location.pathname = "/records-to-demand";
+    mockWindow.location.search = "";
+    const rtdView2 = createSiteViewId();
+    setSiteContext({ site_view_id: rtdView2, page_version: "v1" });
+    initSitePostHog("records-to-demand", {}, { preserveSiteContext: true });
+
+    const rtdTracker2 = new SitePageTracker({
+      sectionIds: COMMERCIAL_ROUTES["records-to-demand"].sections.map(
+        (s) => s.id,
+      ),
+      emit: (name, props, opts) => trackSiteEvent(name, props, opts),
+      initialNowMs: 20_000,
+    });
+    rtdTracker2.observeViewport(
+      {
+        scrollY: 0,
+        viewportHeight: 900,
+        articleTop: 72,
+        articleHeight: 4800,
+        visibleSections: [
+          { id: "rtd-binder", visiblePx: 520, visibleRatio: 0.4 },
+        ],
+      },
+      20_000,
+      { isScrollEvent: false },
+    );
+    rtdTracker2.tick(22_500);
+
+    assert.equal(
+      rtdTracker2.emitExitSummary(23_000, {
+        beacon: true,
+        endReason: "pagehide",
+      }),
+      true,
+    );
+    // Duplicate pagehide/unmount signal must be ignored
+    assert.equal(
+      rtdTracker2.emitExitSummary(23_100, { endReason: "route_change" }),
+      false,
+    );
+
+    // Simulate bfcache restore (pageshow persisted) -> fresh site_view_id
+    const rtdView2Restored = createSiteViewId();
+    assert.notEqual(rtdView2Restored, rtdView2);
+    setSiteContext({ site_view_id: rtdView2Restored, page_version: "v1" });
+    initSitePostHog("records-to-demand", {}, { preserveSiteContext: true });
+    clearSiteContext(rtdView2Restored);
+
+    // ------------------------------------------------------------------
+    // JOURNEY 3: Commercial -> Guide -> Commercial (ZERO cross-leakage)
+    // ------------------------------------------------------------------
+    mockWindow.location.pathname = GUIDE_1_META.href;
+    const guideViewId = createGuideViewId();
+    setGuideContext({
+      guide_surface: "article",
+      guide_id: GUIDE_1_META.slug,
+      guide_version: GUIDE_1_META.version,
+      guide_view_id: guideViewId,
+    });
+    assert.equal(getActiveSiteContext(), null);
+    initSitePostHog(
+      GUIDE_1_META.routeTag,
+      { guide_source: "internal" },
+      { preserveGuideContext: true },
+    );
+    trackSiteEvent("guide_section_viewed", {
+      section_id: "why-demand-preparation-stalls",
+    });
+    clearGuideContext(guideViewId);
+    assert.equal(getActiveGuideContext(), null);
+
+    // Return to /founding-firms (legacy route="founding-cohort")
+    mockWindow.location.pathname = "/founding-firms";
+    const foundingViewId = createSiteViewId();
+    setSiteContext({ site_view_id: foundingViewId, page_version: "v1" });
+    initSitePostHog("founding-cohort", {}, { preserveSiteContext: true });
+    trackSiteEvent("loi_cta_clicked", { cta: "founding_loi" });
+    clearSiteContext(foundingViewId);
+
+    const buf = mockWindow.__catenaTelemetry;
+
+    // Assertions for Journey 1
+    const j1Events = buf.filter((e) => e.site_view_id === rtdView1);
+    assert.equal(
+      j1Events.filter((e) => e.event === "page_viewed").length,
+      1,
+    );
+    assert.deepEqual(
+      j1Events
+        .filter((e) => e.event === "site_section_viewed")
+        .map((e) => e.section_id),
+      ["rtd-hero", "rtd-binder", "rtd-sample-request"],
+    );
+    const j1Tab = j1Events.find((e) => e.event === "binder_tab_selected");
+    assert.ok(j1Tab);
+    assert.equal(j1Tab.page_version, "v1");
+    assert.equal(j1Tab.site_view_id, rtdView1);
+    assert.equal(
+      j1Events.filter((e) => e.event === "sample_deliverable_requested").length,
+      0,
+    );
+    const j1Summary = j1Events.find((e) => e.event === "site_read_summary");
+    assert.ok(j1Summary);
+    assert.equal(j1Summary.end_reason, "route_change");
+    assert.equal(j1Summary.last_section, "rtd-sample-request");
+    assert.ok(Number(j1Summary.max_percent) >= 25);
+
+    // Assertions for Journey 2
+    const j2Events = buf.filter((e) => e.site_view_id === rtdView2);
+    assert.deepEqual(
+      j2Events
+        .filter((e) => e.event === "site_section_viewed")
+        .map((e) => e.section_id),
+      ["rtd-binder"],
+    );
+    const j2Summaries = j2Events.filter((e) => e.event === "site_read_summary");
+    assert.equal(j2Summaries.length, 1);
+    assert.equal(j2Summaries[0].end_reason, "pagehide");
+    assert.equal(j2Summaries[0].last_section, "rtd-binder");
+
+    // Assertions for Guide separation (zero site_view_id or page_version on Guide events)
+    const guideEvents = buf.filter((e) => e.route === GUIDE_1_META.routeTag);
+    assert.equal(guideEvents.length, 2);
+    for (const evt of guideEvents) {
+      assert.equal("site_view_id" in evt, false);
+      assert.equal("page_version" in evt, false);
+      assert.equal(evt.guide_view_id, guideViewId);
+    }
+
+    // Assertions for Founding route continuity & zero guide_* leak
+    const foundingEvents = buf.filter((e) => e.route === "founding-cohort");
+    assert.equal(foundingEvents.length, 2);
+    for (const evt of foundingEvents) {
+      assert.equal(evt.site_view_id, foundingViewId);
+      assert.equal(evt.page_version, "v1");
+      for (const key of Object.keys(evt)) {
+        assert.equal(key.startsWith("guide_"), false);
+      }
+    }
+
+    // Zero Meta Pixel calls ever fired
+    assert.equal(fbqCalls.length, 0);
+
+    // Zero raw URLs or query strings leaked into any event properties
+    for (const evt of buf) {
+      const serialized = JSON.stringify(evt);
+      assert.equal(serialized.includes("?utm_source="), false);
+      assert.equal(serialized.includes("?intent="), false);
+    }
+  } finally {
+    clearGuideContext();
+    clearSiteContext();
+    globalThis.window = prevWindow;
+    globalThis.document = prevDocument;
+    globalThis.sessionStorage = prevSessionStorage;
+  }
+});

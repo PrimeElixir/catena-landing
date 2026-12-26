@@ -529,6 +529,7 @@ export function FilmModal({
             ref={videoRef}
             id="shell-make-time-player"
             className="film-modal-video"
+            data-playback-separate="true"
             src={SHELL_MAKE_TIME_FILM.videoSrc}
             poster={SHELL_MAKE_TIME_FILM.posterSrc}
             controls

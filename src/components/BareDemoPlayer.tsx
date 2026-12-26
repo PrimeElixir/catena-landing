@@ -417,6 +417,7 @@ export function BareDemoPlayer({
         ref={videoRef}
         controls
         preload="metadata"
+        data-playback-separate="true"
         width="1920"
         height="1080"
         poster={posterSrc}

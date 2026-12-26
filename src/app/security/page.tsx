@@ -44,7 +44,10 @@ export default function SecurityPage() {
       />
       <RouteTelemetry route="security" />
       <main id="main-content" tabIndex={-1}>
-        <section className="hero-section subpage-hero">
+        <section
+          className="hero-section subpage-hero"
+          data-site-section="security-gates"
+        >
           <div className="container">
             <div className="subpage-hero-top">
               <p className="hero-category">
@@ -85,7 +88,10 @@ export default function SecurityPage() {
               </p>
             </div>
 
-            <div className="security-matrix-wrap">
+            <div
+              className="security-matrix-wrap"
+              data-site-section="security-controls-matrix"
+            >
               <table
                 className="security-matrix-table"
                 aria-label="Security, data handling, invoicing, and access controls"
@@ -242,7 +248,10 @@ export default function SecurityPage() {
               </table>
             </div>
 
-            <div className="subpage-section-spacer">
+            <div
+              className="subpage-section-spacer"
+              data-site-section="security-engagement-disclosures"
+            >
               <div className="subpage-band-head">
                 <h2>Engagement controls and CMS workflows</h2>
                 <p>
@@ -319,7 +328,10 @@ export default function SecurityPage() {
           </div>
         </section>
 
-        <section className="band-paper">
+        <section
+          className="band-paper"
+          data-site-section="security-attorney-boundary"
+        >
           <div className="container subpage-closing-split">
             <div>
               <h2>Attorney-only legal judgment boundary</h2>

@@ -129,6 +129,7 @@ export function FilmPreviewSection({
       ref={sectionRef}
       className="section-slate film-preview-section"
       id="shell-make-time"
+      data-site-section="home-film-preview"
       aria-labelledby="film-section-heading"
     >
       <div className="container film-preview-grid">

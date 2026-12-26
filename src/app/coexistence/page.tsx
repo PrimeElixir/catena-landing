@@ -50,7 +50,10 @@ export default function CoexistencePage() {
       <RouteTelemetry route="coexistence" />
       <main id="main-content" tabIndex={-1}>
         {/* Band 1: Stack Coexistence & Optional Firm-Vendor Mode */}
-        <section className="hero-section subpage-hero">
+        <section
+          className="hero-section subpage-hero"
+          data-site-section="coexistence-stack"
+        >
           <div className="container subpage-hero-grid">
             <div className="hero-left">
               <p className="hero-category">
@@ -120,7 +123,10 @@ export default function CoexistencePage() {
         </section>
 
         {/* Band 2: Dedicated Client Relationship & Check-In Walkthrough */}
-        <section className="band-paper-alt">
+        <section
+          className="band-paper-alt"
+          data-site-section="coexistence-client-checkins"
+        >
           <div className="container">
             <div className="subpage-band-head">
               <p className="hero-category">
