@@ -64,12 +64,24 @@ export function getAttribution(): Record<string, string> {
   return merged;
 }
 
+const PRODUCTION_TELEMETRY_HOSTS = new Set([
+  "www.catenaos.com",
+  "catenaos.com",
+]);
+
+export function isProductionTelemetryHost(): boolean {
+  if (typeof window === "undefined") return false;
+  return PRODUCTION_TELEMETRY_HOSTS.has(window.location.hostname.toLowerCase());
+}
+
 /**
  * Lazily initialize PostHog on the client through the first-party `/ingest` proxy.
- * Safely returns false when `NEXT_PUBLIC_POSTHOG_KEY` is unset or on the server.
+ * Safely returns false when `NEXT_PUBLIC_POSTHOG_KEY` is unset, on preview/local hosts,
+ * or on the server (preventing preview traffic from polluting production analytics).
  */
 export function initDemoPostHog(recipientTag?: string): boolean {
   if (typeof window === "undefined") return false;
+  if (!isProductionTelemetryHost()) return false;
   const key = process.env.NEXT_PUBLIC_POSTHOG_KEY?.trim();
   if (!key) return false;
 

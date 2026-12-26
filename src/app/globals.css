@@ -308,7 +308,7 @@ textarea {
 .nav-links {
   display: flex;
   align-items: center;
-  gap: clamp(1rem, 1.8vw, 1.5rem);
+  gap: clamp(0.85rem, 1.45vw, 1.4rem);
   list-style: none;
   margin: 0;
   padding: 0;
@@ -1985,6 +1985,51 @@ p {
   color: var(--ink-primary);
   padding: 0.75rem var(--gutter);
   font-size: var(--text-sm);
+}
+
+/* Preview Contextual Guide Bridge on /records-to-demand */
+.rtd-guide-bridge {
+  margin-top: 1.75rem;
+  padding: 1.15rem 1.35rem;
+  background-color: var(--bg-paper-alt);
+  border: 1px solid var(--border-strong);
+  border-radius: 10px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.85rem 1.5rem;
+}
+
+.rtd-guide-bridge-copy {
+  max-width: 62ch;
+}
+
+.rtd-guide-bridge-kicker {
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--accent);
+  margin: 0 0 0.25rem;
+}
+
+.rtd-guide-bridge-copy p {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--ink-muted);
+}
+
+.rtd-guide-bridge-copy strong {
+  color: var(--ink-primary);
+}
+
+.rtd-guide-bridge-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.1rem;
+  flex-shrink: 0;
 }
 
 /* Responsive Breakpoints (390px mobile verified) */

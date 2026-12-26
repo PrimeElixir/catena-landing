@@ -12,12 +12,14 @@ const PRIMARY_NAV = [
   { href: "/#bill-to-draft", label: "How it works" },
   { href: "/#roles", label: "By role" },
   { href: "/records-to-demand", label: "Records-to-Demand" },
+  { href: "/guides", label: "Guides" },
   { href: "/security", label: "Security & Governance" },
   { href: "/founding-firms", label: "Founding Program" },
 ] as const;
 
 const PLATFORM_FOOTER_LINKS = [
   { href: "/records-to-demand", label: "Records-to-Demand brief" },
+  { href: "/guides", label: "Pre-Litigation Guides" },
   { href: "/coexistence", label: "Works with your stack" },
   {
     href: "/demo/shell-make-time",
@@ -165,7 +167,10 @@ export function SiteHeader() {
         <nav aria-label="Primary navigation">
           <ul className="nav-links">
             {PRIMARY_NAV.map((item) => {
-              const active = pathname === item.href;
+              const active =
+                pathname === item.href ||
+                (item.href === "/guides" &&
+                  Boolean(pathname?.startsWith("/guides/")));
               return (
                 <li key={item.href}>
                   <Link
@@ -215,16 +220,23 @@ export function SiteHeader() {
         hidden={!drawerOpen}
       >
         <ul>
-          {PRIMARY_NAV.map((item) => (
-            <li key={item.href}>
-              <Link
-                href={item.href}
-                onClick={(event) => handleNavClick(event, item.href, true)}
-              >
-                {item.label}
-              </Link>
-            </li>
-          ))}
+          {PRIMARY_NAV.map((item) => {
+            const active =
+              pathname === item.href ||
+              (item.href === "/guides" &&
+                Boolean(pathname?.startsWith("/guides/")));
+            return (
+              <li key={item.href}>
+                <Link
+                  href={item.href}
+                  aria-current={active ? "page" : undefined}
+                  onClick={(event) => handleNavClick(event, item.href, true)}
+                >
+                  {item.label}
+                </Link>
+              </li>
+            );
+          })}
           <li>
             <Link
               href="/demo/shell-make-time"

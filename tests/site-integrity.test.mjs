@@ -1134,3 +1134,131 @@ test("Matter #2048 Lindenwood ED supervisor escalation matches Guide 1 r7 July 2
   assert.equal(MATTER_2048_TOTALS.verified, "$9,640.00");
   assert.equal(MATTER_2048_AUGUST_28_BRIDGE.verifiedFinal, "$13,060.00");
 });
+
+test("Pre-Litigation Guides (/guides) and Guide 1 r7 preview meet editorial, numerical, SEO, and safety checks", () => {
+  const guidesIndexSrc = readRepoFile("src/app/guides/page.tsx");
+  const guide1Src = readRepoFile(
+    "src/app/guides/personal-injury-demand-letter-checklist/page.tsx",
+  );
+  const guide1DataSrc = readRepoFile("src/data/guide-demand-readiness.ts");
+  const siteSrc = readRepoFile("src/components/Site.tsx");
+  const rtdSrc = readRepoFile("src/app/records-to-demand/page.tsx");
+  const posthogSrc = readRepoFile("src/lib/posthog.ts");
+
+  // 1. Navigation & sitemap preview isolation
+  assert.ok(
+    siteSrc.includes('{ href: "/guides", label: "Guides" }'),
+    "PRIMARY_NAV must include Guides link for desktop and mobile nav",
+  );
+  const sitemapUrls = sitemap().map((e) => e.url);
+  assert.equal(
+    sitemapUrls.some((u) => u.includes("/guides")),
+    false,
+    "Preview guides routes must remain excluded from sitemap.xml until release approval",
+  );
+
+  // 2. /guides index checks
+  assert.ok(guidesIndexSrc.includes("Pre-Litigation Guides"));
+  assert.ok(
+    guidesIndexSrc.includes(
+      "Practical guides for personal injury teams managing cases from",
+    ),
+  );
+  assert.ok(guidesIndexSrc.includes("Read the guide"));
+  assert.equal(
+    /coming soon|sign up|subscribe|waitlist/i.test(guidesIndexSrc),
+    false,
+    "/guides must have no placeholders or sign-up gate",
+  );
+
+  // 3. Guide 1 r7 SEO, metadata, structured data, and zero invented publication date
+  assert.ok(
+    guide1DataSrc.includes(
+      "Demand Letter Readiness — A Five-File Audit for Personal Injury Firms",
+    ),
+  );
+  assert.ok(
+    guide1DataSrc.includes(
+      "Demand Letter Readiness Checklist for Personal Injury Firms",
+    ),
+  );
+  assert.ok(
+    guide1DataSrc.includes(
+      "Audit five files for missing medical records, unsupported charges and late follow-ups. Decide what can go to counsel and who owns the next check.",
+    ),
+  );
+  assert.equal(
+    /datePublished|dateModified/i.test(guide1Src),
+    false,
+    "Guide 1 preview must not invent a publication date",
+  );
+
+  // 4. Exclude internal Notion review labels and links from reader layout
+  const combinedGuide = `${guidesIndexSrc}\n${guide1Src}\n${guide1DataSrc}`;
+  assert.equal(
+    /Private draft|For review only|app\.notion\.com|notion\.so/i.test(
+      combinedGuide,
+    ),
+    false,
+    "Reader layout must exclude internal Notion review markings and links",
+  );
+
+  // 5. All five sections, tools, CMS sources, and Matter #2048 / File B figures
+  const requiredFragments = [
+    "1. Why demand preparation stalls",
+    "2. Audit your last five files",
+    "3. Make two decisions at the handoff",
+    "4. How one draft moved forward with two open requests",
+    "5. Give your team a checklist they can use",
+    'id="scorecard"',
+    'id="staff-checklist"',
+    "Monday, July 21",
+    "Hospital · 7 contacts",
+    "Therapy · 3 follow-ups",
+    "$2,715 billed",
+    "$75 missed-visit fee",
+    "$220 held",
+    "$2,420 verified",
+    "$9,640",
+    "$3,420",
+    "$13,060",
+    "$1,315",
+    "Included once in the $4,200",
+    "$680",
+    "cms.gov/initiatives/your-patient-rights/medical-bill-rights/get-help/guides-resources/read-explanation-benefits",
+    "cms.gov/medicare/coordination-benefits-recovery/attorney-services/conditional-payment-information",
+    'href="/records-to-demand"',
+    "#BV-07",
+    'href="/conversation?intent=walkthrough"',
+    'href="/coexistence"',
+    'href="/guides"',
+  ];
+  for (const frag of requiredFragments) {
+    assert.ok(
+      combinedGuide.includes(frag),
+      `Guide 1 preview missing required fragment: ${frag}`,
+    );
+  }
+  assert.equal(
+    /07\/29|July 29/i.test(combinedGuide),
+    false,
+    "Guide 1 must not contain superseded July 29 date",
+  );
+
+  // 6. Contextual backlink from /records-to-demand (preview) without touching PDF form
+  assert.ok(
+    rtdSrc.includes('href="/guides/personal-injury-demand-letter-checklist"'),
+    "/records-to-demand must include contextual backlink to Guide 1 in preview",
+  );
+  assert.ok(
+    rtdSrc.includes('id="request-sample-pdf"'),
+    "/records-to-demand must preserve #request-sample-pdf section untouched",
+  );
+
+  // 7. PostHog preview host suppression
+  assert.ok(
+    posthogSrc.includes("isProductionTelemetryHost") &&
+      posthogSrc.includes("www.catenaos.com"),
+    "PostHog init must gate live ingestion to production hosts so previews never pollute analytics",
+  );
+});
