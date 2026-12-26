@@ -605,6 +605,13 @@ export default function DemandLetterReadinessGuidePage() {
                     the demand letter for counsel.
                   </p>
                   <p>
+                    In this example, &ldquo;verified&rdquo; means the reviewer
+                    matched a bill line to a signed record under the
+                    firm&rsquo;s policy. That check alone doesn&rsquo;t
+                    establish medical necessity, what the client owes or what
+                    can be recovered.
+                  </p>
+                  <p>
                     <strong>This firm&rsquo;s follow-up rules</strong>
                   </p>
                   <p>
@@ -770,7 +777,9 @@ export default function DemandLetterReadinessGuidePage() {
 
                 <p>
                   Counsel still had to set the demand amount, complete the terms
-                  and decide on release.
+                  and decide on release. Deciding whether to send a demand
+                  letter stays separate from the client&rsquo;s decision on
+                  settlement.
                 </p>
                 </div>
 
@@ -781,8 +790,8 @@ export default function DemandLetterReadinessGuidePage() {
                 <p>
                   The scorecard for #2048 covers the August 10 handoff and
                   follow-ups through August 28. File B is a separate fictional
-                  example. Use the same checks whether your firm or a vendor
-                  handles retrieval.
+                  example from June 2025. Use the same checks whether your firm
+                  or a vendor handles retrieval.
                 </p>
 
                 <div className="guide-table-wrap is-stacked">

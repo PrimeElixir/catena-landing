@@ -1316,4 +1316,17 @@ test("Pre-Litigation Guides (/guides) and Guide 1 r7 preview meet editorial, num
       posthogSrc.includes("clearGuideContext"),
     "Guides index and article must use shared reusable telemetry with route-exit context cleanup",
   );
+
+  // 11. Priya's two pre-release editorial clarifications
+  assert.ok(
+    guide1Src.includes("File B is a separate fictional") &&
+      guide1Src.includes("example from June 2025."),
+    "Comparison must identify File B as a separate fictional example from June 2025",
+  );
+  assert.ok(
+    guide1Src.includes("In this example, &ldquo;verified&rdquo; means the reviewer") &&
+      guide1Src.includes("establish medical necessity, what the client owes or what") &&
+      guide1Src.includes("separate from the client&rsquo;s decision on"),
+    "Worked example must define 'verified' and keep sending the letter separate from the client's settlement decision",
+  );
 });
