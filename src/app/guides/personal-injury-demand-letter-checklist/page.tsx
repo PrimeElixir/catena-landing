@@ -53,6 +53,8 @@ const articleJsonLd = {
   description: GUIDE_1_META.description,
   url: `${SITE_ORIGIN}${GUIDE_1_META.href}`,
   mainEntityOfPage: `${SITE_ORIGIN}${GUIDE_1_META.href}`,
+  datePublished: GUIDE_1_META.publishedDate,
+  dateModified: GUIDE_1_META.publishedDate,
   image: `${SITE_ORIGIN}${SOCIAL_CARD_IMAGE.url}`,
   author: {
     "@type": "Organization",
@@ -130,8 +132,10 @@ export default function DemandLetterReadinessGuidePage() {
               &larr; All Pre-Litigation Guides
             </Link>
             <p className="guide-byline">
-              By Catena · Pre-Litigation Guide · Personal Injury Demand
-              Preparation
+              By Catena · Pre-Litigation Guide ·{" "}
+              <time dateTime={GUIDE_1_META.publishedDate}>
+                {GUIDE_1_META.publishedLabel}
+              </time>
             </p>
             <h1>
               Demand Letter Readiness &mdash; A{" "}

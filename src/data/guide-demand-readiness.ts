@@ -4,6 +4,8 @@ export interface GuideIndexEntry {
   slug: string;
   version: string;
   routeTag: string;
+  publishedDate: string;
+  publishedLabel: string;
   href: string;
   stageLabel: string;
   title: string;
@@ -19,6 +21,8 @@ export const PRE_LITIGATION_GUIDES: readonly GuideIndexEntry[] = [
     slug: "personal-injury-demand-letter-checklist",
     version: "r7",
     routeTag: "guide-demand-letter-readiness",
+    publishedDate: "2026-12-26",
+    publishedLabel: "December 26, 2026",
     href: "/guides/personal-injury-demand-letter-checklist",
     stageLabel: "Demand preparation · Five-file audit",
     title: "Demand Letter Readiness — A Five-File Audit for Personal Injury Firms",

@@ -180,9 +180,15 @@ test("Homepage JSON-LD includes Organization, Service, and verbatim 11-item FAQP
   }
 });
 
-test("sitemap includes both /demo/shell-make-time and preserved /demo/catenamonday (10 indexed URLs) and excludes counsel draft comparison pages", () => {
+test("sitemap includes /guides, Guide 1, /demo/shell-make-time, and /demo/catenamonday (12 indexed URLs) and excludes counsel draft comparison pages", () => {
   const urls = sitemap().map((entry) => entry.url);
-  assert.equal(urls.length, 10);
+  assert.equal(urls.length, 12);
+  assert.ok(urls.includes("https://www.catenaos.com/guides"));
+  assert.ok(
+    urls.includes(
+      "https://www.catenaos.com/guides/personal-injury-demand-letter-checklist",
+    ),
+  );
   assert.ok(urls.includes("https://www.catenaos.com/demo/shell-make-time"));
   assert.ok(urls.includes("https://www.catenaos.com/demo/catenamonday"));
   assert.equal(urls.some((u) => u.includes("/vs-")), false);
@@ -670,7 +676,7 @@ test("QR and mailer attribution keys (qr_batch, qr_firm, r, ref) survive route n
 
 test("SEO metadata, sitemap timestamps, subpage breadcrumbs, and /llms.txt stay crawler-ready and clean", () => {
   const entries = sitemap();
-  assert.equal(entries.length, 10);
+  assert.equal(entries.length, 12);
   for (const entry of entries) {
     assert.ok(entry.lastModified instanceof Date, `${entry.url} must define lastModified`);
     assert.ok(entry.changeFrequency, `${entry.url} must define changeFrequency`);
@@ -1145,16 +1151,18 @@ test("Pre-Litigation Guides (/guides) and Guide 1 r7 preview meet editorial, num
   const rtdSrc = readRepoFile("src/app/records-to-demand/page.tsx");
   const posthogSrc = readRepoFile("src/lib/posthog.ts");
 
-  // 1. Navigation & sitemap preview isolation
+  // 1. Navigation & sitemap inclusion for production release
   assert.ok(
     siteSrc.includes('{ href: "/guides", label: "Guides" }'),
     "PRIMARY_NAV must include Guides link for desktop and mobile nav",
   );
   const sitemapUrls = sitemap().map((e) => e.url);
-  assert.equal(
-    sitemapUrls.some((u) => u.includes("/guides")),
-    false,
-    "Preview guides routes must remain excluded from sitemap.xml until release approval",
+  assert.ok(
+    sitemapUrls.includes("https://www.catenaos.com/guides") &&
+      sitemapUrls.includes(
+        "https://www.catenaos.com/guides/personal-injury-demand-letter-checklist",
+      ),
+    "Approved Pre-Litigation Guides routes must be included in sitemap.xml",
   );
 
   // 2. /guides index checks
@@ -1187,10 +1195,13 @@ test("Pre-Litigation Guides (/guides) and Guide 1 r7 preview meet editorial, num
       "Audit five files for missing medical records, unsupported charges and late follow-ups. Decide what can go to counsel and who owns the next check.",
     ),
   );
-  assert.equal(
-    /datePublished|dateModified/i.test(guide1Src),
-    false,
-    "Guide 1 preview must not invent a publication date",
+  assert.ok(
+    guide1Src.includes("datePublished: GUIDE_1_META.publishedDate") &&
+      guide1Src.includes("dateModified: GUIDE_1_META.publishedDate") &&
+      guide1DataSrc.includes('publishedDate: "2026-12-26"') &&
+      guide1DataSrc.includes('publishedLabel: "December 26, 2026"') &&
+      guide1Src.includes("<time dateTime={GUIDE_1_META.publishedDate}>"),
+    "Guide 1 production release must align visible publication date with Article JSON-LD datePublished",
   );
 
   // 4. Exclude internal Notion review labels and links from reader layout
