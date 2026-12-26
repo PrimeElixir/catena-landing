@@ -1,6 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { GuideToc, type GuideTocItem } from "@/components/GuideToc";
+import {
+  GuideMobileToc,
+  GuideToc,
+  type GuideTocItem,
+} from "@/components/GuideToc";
 import {
   CopyTemplateButton,
   InteractiveStaffChecklist,
@@ -125,32 +129,31 @@ export default function DemandLetterReadinessGuidePage() {
               By Catena · Pre-Litigation Guide · Personal Injury Demand
               Preparation
             </p>
-            <h1>{GUIDE_1_META.title}</h1>
+            <h1>
+              Demand Letter Readiness &mdash; A{" "}
+              <span className="guide-nowrap">Five-File</span> Audit for Personal
+              Injury Firms
+            </h1>
             <p className="guide-subtitle">{GUIDE_1_META.subtitle}</p>
 
             <div
               className="guide-jump-bar no-print"
               aria-label="Guide quick navigation and tools"
             >
-              <nav className="guide-jump-links" aria-label="Jump to guide sections">
+              <nav className="guide-jump-links" aria-label="Jump to guide tools">
                 <a href="#scorecard" className="guide-jump-chip is-primary">
                   Blank scorecard
                 </a>
                 <a href="#staff-checklist" className="guide-jump-chip is-primary">
                   Staff checklist
                 </a>
-                <a href="#why-demand-preparation-stalls" className="guide-jump-chip">
-                  1. Why it stalls
-                </a>
-                <a href="#handoff-decisions" className="guide-jump-chip">
-                  3. Handoff decisions
-                </a>
-                <a href="#worked-example" className="guide-jump-chip">
-                  4. Simulated #2048
-                </a>
               </nav>
-              <PrintGuideButton label="Print guide & templates" />
+              <div className="guide-jump-print">
+                <PrintGuideButton label="Print guide & templates" />
+              </div>
             </div>
+
+            <GuideMobileToc items={GUIDE_TOC_ITEMS} />
           </div>
         </header>
 
@@ -253,8 +256,8 @@ export default function DemandLetterReadinessGuidePage() {
                   <strong>Reviewed through</strong> ＿＿ ·{" "}
                   <strong>Reviewer</strong> ＿＿
                 </div>
-                <div className="guide-table-wrap has-toolbar">
-                  <table className="guide-table">
+                <div className="guide-table-wrap has-toolbar is-stacked">
+                  <table className="guide-table guide-table--stacked">
                     <thead>
                       <tr>
                         <th scope="col">Check</th>
@@ -265,9 +268,9 @@ export default function DemandLetterReadinessGuidePage() {
                     <tbody>
                       {SCORECARD_ROWS.map((row) => (
                         <tr key={row.check}>
-                          <td>{row.check}</td>
-                          <td>{row.whatToCount}</td>
-                          <td>
+                          <td data-label="Check">{row.check}</td>
+                          <td data-label="What to count">{row.whatToCount}</td>
+                          <td data-label="Your file">
                             <div className="guide-fill-lines">
                               {row.yourFile.map((line) => (
                                 <span key={line}>{line}</span>
@@ -313,8 +316,8 @@ export default function DemandLetterReadinessGuidePage() {
                   score.
                 </p>
 
-                <div className="guide-table-wrap">
-                  <table className="guide-table">
+                <div className="guide-table-wrap is-stacked">
+                  <table className="guide-table guide-table--stacked">
                     <thead>
                       <tr>
                         <th scope="col">Measure</th>
@@ -324,8 +327,10 @@ export default function DemandLetterReadinessGuidePage() {
                     <tbody>
                       {TWO_WEEK_MEASURES.map((row) => (
                         <tr key={row.measure}>
-                          <td>{row.measure}</td>
-                          <td>{row.howToRecord}</td>
+                          <td data-label="Measure">{row.measure}</td>
+                          <td data-label="How to record it">
+                            {row.howToRecord}
+                          </td>
                         </tr>
                       ))}
                     </tbody>
@@ -359,167 +364,186 @@ export default function DemandLetterReadinessGuidePage() {
               <section id="handoff-decisions" className="guide-section">
                 <h2>3. Make two decisions at the handoff</h2>
 
-                <h3>Can drafting continue?</h3>
-                <p>
-                  For each missing item, name the sentence or number it could
-                  change. A missing therapy note may affect one line in the
-                  medical specials. A missing hospital chart may leave the
-                  account of initial treatment incomplete. Under the
-                  firm&rsquo;s instructions, draft the supported sections and
-                  flag any passage that depends on the missing record.
-                </p>
-                <p>
-                  Give counsel a dated subtotal. Pair each included charge with
-                  its bill line and signed note so the attorney can check it
-                  without asking staff to reconstruct the total.
-                </p>
-
-                <div className="guide-callout is-accent">
-                  <p className="guide-callout-title">
-                    Example request to counsel · Simulated Matter #2048
+                <div className="guide-decision-block">
+                  <p className="guide-decision-kicker">Decision 1</p>
+                  <h3>Can drafting continue?</h3>
+                  <p>
+                    For each missing item, name the sentence or number it could
+                    change. A missing therapy note may affect one line in the
+                    medical specials. A missing hospital chart may leave the
+                    account of initial treatment incomplete. Under the
+                    firm&rsquo;s instructions, draft the supported sections and
+                    flag any passage that depends on the missing record.
                   </p>
                   <p>
-                    &ldquo;We can trace $9,640 in medical expenses today. The
-                    hospital chart and facility bill are still outstanding. We
-                    also held out one $220 therapy visit. Would you like an
-                    interim draft with those gaps flagged, or should we wait for
-                    the hospital record before drafting the treatment
-                    history?&rdquo;
+                    Give counsel a dated subtotal. Pair each included charge with
+                    its bill line and signed note so the attorney can check it
+                    without asking staff to reconstruct the total.
                   </p>
-                </div>
 
-                <h3>Three questions to take to counsel</h3>
+                  <div className="guide-callout is-accent">
+                    <p className="guide-callout-title">
+                      Example request to counsel · Simulated Matter #2048
+                    </p>
+                    <p>
+                      &ldquo;We can trace $9,640 in medical expenses today. The
+                      hospital chart and facility bill are still outstanding. We
+                      also held out one $220 therapy visit. Would you like an
+                      interim draft with those gaps flagged, or should we wait for
+                      the hospital record before drafting the treatment
+                      history?&rdquo;
+                    </p>
+                  </div>
 
-                <h4>1. What decision comes due before the records arrive?</h4>
-                <p>
-                  An adjuster emails asking for updated medical bills by 3 p.m.
-                  Friday. The hospital&rsquo;s next check is Monday. Show
-                  counsel the email, when it arrived, what is still missing and
-                  any related date on the firm&rsquo;s calendar. Ask counsel to
-                  confirm whether a separate deadline applies.
-                </p>
-                <p>
-                  &ldquo;What, if anything, should we provide by Friday? Should
-                  I prepare the verified bills for your review today and call
-                  the hospital sooner?&rdquo; Record counsel&rsquo;s direction,
-                  the person responsible and the time to confirm completion.
-                </p>
+                  <div className="guide-decision-subpanel">
+                    <h4>Three questions to take to counsel</h4>
 
-                <h4>2. Which number belongs in the letter?</h4>
-                <p>
-                  Suppose a provider bills $1,000. The ledger shows a $300
-                  adjustment, a $600 plan payment and a $50 patient payment.
-                  That leaves $50 outstanding. The plan&rsquo;s statement lists
-                  $100 as the patient&rsquo;s share. The ledger explains the
-                  difference. The patient has already paid half.
-                </p>
-                <p>
-                  Match the dates of service on the itemized bill, the{" "}
-                  <a
-                    href="https://www.cms.gov/initiatives/your-patient-rights/medical-bill-rights/get-help/guides-resources/read-explanation-benefits"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    explanation of benefits
-                  </a>{" "}
-                  and the provider&rsquo;s latest ledger. Give counsel the
-                  billed amount, payments, adjustments and balance with their
-                  sources. Ask which figure to use for this claim and how to
-                  describe it. Keep the reconciliation in the file so the next
-                  reviewer can reproduce the number.
-                </p>
+                    <h5 className="guide-question-heading">
+                      1. What decision comes due before the records arrive?
+                    </h5>
+                    <p>
+                      An adjuster emails asking for updated medical bills by 3
+                      p.m. Friday. The hospital&rsquo;s next check is Monday. Show
+                      counsel the email, when it arrived, what is still missing
+                      and any related date on the firm&rsquo;s calendar. Ask
+                      counsel to confirm whether a separate deadline applies.
+                    </p>
+                    <p>
+                      &ldquo;What, if anything, should we provide by Friday?
+                      Should I prepare the verified bills for your review today
+                      and call the hospital sooner?&rdquo; Record counsel&rsquo;s
+                      direction, the person responsible and the time to confirm
+                      completion.
+                    </p>
 
-                <h4>
-                  3. Does a lien or reimbursement notice change the draft or
-                  require separate follow-up?
-                </h4>
-                <p>
-                  Identify who sent the notice, which visits it covers, the date
-                  of the balance and any response deadline. Compare the itemized
-                  list with the treatment timeline. Flag an unrelated visit or a
-                  charge that appears twice and attach the source pages.
-                </p>
-                <p>
-                  For example,{" "}
-                  <a
-                    href="https://www.cms.gov/medicare/coordination-benefits-recovery/attorney-services/conditional-payment-information"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    Medicare describes the amount in a conditional payment
-                    letter as interim
-                  </a>
-                  . Read the actual notice for each payer. Ask counsel,
-                  &ldquo;Can we send while we verify the balance? Does the
-                  disputed entry change the letter, and who should respond by
-                  the deadline?&rdquo; Give the follow-up an owner and a date
-                  even if counsel clears the draft.
-                </p>
+                    <h5 className="guide-question-heading">
+                      2. Which number belongs in the letter?
+                    </h5>
+                    <p>
+                      Suppose a provider bills $1,000. The ledger shows a $300
+                      adjustment, a $600 plan payment and a $50 patient payment.
+                      That leaves $50 outstanding. The plan&rsquo;s statement
+                      lists $100 as the patient&rsquo;s share. The ledger explains
+                      the difference. The patient has already paid half.
+                    </p>
+                    <p>
+                      Match the dates of service on the itemized bill, the{" "}
+                      <a
+                        href="https://www.cms.gov/initiatives/your-patient-rights/medical-bill-rights/get-help/guides-resources/read-explanation-benefits"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        explanation of benefits
+                      </a>{" "}
+                      and the provider&rsquo;s latest ledger. Give counsel the
+                      billed amount, payments, adjustments and balance with their
+                      sources. Ask which figure to use for this claim and how to
+                      describe it. Keep the reconciliation in the file so the next
+                      reviewer can reproduce the number.
+                    </p>
 
-                <h3>Who owns the next check?</h3>
-                <p>
-                  Assign every open item an owner and a next check date now. If
-                  the drafter can check a portal faster than they can brief a
-                  colleague, keep that check with the drafter.
-                </p>
-                <p>
-                  Suppose two of the five files show the same breakdown. Staff
-                  unknowingly requested the same record twice, or a draft sat
-                  because each person thought the other would call. Look for
-                  that pattern in the two-week log. If it recurs, try keeping
-                  the same person responsible from request through verification
-                  or closure.
-                </p>
-                <p>
-                  For the trial, take the next two weeks of new files and follow
-                  their gaps through closure. Compare like with like, such as
-                  missing therapy notes in both groups. Divide the total staff
-                  minutes for those gaps by the number of gaps in each group.
-                  While any are still open, report their number and age and
-                  treat the comparison as provisional.
-                </p>
-                <p>
-                  <strong>
-                    Keep the change if it takes fewer staff minutes per gap,
-                    drafts reach counsel just as promptly and no scheduled
-                    checks are missed.
-                  </strong>{" "}
-                  If you have too few comparable gaps, collect another group
-                  before deciding.
-                </p>
-
-                <h3 id="four-line-report">
-                  Give the supervising attorney or owner a four-line report
-                </h3>
-                <div className="guide-tool-bar no-print">
-                  <span className="guide-tool-meta">
-                    Four-line status report template
-                  </span>
-                  <div className="guide-tool-actions">
-                    <CopyTemplateButton
-                      templateKey="fourLineReport"
-                      label="Copy four-line report"
-                    />
+                    <h5 className="guide-question-heading">
+                      3. Does a lien or reimbursement notice change the draft or
+                      require separate follow-up?
+                    </h5>
+                    <p>
+                      Identify who sent the notice, which visits it covers, the
+                      date of the balance and any response deadline. Compare the
+                      itemized list with the treatment timeline. Flag an unrelated
+                      visit or a charge that appears twice and attach the source
+                      pages.
+                    </p>
+                    <p>
+                      For example,{" "}
+                      <a
+                        href="https://www.cms.gov/medicare/coordination-benefits-recovery/attorney-services/conditional-payment-information"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        Medicare describes the amount in a conditional payment
+                        letter as interim
+                      </a>
+                      . Read the actual notice for each payer. Ask counsel,
+                      &ldquo;Can we send while we verify the balance? Does the
+                      disputed entry change the letter, and who should respond by
+                      the deadline?&rdquo; Give the follow-up an owner and a date
+                      even if counsel clears the draft.
+                    </p>
                   </div>
                 </div>
-                <blockquote className="guide-quote-card has-toolbar">
+
+                <div className="guide-decision-block">
+                  <p className="guide-decision-kicker">Decision 2</p>
+                  <h3>Who owns the next check?</h3>
                   <p>
-                    <strong>Blocked work</strong> · ＿＿ of ＿＿ drafts stopped
-                    at ＿＿ for ＿＿.
+                    Assign every open item an owner and a next check date now. If
+                    the drafter can check a portal faster than they can brief a
+                    colleague, keep that check with the drafter.
                   </p>
                   <p>
-                    <strong>Amounts at issue</strong> · $＿＿ held out and $＿＿
-                    still unsupported in drafts.
+                    Suppose two of the five files show the same breakdown. Staff
+                    unknowingly requested the same record twice, or a draft sat
+                    because each person thought the other would call. Look for
+                    that pattern in the two-week log. If it recurs, try keeping
+                    the same person responsible from request through verification
+                    or closure.
                   </p>
                   <p>
-                    <strong>Follow-up</strong> · ＿＿ checks late or missed. ＿＿
-                    will ＿＿ by ＿＿.
+                    For the trial, take the next two weeks of new files and follow
+                    their gaps through closure. Compare like with like, such as
+                    missing therapy notes in both groups. Divide the total staff
+                    minutes for those gaps by the number of gaps in each group.
+                    While any are still open, report their number and age and
+                    treat the comparison as provisional.
                   </p>
                   <p>
-                    <strong>Decision needed</strong> · We recommend ＿＿ because
-                    ＿＿. We need a decision by ＿＿.
+                    <strong>
+                      Keep the change if it takes fewer staff minutes per gap,
+                      drafts reach counsel just as promptly and no scheduled
+                      checks are missed.
+                    </strong>{" "}
+                    If you have too few comparable gaps, collect another group
+                    before deciding.
                   </p>
-                </blockquote>
+                </div>
+
+                <div className="guide-report-block">
+                  <p className="guide-decision-kicker is-report">
+                    Handoff summary
+                  </p>
+                  <h3 id="four-line-report">
+                    Give the supervising attorney or owner a four-line report
+                  </h3>
+                  <div className="guide-tool-bar no-print">
+                    <span className="guide-tool-meta">
+                      Four-line status report template
+                    </span>
+                    <div className="guide-tool-actions">
+                      <CopyTemplateButton
+                        templateKey="fourLineReport"
+                        label="Copy four-line report"
+                      />
+                    </div>
+                  </div>
+                  <blockquote className="guide-quote-card has-toolbar">
+                    <p>
+                      <strong>Blocked work</strong> · ＿＿ of ＿＿ drafts stopped
+                      at ＿＿ for ＿＿.
+                    </p>
+                    <p>
+                      <strong>Amounts at issue</strong> · $＿＿ held out and $＿＿
+                      still unsupported in drafts.
+                    </p>
+                    <p>
+                      <strong>Follow-up</strong> · ＿＿ checks late or missed.
+                      ＿＿ will ＿＿ by ＿＿.
+                    </p>
+                    <p>
+                      <strong>Decision needed</strong> · We recommend ＿＿ because
+                      ＿＿. We need a decision by ＿＿.
+                    </p>
+                  </blockquote>
+                </div>
               </section>
 
               {/* Section 4 */}
@@ -575,8 +599,8 @@ export default function DemandLetterReadinessGuidePage() {
                   Now the drafter could show counsel the charges for June 12.
                 </p>
 
-                <div className="guide-table-wrap">
-                  <table className="guide-table">
+                <div className="guide-table-wrap is-stacked">
+                  <table className="guide-table guide-table--stacked">
                     <thead>
                       <tr>
                         <th scope="col">June 12 · Bill B-B1</th>
@@ -590,9 +614,11 @@ export default function DemandLetterReadinessGuidePage() {
                           key={row.item}
                           className={row.isTotal ? "is-total-row" : undefined}
                         >
-                          <td>{row.item}</td>
-                          <td className="is-num">{row.charge}</td>
-                          <td>{row.record}</td>
+                          <td data-label="June 12 · Bill B-B1">{row.item}</td>
+                          <td data-label="Charge" className="is-num">
+                            {row.charge}
+                          </td>
+                          <td data-label="Supporting record">{row.record}</td>
                         </tr>
                       ))}
                     </tbody>
@@ -672,8 +698,8 @@ export default function DemandLetterReadinessGuidePage() {
                   <strong>$3,420</strong>.
                 </p>
 
-                <div className="guide-table-wrap">
-                  <table className="guide-table">
+                <div className="guide-table-wrap is-stacked">
+                  <table className="guide-table guide-table--stacked">
                     <thead>
                       <tr>
                         <th scope="col">Draft for counsel</th>
@@ -684,9 +710,14 @@ export default function DemandLetterReadinessGuidePage() {
                     <tbody>
                       {DRAFT_TOTALS_ROWS.map((row) => (
                         <tr key={row.draft}>
-                          <td>{row.draft}</td>
-                          <td>{row.verifiedScope}</td>
-                          <td className="is-num">
+                          <td data-label="Draft for counsel">{row.draft}</td>
+                          <td data-label="What Catena could verify">
+                            {row.verifiedScope}
+                          </td>
+                          <td
+                            data-label="Verified medical expenses"
+                            className="is-num"
+                          >
                             <strong>{row.total}</strong>
                           </td>
                         </tr>
@@ -710,8 +741,8 @@ export default function DemandLetterReadinessGuidePage() {
                   handles retrieval.
                 </p>
 
-                <div className="guide-table-wrap">
-                  <table className="guide-table">
+                <div className="guide-table-wrap is-stacked">
+                  <table className="guide-table guide-table--stacked">
                     <thead>
                       <tr>
                         <th scope="col">Check</th>
@@ -722,8 +753,8 @@ export default function DemandLetterReadinessGuidePage() {
                     <tbody>
                       {COMPLETED_SCORECARD_ROWS.map((row) => (
                         <tr key={row.check}>
-                          <td>{row.check}</td>
-                          <td>
+                          <td data-label="Check">{row.check}</td>
+                          <td data-label="Simulated Matter #2048">
                             {"matter2048Parts" in row ? (
                               <>
                                 {row.matter2048Parts.map((part, idx) => (
@@ -738,7 +769,7 @@ export default function DemandLetterReadinessGuidePage() {
                               row.matter2048
                             )}
                           </td>
-                          <td>
+                          <td data-label="Simulated File B">
                             {"fileBParts" in row ? (
                               <>
                                 {row.fileBParts.map((part, idx) => (

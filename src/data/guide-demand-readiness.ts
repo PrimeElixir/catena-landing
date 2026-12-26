@@ -43,11 +43,16 @@ export const SCORECARD_ROWS = [
     whatToCount:
       "Count each outbound contact with the provider after the first request once. Include accidental repeats. For each scheduled check, compare the due date with the date someone acted. Note any late or missed check and why.",
     yourFile: [
-      "Item ＿＿ · Total ＿＿",
-      "Corrections ＿＿ · Checks ＿＿",
-      "Escalations ＿＿ · Repeats ＿＿",
-      "Due ＿＿ · Done ＿＿",
-      "Late or missed ＿＿ · Why ＿＿",
+      "Item ＿＿",
+      "Total ＿＿",
+      "Corrections ＿＿",
+      "Checks ＿＿",
+      "Escalations ＿＿",
+      "Repeats ＿＿",
+      "Due ＿＿",
+      "Done ＿＿",
+      "Late or missed ＿＿",
+      "Why ＿＿",
     ],
   },
   {

@@ -192,7 +192,12 @@
   letter-spacing: -0.025em;
   color: var(--ink-primary);
   margin: 0 0 0.9rem;
-  max-width: 24ch;
+  max-width: 34ch;
+  text-wrap: balance;
+}
+
+.guide-nowrap {
+  white-space: nowrap;
 }
 
 .guide-subtitle {
@@ -284,6 +289,7 @@
   letter-spacing: -0.02em;
   color: var(--ink-primary);
   margin: 0 0 1rem;
+  text-wrap: balance;
 }
 
 .guide-prose h3 {
@@ -293,6 +299,7 @@
   line-height: 1.35;
   color: var(--ink-primary);
   margin: 1.85rem 0 0.7rem;
+  text-wrap: balance;
 }
 
 .guide-prose h4 {
@@ -302,6 +309,77 @@
   line-height: 1.4;
   color: var(--ink-primary);
   margin: 1.35rem 0 0.45rem;
+}
+
+/* Section 3 Decision Hierarchy */
+.guide-decision-block {
+  margin: 1.5rem 0 1.85rem;
+  padding-top: 1.35rem;
+  border-top: 1px solid var(--border-hairline);
+}
+
+.guide-decision-block:first-of-type {
+  margin-top: 1.15rem;
+  padding-top: 0;
+  border-top: 0;
+}
+
+.guide-decision-kicker {
+  display: inline-block;
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: var(--accent);
+  margin: 0 0 0.35rem;
+}
+
+.guide-decision-kicker.is-report {
+  color: var(--ink-muted);
+}
+
+.guide-decision-block > h3,
+.guide-report-block > h3 {
+  margin-top: 0;
+}
+
+.guide-decision-subpanel {
+  margin: 1.4rem 0 0.5rem;
+  padding: 1.15rem 1.25rem;
+  background-color: var(--bg-paper-alt);
+  border: 1px solid var(--border-hairline);
+  border-left: 3px solid var(--border-strong);
+  border-radius: 0 10px 10px 0;
+}
+
+.guide-decision-subpanel > h4 {
+  margin: 0 0 0.9rem;
+  font-size: 0.98rem;
+  font-weight: 700;
+  color: var(--ink-primary);
+}
+
+.guide-question-heading {
+  font-family: var(--font-sans), -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 0.95rem;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--ink-primary);
+  margin: 1.1rem 0 0.4rem;
+}
+
+.guide-question-heading:first-of-type {
+  margin-top: 0;
+}
+
+.guide-decision-subpanel p:last-child {
+  margin-bottom: 0;
+}
+
+.guide-report-block {
+  margin-top: 2rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--border-strong);
 }
 
 .guide-prose p {
@@ -460,11 +538,15 @@
 
 .guide-fill-lines {
   display: grid;
-  gap: 0.25rem;
+  gap: 0.28rem;
   font-size: 0.85rem;
   color: var(--ink-muted);
   font-variant-numeric: tabular-nums;
-  min-width: 190px;
+  min-width: 196px;
+}
+
+.guide-fill-lines span {
+  white-space: nowrap;
 }
 
 /* Callouts & Quotes */
@@ -812,7 +894,14 @@
   flex-shrink: 0;
 }
 
-@media (max-width: 1080px) {
+/* Mobile / Tablet Inline TOC + Floating Contents Button (hidden on desktop) */
+.guide-mobile-toc,
+.guide-floating-contents-btn,
+.guide-contents-backdrop {
+  display: none;
+}
+
+@media screen and (max-width: 1080px) {
   .guide-layout {
     grid-template-columns: 1fr;
   }
@@ -820,11 +909,133 @@
   .guide-toc-rail {
     display: none;
   }
+
+  .guide-mobile-toc {
+    display: block;
+    margin-top: 0.85rem;
+  }
+
+  .guide-mobile-toc-toggle {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.62rem 0.9rem;
+    border-radius: 8px;
+    border: 1px solid var(--border-strong);
+    background-color: var(--bg-sheet);
+    color: var(--ink-primary);
+    font-size: 0.875rem;
+    font-weight: 600;
+    cursor: pointer;
+    text-align: left;
+  }
+
+  .guide-mobile-toc-toggle:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  .guide-mobile-toc-chevron {
+    font-size: 1.05rem;
+    line-height: 1;
+    color: var(--accent);
+  }
+
+  .guide-mobile-toc-panel {
+    margin-top: 0.5rem;
+    padding: 0.75rem 0.85rem;
+    border-radius: 8px;
+    border: 1px solid var(--border-hairline);
+    background-color: var(--bg-sheet);
+  }
+
+  .guide-floating-contents-btn {
+    position: fixed;
+    right: 1rem;
+    bottom: 1.1rem;
+    z-index: 45;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.55rem 0.9rem;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    background-color: var(--bg-obsidian);
+    color: var(--ink-on-dark);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    box-shadow: 0 6px 20px rgba(10, 37, 64, 0.24);
+    cursor: pointer;
+  }
+
+  .guide-floating-contents-btn:hover {
+    background-color: var(--bg-obsidian-raised);
+  }
+
+  .guide-floating-contents-btn:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  .guide-contents-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    padding: 1rem;
+    background-color: rgba(10, 37, 64, 0.36);
+  }
+
+  .guide-contents-sheet {
+    width: 100%;
+    max-width: 440px;
+    max-height: 72vh;
+    overflow-y: auto;
+    padding: 1rem 1.1rem 1.15rem;
+    border-radius: 14px;
+    border: 1px solid var(--border-strong);
+    background-color: var(--bg-sheet);
+    box-shadow: 0 16px 40px rgba(10, 37, 64, 0.22);
+  }
+
+  .guide-contents-sheet-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-bottom: 0.75rem;
+    padding-bottom: 0.6rem;
+    border-bottom: 1px solid var(--border-hairline);
+  }
+
+  .guide-contents-close {
+    width: 2rem;
+    height: 2rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 6px;
+    border: 1px solid var(--border-hairline);
+    background-color: var(--bg-paper-alt);
+    color: var(--ink-primary);
+    font-size: 1.25rem;
+    line-height: 1;
+    cursor: pointer;
+  }
 }
 
-@media (max-width: 760px) {
+@media screen and (max-width: 760px) {
   .guides-standards-grid {
     grid-template-columns: 1fr;
+  }
+
+  .guide-jump-print {
+    display: none;
   }
 
   .guide-tool-bar {
@@ -832,14 +1043,94 @@
     align-items: flex-start;
   }
 
-  .guide-table thead th,
-  .guide-table td {
-    padding: 0.62rem 0.68rem;
-    font-size: 0.85rem;
+  .guide-decision-subpanel {
+    padding: 1rem;
   }
 
-  .guide-table td:first-child {
-    min-width: 118px;
+  /* Stacked Card Tables on Phones */
+  .guide-table-wrap.is-stacked {
+    overflow-x: visible;
+    border: 0;
+    border-radius: 0;
+    background-color: transparent;
+  }
+
+  .guide-table-wrap.has-toolbar.is-stacked {
+    border-top: 0;
+    padding-top: 0.65rem;
+  }
+
+  .guide-scorecard-fields {
+    border-bottom: 1px solid var(--border-strong);
+    border-radius: 0 0 10px 10px;
+  }
+
+  .guide-table--stacked,
+  .guide-table--stacked tbody {
+    display: grid;
+    gap: 0.75rem;
+  }
+
+  .guide-table--stacked thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  .guide-table--stacked tr {
+    display: block;
+    border: 1px solid var(--border-strong);
+    border-radius: 10px;
+    background-color: var(--bg-sheet);
+    overflow: hidden;
+  }
+
+  .guide-table--stacked tr.is-total-row {
+    border-color: var(--ink-primary);
+  }
+
+  .guide-table--stacked td {
+    display: block;
+    padding: 0.68rem 0.88rem;
+    font-size: 0.875rem;
+    border-bottom: 1px solid var(--border-hairline);
+    min-width: 0 !important;
+  }
+
+  .guide-table--stacked td:last-child {
+    border-bottom: 0;
+  }
+
+  .guide-table--stacked td:first-child {
+    background-color: var(--bg-paper-alt);
+    font-weight: 700;
+    font-size: 0.92rem;
+    color: var(--ink-primary);
+  }
+
+  .guide-table--stacked td:not(:first-child)::before {
+    content: attr(data-label);
+    display: block;
+    font-size: 0.7rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--ink-muted);
+    margin-bottom: 0.25rem;
+  }
+
+  .guide-table--stacked .is-num {
+    white-space: normal;
+  }
+
+  .guide-fill-lines {
+    min-width: 0;
   }
 }
 
@@ -880,6 +1171,9 @@
   }
 
   .guide-toc-rail,
+  .guide-mobile-toc,
+  .guide-floating-contents-btn,
+  .guide-contents-backdrop,
   .guide-jump-bar,
   .guide-tool-bar,
   .guide-back-link,

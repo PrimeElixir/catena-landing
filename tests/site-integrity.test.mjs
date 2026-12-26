@@ -1262,11 +1262,30 @@ test("Pre-Litigation Guides (/guides) and Guide 1 r7 preview meet editorial, num
     "PostHog init must gate live ingestion to production hosts so previews never pollute analytics",
   );
 
-  // 8. Desktop TOC active-section scrollspy
+  // 8. Desktop + mobile TOC scrollspy, stacked mobile tables, one-field-per-line Follow-ups, and Section 3 hierarchy
   const guideTocSrc = readRepoFile("src/components/GuideToc.tsx");
   assert.ok(
     guide1Src.includes("<GuideToc items={GUIDE_TOC_ITEMS}") &&
-      guideTocSrc.includes('aria-current={isActive ? "location" : undefined}'),
-    "Guide 1 desktop TOC rail must track active section with aria-current='location'",
+      guide1Src.includes("<GuideMobileToc items={GUIDE_TOC_ITEMS}") &&
+      guideTocSrc.includes('aria-current={isActive ? "location" : undefined}') &&
+      guideTocSrc.includes("guide-floating-contents-btn"),
+    "Guide 1 must provide active-section desktop TOC and collapsed mobile TOC + floating Contents button",
+  );
+  assert.ok(
+    guide1Src.includes("guide-table--stacked") &&
+      guide1Src.includes('data-label="Your file"') &&
+      guide1Src.includes('data-label="Simulated File B"'),
+    "Guide 1 tables must stack cleanly on phones with column data-labels",
+  );
+  assert.equal(
+    guide1DataSrc.includes("Corrections ＿＿ · Checks ＿＿"),
+    false,
+    "Follow-ups scorecard blanks must sit one field per line without mid-field wraps",
+  );
+  assert.ok(
+    guide1Src.includes("Decision 1") &&
+      guide1Src.includes("Decision 2") &&
+      guide1Src.includes("guide-decision-subpanel"),
+    "Section 3 must visually group Decision 1 (with nested counsel questions) and Decision 2",
   );
 });
