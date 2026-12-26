@@ -12,9 +12,11 @@ import {
 } from "../src/data/homepage.ts";
 import {
   ALDER_CREEK_14_LINES,
+  BRIEF_SCENARIOS,
   HIRING_CARD_FILES,
   HIRING_FIVE_FILES,
   MATTER_2048_AUGUST_28_BRIDGE,
+  MATTER_2048_BINDER,
   MATTER_2048_CLAIM_TRACES,
   MATTER_2048_PROOF,
   MATTER_2048_TOTALS,
@@ -1097,4 +1099,38 @@ test("December 15 brief acceptance checks: pricing centralization, six-group sco
       `${rel} matched excluded wording: ${content.match(forbiddenRe)?.[0]}`,
     );
   }
+});
+
+test("Matter #2048 Lindenwood ED supervisor escalation matches Guide 1 r7 July 21 sample date", () => {
+  const sampleMattersSrc = readRepoFile("src/data/sample-matters.ts");
+  assert.equal(
+    /07\/29|July 29/i.test(sampleMattersSrc),
+    false,
+    "sample-matters.ts must not contain superseded July 29 / 07/29 supervisor escalation date",
+  );
+
+  const lindenwoodLine = MATTER_2048_BINDER.lineItems.find(
+    (item) => item.id === "lindenwood-ed",
+  );
+  assert.ok(lindenwoodLine, "Lindenwood ED line item must exist");
+  assert.match(lindenwoodLine.excerptBody, /resubmitted 05\/20, and escalated 07\/21\./);
+  assert.match(lindenwoodLine.supportingBill.auditStamp, /Aug 8/);
+  assert.match(lindenwoodLine.supportingBill.closingUpdate, /08\/25 HIM Director escalation/);
+  assert.match(lindenwoodLine.supportingBill.closingUpdate, /August 27/);
+  assert.match(lindenwoodLine.supportingBill.closingUpdate, /\$9,640\.00 to \$13,060\.00/);
+
+  const matter2048Scenario = BRIEF_SCENARIOS.find(
+    (s) => s.matterId === "Sample Matter #2048",
+  );
+  assert.ok(matter2048Scenario, "Matter #2048 scenario must exist");
+  const lindenwoodCheck = matter2048Scenario.checks.find(
+    (c) => c.provider === "Lindenwood Regional Medical Center ED",
+  );
+  assert.ok(lindenwoodCheck, "Lindenwood ED scenario row must exist");
+  assert.match(lindenwoodCheck.action, /Re-auth 05\/20, supervisor escalation 07\/21;/);
+  assert.match(lindenwoodCheck.action, /\+08\/27 clearance/);
+  assert.equal(lindenwoodCheck.result, "$0.00 Aug 10 interim ($3,420.00 Aug 28)");
+
+  assert.equal(MATTER_2048_TOTALS.verified, "$9,640.00");
+  assert.equal(MATTER_2048_AUGUST_28_BRIDGE.verifiedFinal, "$13,060.00");
 });

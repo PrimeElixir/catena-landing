@@ -557,7 +557,7 @@ const MATTER_2048_LINE_ITEMS: MatterLineItem[] = [
     excerptTitle:
       "Lindenwood Regional Medical Center ED Retrieval Log · August 10 Interim Status",
     excerptBody:
-      "On August 10, the April 9 emergency department chart and facility UB-04 remain outstanding and contribute $0.00 to the $9,640.00 interim subtotal. Retrieval opened 04/14, re-authorized by Maya Torres 05/19 after 05/12 HIM rejection, resubmitted 05/20, and escalated 07/29. Kate directed the August 10 interim draft, continued ED retrieval, and a release hold.",
+      "On August 10, the April 9 emergency department chart and facility UB-04 remain outstanding and contribute $0.00 to the $9,640.00 interim subtotal. Retrieval opened 04/14, re-authorized by Maya Torres 05/19 after 05/12 HIM rejection, resubmitted 05/20, and escalated 07/21. Kate directed the August 10 interim draft, continued ED retrieval, and a release hold.",
     supportingBill: {
       formType: "Retrieval & Audit Clearance Log (Exhibit E)",
       serviceWindow: "04/09 ED Arrival (17:42 EDT) · Aug 10 Status: Pending",
@@ -1406,7 +1406,7 @@ export const BRIEF_SCENARIOS = [
         provider: "Lindenwood Regional Medical Center ED",
         initial: "04/09 emergency chart & facility UB-04 outstanding",
         action:
-          "Re-auth 05/20, supervisor escalation 07/29; Aug 28 PDF closes $3,420.00 Ex. E-B1 (+08/27 clearance)",
+          "Re-auth 05/20, supervisor escalation 07/21; Aug 28 PDF closes $3,420.00 Ex. E-B1 (+08/27 clearance)",
         result: "$0.00 Aug 10 interim ($3,420.00 Aug 28)",
       },
     ],
