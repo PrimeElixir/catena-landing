@@ -1261,4 +1261,12 @@ test("Pre-Litigation Guides (/guides) and Guide 1 r7 preview meet editorial, num
       posthogSrc.includes("www.catenaos.com"),
     "PostHog init must gate live ingestion to production hosts so previews never pollute analytics",
   );
+
+  // 8. Desktop TOC active-section scrollspy
+  const guideTocSrc = readRepoFile("src/components/GuideToc.tsx");
+  assert.ok(
+    guide1Src.includes("<GuideToc items={GUIDE_TOC_ITEMS}") &&
+      guideTocSrc.includes('aria-current={isActive ? "location" : undefined}'),
+    "Guide 1 desktop TOC rail must track active section with aria-current='location'",
+  );
 });

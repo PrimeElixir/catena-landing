@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { GuideToc, type GuideTocItem } from "@/components/GuideToc";
 import {
   CopyTemplateButton,
   InteractiveStaffChecklist,
@@ -62,6 +63,45 @@ const articleJsonLd = {
     audienceType: "Personal injury pre-litigation managers, paralegals, and counsel",
   },
 };
+
+const GUIDE_TOC_ITEMS: readonly GuideTocItem[] = [
+  {
+    id: "why-demand-preparation-stalls",
+    label: "1. Why demand preparation stalls",
+  },
+  {
+    id: "scorecard",
+    observeId: "audit-five-files",
+    label: "2. Five-file audit scorecard",
+  },
+  {
+    id: "two-week-tracking",
+    label: "Two-week tracking log",
+    indent: true,
+  },
+  {
+    id: "handoff-decisions",
+    label: "3. Two handoff decisions",
+  },
+  {
+    id: "four-line-report",
+    label: "Four-line manager report",
+    indent: true,
+  },
+  {
+    id: "worked-example",
+    label: "4. Simulated Matter #2048",
+  },
+  {
+    id: "completed-scorecard",
+    label: "Completed scorecard (#2048 vs File B)",
+    indent: true,
+  },
+  {
+    id: "staff-checklist",
+    label: "5. Staff handoff checklist",
+  },
+];
 
 export default function DemandLetterReadinessGuidePage() {
   return (
@@ -877,34 +917,7 @@ export default function DemandLetterReadinessGuidePage() {
               aria-label="On this page"
             >
               <p className="guide-toc-title">On this page</p>
-              <ol className="guide-toc-list">
-                <li>
-                  <a href="#why-demand-preparation-stalls">
-                    1. Why demand preparation stalls
-                  </a>
-                </li>
-                <li>
-                  <a href="#scorecard">2. Five-file audit scorecard</a>
-                </li>
-                <li>
-                  <a href="#two-week-tracking">Two-week tracking log</a>
-                </li>
-                <li>
-                  <a href="#handoff-decisions">3. Two handoff decisions</a>
-                </li>
-                <li>
-                  <a href="#four-line-report">Four-line manager report</a>
-                </li>
-                <li>
-                  <a href="#worked-example">4. Simulated Matter #2048</a>
-                </li>
-                <li>
-                  <a href="#completed-scorecard">Completed scorecard (#2048 vs File B)</a>
-                </li>
-                <li>
-                  <a href="#staff-checklist">5. Staff handoff checklist</a>
-                </li>
-              </ol>
+              <GuideToc items={GUIDE_TOC_ITEMS} />
               <hr className="guide-toc-divider" />
               <div className="guide-toc-actions">
                 <CopyTemplateButton
