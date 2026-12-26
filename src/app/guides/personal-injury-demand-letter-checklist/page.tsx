@@ -10,7 +10,11 @@ import {
   InteractiveStaffChecklist,
   PrintGuideButton,
 } from "@/components/GuideToolActions";
-import { RouteTelemetry, TrackedLink } from "@/components/RouteTelemetry";
+import {
+  GuideArticleTelemetry,
+  GuideSampleLink,
+} from "@/components/GuideTelemetry";
+import { TrackedLink } from "@/components/RouteTelemetry";
 import {
   COMPLETED_SCORECARD_ROWS,
   COPY_TEMPLATES,
@@ -118,7 +122,7 @@ export default function DemandLetterReadinessGuidePage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(articleJsonLd) }}
       />
-      <RouteTelemetry route="guide-demand-letter-readiness" />
+      <GuideArticleTelemetry guide={GUIDE_1_META} />
       <main id="main-content" className="guide-article-main" tabIndex={-1}>
         <header className="guide-article-hero">
           <div className="container">
@@ -159,11 +163,12 @@ export default function DemandLetterReadinessGuidePage() {
 
         <div className="guide-body-band">
           <div className="container guide-layout">
-            <article className="guide-prose">
+            <article className="guide-prose" data-guide-article-body>
               {/* Section 1 */}
               <section
                 id="why-demand-preparation-stalls"
                 className="guide-section"
+                data-guide-section="why-demand-preparation-stalls"
               >
                 <h2>1. Why demand preparation stalls</h2>
                 <p>
@@ -238,7 +243,11 @@ export default function DemandLetterReadinessGuidePage() {
                   part of the same request.
                 </p>
 
-                <div className="guide-print-unit" data-print-unit="scorecard">
+                <div
+                  className="guide-print-unit"
+                  data-print-unit="scorecard"
+                  data-guide-section="scorecard"
+                >
                   <header className="guide-print-unit-header">
                     <p className="guide-print-unit-kicker">
                       Catena · Pre-Litigation Guide · Blank Five-File Audit
@@ -308,86 +317,89 @@ export default function DemandLetterReadinessGuidePage() {
                   </p>
                 </div>
 
-                <h3 id="two-week-tracking">
-                  Track two weeks of new files through closure
-                </h3>
-                <p>
-                  Keep your current process in place. For two weeks, score every
-                  file entering the drafting queue and open a log entry for each
-                  gap. If a request predates the handoff, record its original
-                  date.
-                </p>
-                <p>
-                  The person who owns the gap logs each contact as it happens
-                  and sets the next check. The drafter records when work stops
-                  and resumes. As manager, review overdue checks and unassigned
-                  items each day.
-                </p>
-                <p>
-                  <strong>
-                    The two weeks determine which files you include.
-                  </strong>{" "}
-                  Keep tracking every gap on those files until someone verifies
-                  the return or closes the gap under the firm&rsquo;s
-                  instructions. Record the closure date and reason. On day 15,
-                  every open item still needs an owner and a next check.
-                </p>
-                <p>
-                  If four files reach your desk with missing records, the first
-                  question is &ldquo;Four out of how many?&rdquo; For that
-                  period, divide the number of files with at least one missing
-                  record at handoff by the number you could assess. Count each
-                  file once. Report how many files had too little information to
-                  score.
-                </p>
+                <div data-guide-section="two-week-tracking">
+                  <h3 id="two-week-tracking">
+                    Track two weeks of new files through closure
+                  </h3>
+                  <p>
+                    Keep your current process in place. For two weeks, score every
+                    file entering the drafting queue and open a log entry for each
+                    gap. If a request predates the handoff, record its original
+                    date.
+                  </p>
+                  <p>
+                    The person who owns the gap logs each contact as it happens
+                    and sets the next check. The drafter records when work stops
+                    and resumes. As manager, review overdue checks and unassigned
+                    items each day.
+                  </p>
+                  <p>
+                    <strong>
+                      The two weeks determine which files you include.
+                    </strong>{" "}
+                    Keep tracking every gap on those files until someone verifies
+                    the return or closes the gap under the firm&rsquo;s
+                    instructions. Record the closure date and reason. On day 15,
+                    every open item still needs an owner and a next check.
+                  </p>
+                  <p>
+                    If four files reach your desk with missing records, the first
+                    question is &ldquo;Four out of how many?&rdquo; For that
+                    period, divide the number of files with at least one missing
+                    record at handoff by the number you could assess. Count each
+                    file once. Report how many files had too little information to
+                    score.
+                  </p>
 
-                <div className="guide-table-wrap is-stacked">
-                  <table className="guide-table guide-table--stacked">
-                    <thead>
-                      <tr>
-                        <th scope="col">Measure</th>
-                        <th scope="col">How to record it</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {TWO_WEEK_MEASURES.map((row) => (
-                        <tr key={row.measure}>
-                          <td data-label="Measure">{row.measure}</td>
-                          <td data-label="How to record it">
-                            {row.howToRecord}
-                          </td>
+                  <div className="guide-table-wrap is-stacked">
+                    <table className="guide-table guide-table--stacked">
+                      <thead>
+                        <tr>
+                          <th scope="col">Measure</th>
+                          <th scope="col">How to record it</th>
                         </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-
-                <p>
-                  These intervals can overlap. A four-day provider wait that
-                  blocked drafting only on the last day counts as one day of
-                  drafting delay. Adding the two figures would double-count that
-                  day.
-                </p>
-
-                <details id="tracking-line" className="guide-disclosure" open>
-                  <summary>Copy a tracking line for each gap</summary>
-                  <div className="guide-disclosure-body">
-                    <div className="guide-tool-actions no-print">
-                      <CopyTemplateButton
-                        templateKey="trackingLine"
-                        label="Copy tracking line"
-                      />
-                    </div>
-                    <pre className="guide-tracking-pre">
-                      {COPY_TEMPLATES.trackingLine}
-                    </pre>
+                      </thead>
+                      <tbody>
+                        {TWO_WEEK_MEASURES.map((row) => (
+                          <tr key={row.measure}>
+                            <td data-label="Measure">{row.measure}</td>
+                            <td data-label="How to record it">
+                              {row.howToRecord}
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
                   </div>
-                </details>
+
+                  <p>
+                    These intervals can overlap. A four-day provider wait that
+                    blocked drafting only on the last day counts as one day of
+                    drafting delay. Adding the two figures would double-count that
+                    day.
+                  </p>
+
+                  <details id="tracking-line" className="guide-disclosure" open>
+                    <summary>Copy a tracking line for each gap</summary>
+                    <div className="guide-disclosure-body">
+                      <div className="guide-tool-actions no-print">
+                        <CopyTemplateButton
+                          templateKey="trackingLine"
+                          label="Copy tracking line"
+                        />
+                      </div>
+                      <pre className="guide-tracking-pre">
+                        {COPY_TEMPLATES.trackingLine}
+                      </pre>
+                    </div>
+                  </details>
+                </div>
               </section>
 
               {/* Section 3 */}
               <section id="handoff-decisions" className="guide-section">
-                <h2>3. Make two decisions at the handoff</h2>
+                <div data-guide-section="handoff-decisions">
+                  <h2>3. Make two decisions at the handoff</h2>
 
                 <div className="guide-decision-block">
                   <p className="guide-decision-kicker">Decision 1</p>
@@ -531,8 +543,12 @@ export default function DemandLetterReadinessGuidePage() {
                     before deciding.
                   </p>
                 </div>
+                </div>
 
-                <div className="guide-report-block">
+                <div
+                  className="guide-report-block"
+                  data-guide-section="four-line-report"
+                >
                   <p className="guide-decision-kicker is-report">
                     Handoff summary
                   </p>
@@ -573,7 +589,8 @@ export default function DemandLetterReadinessGuidePage() {
 
               {/* Section 4 */}
               <section id="worked-example" className="guide-section">
-                <h2>4. How one draft moved forward with two open requests</h2>
+                <div data-guide-section="worked-example">
+                  <h2>4. How one draft moved forward with two open requests</h2>
 
                 <div className="guide-callout is-sim">
                   <p className="guide-callout-title">
@@ -755,10 +772,12 @@ export default function DemandLetterReadinessGuidePage() {
                   Counsel still had to set the demand amount, complete the terms
                   and decide on release.
                 </p>
+                </div>
 
-                <h3 id="completed-scorecard">
-                  What the scorecard tells a manager
-                </h3>
+                <div data-guide-section="completed-scorecard">
+                  <h3 id="completed-scorecard">
+                    What the scorecard tells a manager
+                  </h3>
                 <p>
                   The scorecard for #2048 covers the August 10 handoff and
                   follow-ups through August 28. File B is a separate fictional
@@ -865,10 +884,15 @@ export default function DemandLetterReadinessGuidePage() {
                   packet. See the retrieval history on page 5, totals on page 7
                   and supporting excerpts on pages 8&ndash;10.
                 </p>
+                </div>
               </section>
 
               {/* Section 5 */}
-              <section id="staff-checklist" className="guide-section">
+              <section
+                id="staff-checklist"
+                className="guide-section"
+                data-guide-section="staff-checklist"
+              >
                 <h2>5. Give your team a checklist they can use</h2>
                 <p>
                   Copy this into your matter system for the person reviewing
@@ -939,9 +963,12 @@ export default function DemandLetterReadinessGuidePage() {
               <aside className="guide-closing-panel" aria-label="Try the simulated handoff">
                 <h2>Try the handoff on the simulated file</h2>
                 <p>
-                  <Link href="/records-to-demand">
+                  <GuideSampleLink
+                    href="/records-to-demand"
+                    placement="article_closing_inline"
+                  >
                     Open the August 10 sample
-                  </Link>{" "}
+                  </GuideSampleLink>{" "}
                   and select <strong>Gaps &rarr; #BV-07</strong>. Find the July
                   19 charge and trace how Catena arrived at $2,420. Could a
                   second person explain the subtotal without calling the
@@ -954,9 +981,13 @@ export default function DemandLetterReadinessGuidePage() {
                 </p>
 
                 <div className="guide-closing-actions no-print">
-                  <Link href="/records-to-demand" className="btn-primary">
+                  <GuideSampleLink
+                    href="/records-to-demand"
+                    className="btn-primary"
+                    placement="article_closing_cta"
+                  >
                     Open the August 10 sample
-                  </Link>
+                  </GuideSampleLink>
                   <TrackedLink
                     href="/conversation?intent=walkthrough"
                     className="text-link"

@@ -1,6 +1,7 @@
 "use client";
 
 import posthog from "posthog-js";
+import type { GuideTelemetryContext } from "@/lib/guide-telemetry";
 
 const ENABLE_META_PIXEL = false;
 const STORAGE_KEY = "catena_attribution_v1";
@@ -21,6 +22,26 @@ function sanitizeTag(raw: string): string {
 
 let initialized = false;
 let currentRouteTag = "unknown";
+let activeGuideContext: GuideTelemetryContext | null = null;
+
+export function setGuideContext(context: GuideTelemetryContext): void {
+  activeGuideContext = { ...context };
+}
+
+export function clearGuideContext(expectedViewId?: string): void {
+  if (
+    expectedViewId &&
+    activeGuideContext &&
+    activeGuideContext.guide_view_id !== expectedViewId
+  ) {
+    return;
+  }
+  activeGuideContext = null;
+}
+
+export function getActiveGuideContext(): GuideTelemetryContext | null {
+  return activeGuideContext ? { ...activeGuideContext } : null;
+}
 
 declare global {
   interface Window {
@@ -172,11 +193,13 @@ export function trackSiteEvent(
   const routeTag =
     document.body?.dataset?.route || currentRouteTag || window.location.pathname;
   const attribution = getAttribution();
+  const guideProps = activeGuideContext ? { ...activeGuideContext } : {};
   const payload: Record<string, unknown> = {
     event: eventName,
     route: routeTag,
     timestamp: new Date().toISOString(),
     ...attribution,
+    ...guideProps,
     ...props,
   };
 
@@ -194,8 +217,15 @@ export function trackSiteEvent(
   return payload;
 }
 
-export function initSitePostHog(routeTag: string): void {
+export function initSitePostHog(
+  routeTag: string,
+  extraPageProps: Record<string, unknown> = {},
+  options: { preserveGuideContext?: boolean } = {},
+): void {
   if (typeof window === "undefined") return;
+  if (!options.preserveGuideContext) {
+    clearGuideContext();
+  }
   currentRouteTag = routeTag;
   if (document.body) {
     document.body.dataset.route = routeTag;
@@ -205,5 +235,8 @@ export function initSitePostHog(routeTag: string): void {
   if (Object.keys(attribution).length > 0 && initialized) {
     posthog.register(attribution);
   }
-  trackSiteEvent("page_viewed", { path: window.location.pathname });
+  trackSiteEvent("page_viewed", {
+    path: window.location.pathname,
+    ...extraPageProps,
+  });
 }

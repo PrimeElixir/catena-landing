@@ -1,8 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { COPY_TEMPLATES, STAFF_CHECKLIST_ITEMS } from "@/data/guide-demand-readiness";
-import { trackSiteEvent } from "@/lib/posthog";
+import { getActiveGuideContext, trackSiteEvent } from "@/lib/posthog";
 
 type TemplateKey = keyof typeof COPY_TEMPLATES;
 
@@ -128,11 +128,38 @@ export function PrintGuideButton({
 
 export function InteractiveStaffChecklist() {
   const [checked, setChecked] = useState<Record<string, boolean>>({});
+  const startedForViewRef = useRef<string | null>(null);
+  const completedForViewRef = useRef<string | null>(null);
 
   const completedCount = Object.values(checked).filter(Boolean).length;
 
   const toggle = (id: string) => {
-    setChecked((prev) => ({ ...prev, [id]: !prev[id] }));
+    const wasChecked = Boolean(checked[id]);
+    const nextValue = !wasChecked;
+    const nextState = { ...checked, [id]: nextValue };
+    setChecked(nextState);
+
+    if (!nextValue) return;
+
+    const viewKey =
+      getActiveGuideContext()?.guide_view_id ?? "__local_checklist_view__";
+    const nextCheckedCount = STAFF_CHECKLIST_ITEMS.reduce(
+      (sum, item) => sum + (nextState[item.id] ? 1 : 0),
+      0,
+    );
+
+    if (nextCheckedCount >= 1 && startedForViewRef.current !== viewKey) {
+      startedForViewRef.current = viewKey;
+      trackSiteEvent("guide_checklist_started");
+    }
+
+    if (
+      nextCheckedCount === STAFF_CHECKLIST_ITEMS.length &&
+      completedForViewRef.current !== viewKey
+    ) {
+      completedForViewRef.current = viewKey;
+      trackSiteEvent("guide_checklist_completed");
+    }
   };
 
   return (

@@ -1299,4 +1299,21 @@ test("Pre-Litigation Guides (/guides) and Guide 1 r7 preview meet editorial, num
       guideActionsSrc.includes('scope="checklist"'),
     "Print scorecard and Print checklist must scope print output to their respective single-page tool",
   );
+
+  // 10. Reusable guide analytics wiring and context isolation
+  const guideTelemetrySrc = readRepoFile("src/components/GuideTelemetry.tsx");
+  assert.ok(
+    guidesIndexSrc.includes("<GuideIndexTelemetry") &&
+      guidesIndexSrc.includes("<GuideSampleLink") &&
+      guide1Src.includes("<GuideArticleTelemetry guide={GUIDE_1_META}") &&
+      guide1Src.includes("<GuideSampleLink") &&
+      guide1Src.includes("data-guide-article-body") &&
+      guide1Src.includes('data-guide-section="staff-checklist"') &&
+      guideActionsSrc.includes("guide_checklist_started") &&
+      guideActionsSrc.includes("guide_checklist_completed") &&
+      guideTelemetrySrc.includes("clearGuideContext") &&
+      posthogSrc.includes("setGuideContext") &&
+      posthogSrc.includes("clearGuideContext"),
+    "Guides index and article must use shared reusable telemetry with route-exit context cleanup",
+  );
 });

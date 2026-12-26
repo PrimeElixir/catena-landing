@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { RouteTelemetry } from "@/components/RouteTelemetry";
+import { GuideIndexTelemetry, GuideSampleLink } from "@/components/GuideTelemetry";
+import { TrackedLink } from "@/components/RouteTelemetry";
 import { PRE_LITIGATION_GUIDES } from "@/data/guide-demand-readiness";
 import { buildBreadcrumbJsonLd, buildPageMetadata, SITE_ORIGIN } from "@/lib/seo";
 
@@ -54,7 +55,7 @@ export default function GuidesIndexPage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(collectionJsonLd) }}
       />
-      <RouteTelemetry route="guides" />
+      <GuideIndexTelemetry />
       <main id="main-content" tabIndex={-1}>
         <section className="guides-index-hero">
           <div className="container">
@@ -129,13 +130,20 @@ export default function GuidesIndexPage() {
                 <p>
                   Want to trace an interim demand package directly to signed
                   records and itemized bills?{" "}
-                  <Link href="/records-to-demand">
+                  <GuideSampleLink
+                    href="/records-to-demand"
+                    placement="index_standards_card"
+                  >
                     Open Simulated Matter #2048
-                  </Link>{" "}
+                  </GuideSampleLink>{" "}
                   or{" "}
-                  <Link href="/conversation?intent=walkthrough">
+                  <TrackedLink
+                    href="/conversation?intent=walkthrough"
+                    ctaName="guides_index_walkthrough"
+                    eventName="walkthrough_cta_clicked"
+                  >
                     book a walkthrough
-                  </Link>{" "}
+                  </TrackedLink>{" "}
                   without sharing client or matter details.
                 </p>
               </div>

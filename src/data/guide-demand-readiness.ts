@@ -1,5 +1,9 @@
+import type { GuideSectionDefinition } from "@/lib/guide-telemetry";
+
 export interface GuideIndexEntry {
   slug: string;
+  version: string;
+  routeTag: string;
   href: string;
   stageLabel: string;
   title: string;
@@ -7,11 +11,14 @@ export interface GuideIndexEntry {
   subtitle: string;
   description: string;
   highlights: readonly string[];
+  sections: readonly GuideSectionDefinition[];
 }
 
 export const PRE_LITIGATION_GUIDES: readonly GuideIndexEntry[] = [
   {
     slug: "personal-injury-demand-letter-checklist",
+    version: "r7",
+    routeTag: "guide-demand-letter-readiness",
     href: "/guides/personal-injury-demand-letter-checklist",
     stageLabel: "Demand preparation · Five-file audit",
     title: "Demand Letter Readiness — A Five-File Audit for Personal Injury Firms",
@@ -25,6 +32,40 @@ export const PRE_LITIGATION_GUIDES: readonly GuideIndexEntry[] = [
       "Blank five-file scorecard and two-week gap tracking log",
       "Worked simulated examples (Matter #2048 and File B)",
       "Printable 7-item staff checklist and one-line handoff format",
+    ],
+    sections: [
+      {
+        id: "why-demand-preparation-stalls",
+        label: "1. Why demand preparation stalls",
+      },
+      {
+        id: "scorecard",
+        label: "2. Five-file audit scorecard",
+      },
+      {
+        id: "two-week-tracking",
+        label: "Two-week tracking log",
+      },
+      {
+        id: "handoff-decisions",
+        label: "3. Two handoff decisions",
+      },
+      {
+        id: "four-line-report",
+        label: "Four-line manager report",
+      },
+      {
+        id: "worked-example",
+        label: "4. Simulated Matter #2048",
+      },
+      {
+        id: "completed-scorecard",
+        label: "Completed scorecard (#2048 vs File B)",
+      },
+      {
+        id: "staff-checklist",
+        label: "5. Staff handoff checklist",
+      },
     ],
   },
 ] as const;
