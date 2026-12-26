@@ -1288,4 +1288,15 @@ test("Pre-Litigation Guides (/guides) and Guide 1 r7 preview meet editorial, num
       guide1Src.includes("guide-decision-subpanel"),
     "Section 3 must visually group Decision 1 (with nested counsel questions) and Decision 2",
   );
+
+  // 9. Scoped 1-page printing for scorecard and checklist
+  const guideActionsSrc = readRepoFile("src/components/GuideToolActions.tsx");
+  assert.ok(
+    guideActionsSrc.includes("root.dataset.printScope = scope") &&
+      guide1Src.includes('data-print-unit="scorecard"') &&
+      guide1Src.includes('scope="scorecard"') &&
+      guide1Src.includes('data-print-unit="checklist"') &&
+      guideActionsSrc.includes('scope="checklist"'),
+    "Print scorecard and Print checklist must scope print output to their respective single-page tool",
+  );
 });

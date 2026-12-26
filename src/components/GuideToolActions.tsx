@@ -71,19 +71,55 @@ export function CopyTemplateButton({
   );
 }
 
+export type GuidePrintScope = "full" | "scorecard" | "checklist";
+
 export function PrintGuideButton({
   label = "Print guide & templates",
+  scope = "full",
 }: {
   label?: string;
+  scope?: GuidePrintScope;
 }) {
+  const handlePrint = () => {
+    const root = document.documentElement;
+    const mql =
+      typeof window.matchMedia === "function"
+        ? window.matchMedia("print")
+        : null;
+
+    let cleaned = false;
+    const cleanup = () => {
+      if (cleaned) return;
+      cleaned = true;
+      delete root.dataset.printScope;
+      window.removeEventListener("afterprint", cleanup);
+      mql?.removeEventListener?.("change", handleMediaChange);
+    };
+
+    const handleMediaChange = (event: MediaQueryListEvent) => {
+      if (!event.matches) {
+        cleanup();
+      }
+    };
+
+    if (scope === "full") {
+      delete root.dataset.printScope;
+    } else {
+      root.dataset.printScope = scope;
+      window.addEventListener("afterprint", cleanup, { once: true });
+      mql?.addEventListener?.("change", handleMediaChange);
+    }
+
+    trackSiteEvent("guide_printed", { scope });
+    window.print();
+  };
+
   return (
     <button
       type="button"
       className="guide-tool-btn"
-      onClick={() => {
-        trackSiteEvent("guide_printed");
-        window.print();
-      }}
+      data-print-trigger={scope}
+      onClick={handlePrint}
     >
       {label}
     </button>
@@ -113,7 +149,7 @@ export function InteractiveStaffChecklist() {
             templateKey="staffChecklist"
             label="Copy checklist & handoff line"
           />
-          <PrintGuideButton label="Print checklist" />
+          <PrintGuideButton label="Print checklist" scope="checklist" />
         </div>
       </div>
 

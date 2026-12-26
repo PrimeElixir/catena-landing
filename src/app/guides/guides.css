@@ -894,6 +894,11 @@
   flex-shrink: 0;
 }
 
+.guide-print-unit-header,
+.guide-print-unit-footer {
+  display: none;
+}
+
 /* Mobile / Tablet Inline TOC + Floating Contents Button (hidden on desktop) */
 .guide-mobile-toc,
 .guide-floating-contents-btn,
@@ -1245,5 +1250,109 @@
   .guide-checklist-item {
     break-inside: avoid;
     page-break-inside: avoid;
+  }
+
+  .guide-scorecard-fields {
+    padding: 5.5pt 7pt !important;
+    border: 0.75pt solid #999999 !important;
+    border-bottom: 0 !important;
+    border-radius: 0 !important;
+    font-size: 8.5pt !important;
+  }
+
+  .guide-fill-lines {
+    gap: 1.5pt !important;
+    font-size: 8pt !important;
+    line-height: 1.32 !important;
+  }
+
+  .guide-check-label {
+    padding: 5.5pt 8pt !important;
+  }
+
+  .guide-check-text {
+    font-size: 9pt !important;
+    line-height: 1.42 !important;
+  }
+
+  /* Scoped 1-page print for "Print scorecard" and "Print checklist" */
+  html[data-print-scope="scorecard"] .guide-article-hero,
+  html[data-print-scope="scorecard"] .guide-closing-panel,
+  html[data-print-scope="scorecard"]
+    .guide-section:not(:has([data-print-unit="scorecard"])),
+  html[data-print-scope="scorecard"]
+    .guide-section:has([data-print-unit="scorecard"])
+    > :not([data-print-unit="scorecard"]),
+  html[data-print-scope="checklist"] .guide-article-hero,
+  html[data-print-scope="checklist"] .guide-closing-panel,
+  html[data-print-scope="checklist"]
+    .guide-section:not(:has([data-print-unit="checklist"])),
+  html[data-print-scope="checklist"]
+    .guide-section:has([data-print-unit="checklist"])
+    > :not([data-print-unit="checklist"]) {
+    display: none !important;
+  }
+
+  html[data-print-scope="scorecard"] .guide-body-band,
+  html[data-print-scope="checklist"] .guide-body-band {
+    padding-block: 0 !important;
+  }
+
+  html[data-print-scope="scorecard"] .guide-section,
+  html[data-print-scope="checklist"] .guide-section {
+    margin-top: 0 !important;
+    padding-top: 0 !important;
+    border-top: 0 !important;
+  }
+
+  html[data-print-scope="scorecard"]
+    [data-print-unit="scorecard"]
+    .guide-print-unit-header,
+  html[data-print-scope="checklist"]
+    [data-print-unit="checklist"]
+    .guide-print-unit-header {
+    display: block !important;
+    padding-bottom: 7pt;
+    margin-bottom: 9pt;
+    border-bottom: 1.5pt solid #0A2540;
+  }
+
+  .guide-print-unit-kicker {
+    font-size: 7.5pt !important;
+    font-weight: 700 !important;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: #425466 !important;
+    margin: 0 0 3pt !important;
+  }
+
+  .guide-print-unit-title {
+    font-family: var(--font-serif), Georgia, serif !important;
+    font-size: 16pt !important;
+    font-weight: 500 !important;
+    color: #0A2540 !important;
+    margin: 0 0 3pt !important;
+    line-height: 1.2 !important;
+  }
+
+  .guide-print-unit-sub {
+    font-size: 8.5pt !important;
+    color: #425466 !important;
+    margin: 0 !important;
+    line-height: 1.4 !important;
+  }
+
+  html[data-print-scope="scorecard"]
+    [data-print-unit="scorecard"]
+    .guide-print-unit-footer,
+  html[data-print-scope="checklist"]
+    [data-print-unit="checklist"]
+    .guide-print-unit-footer {
+    display: block !important;
+    margin-top: 9pt !important;
+    padding-top: 5pt !important;
+    border-top: 0.75pt solid #CBD5E1;
+    font-size: 7.5pt !important;
+    color: #425466 !important;
   }
 }

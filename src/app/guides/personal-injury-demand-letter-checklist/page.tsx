@@ -238,49 +238,74 @@ export default function DemandLetterReadinessGuidePage() {
                   part of the same request.
                 </p>
 
-                <div className="guide-tool-bar no-print">
-                  <span className="guide-tool-meta">
-                    Blank five-file audit scorecard
-                  </span>
-                  <div className="guide-tool-actions">
-                    <CopyTemplateButton
-                      templateKey="scorecard"
-                      label="Copy scorecard"
-                    />
-                    <PrintGuideButton label="Print scorecard" />
+                <div className="guide-print-unit" data-print-unit="scorecard">
+                  <header className="guide-print-unit-header">
+                    <p className="guide-print-unit-kicker">
+                      Catena · Pre-Litigation Guide · Blank Five-File Audit
+                      Scorecard
+                    </p>
+                    <p className="guide-print-unit-title">
+                      Demand Letter Readiness &mdash; Five-File Audit Scorecard
+                    </p>
+                    <p className="guide-print-unit-sub">
+                      Score one file at a time. Count a missing chart and bill
+                      from one provider as a single gap if they were part of the
+                      same request. Not legal advice.
+                    </p>
+                  </header>
+
+                  <div className="guide-tool-bar no-print">
+                    <span className="guide-tool-meta">
+                      Blank five-file audit scorecard
+                    </span>
+                    <div className="guide-tool-actions">
+                      <CopyTemplateButton
+                        templateKey="scorecard"
+                        label="Copy scorecard"
+                      />
+                      <PrintGuideButton
+                        label="Print scorecard"
+                        scope="scorecard"
+                      />
+                    </div>
                   </div>
-                </div>
-                <div className="guide-scorecard-fields">
-                  <strong>File reference</strong> ＿＿ ·{" "}
-                  <strong>First handoff</strong> ＿＿ ·{" "}
-                  <strong>Reviewed through</strong> ＿＿ ·{" "}
-                  <strong>Reviewer</strong> ＿＿
-                </div>
-                <div className="guide-table-wrap has-toolbar is-stacked">
-                  <table className="guide-table guide-table--stacked">
-                    <thead>
-                      <tr>
-                        <th scope="col">Check</th>
-                        <th scope="col">What to count</th>
-                        <th scope="col">Your file</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {SCORECARD_ROWS.map((row) => (
-                        <tr key={row.check}>
-                          <td data-label="Check">{row.check}</td>
-                          <td data-label="What to count">{row.whatToCount}</td>
-                          <td data-label="Your file">
-                            <div className="guide-fill-lines">
-                              {row.yourFile.map((line) => (
-                                <span key={line}>{line}</span>
-                              ))}
-                            </div>
-                          </td>
+                  <div className="guide-scorecard-fields">
+                    <strong>File reference</strong> ＿＿ ·{" "}
+                    <strong>First handoff</strong> ＿＿ ·{" "}
+                    <strong>Reviewed through</strong> ＿＿ ·{" "}
+                    <strong>Reviewer</strong> ＿＿
+                  </div>
+                  <div className="guide-table-wrap has-toolbar is-stacked">
+                    <table className="guide-table guide-table--stacked">
+                      <thead>
+                        <tr>
+                          <th scope="col">Check</th>
+                          <th scope="col">What to count</th>
+                          <th scope="col">Your file</th>
                         </tr>
-                      ))}
-                    </tbody>
-                  </table>
+                      </thead>
+                      <tbody>
+                        {SCORECARD_ROWS.map((row) => (
+                          <tr key={row.check}>
+                            <td data-label="Check">{row.check}</td>
+                            <td data-label="What to count">{row.whatToCount}</td>
+                            <td data-label="Your file">
+                              <div className="guide-fill-lines">
+                                {row.yourFile.map((line) => (
+                                  <span key={line}>{line}</span>
+                                ))}
+                              </div>
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+
+                  <p className="guide-print-unit-footer">
+                    Catena ·
+                    catenaos.com/guides/personal-injury-demand-letter-checklist
+                  </p>
                 </div>
 
                 <h3 id="two-week-tracking">
@@ -851,17 +876,38 @@ export default function DemandLetterReadinessGuidePage() {
                   before accepting the handoff.
                 </p>
 
-                <InteractiveStaffChecklist />
+                <div className="guide-print-unit" data-print-unit="checklist">
+                  <header className="guide-print-unit-header">
+                    <p className="guide-print-unit-kicker">
+                      Catena · Pre-Litigation Guide · Staff Handoff Checklist
+                    </p>
+                    <p className="guide-print-unit-title">
+                      Demand Letter Readiness &mdash; Staff Handoff Checklist
+                    </p>
+                    <p className="guide-print-unit-sub">
+                      For the person reviewing each provider return. Ask the
+                      drafter to trace one charge before accepting the handoff.
+                      Not legal advice.
+                    </p>
+                  </header>
 
-                <h3>One handoff line per open item</h3>
-                <blockquote className="guide-quote-card">
-                  <p>
-                    Provider and service date &hellip; · Bill line and amount
-                    &hellip; · Missing evidence &hellip; · Include or hold
-                    &hellip; · Owner &hellip; · Last action &hellip; · Next
-                    check &hellip; · Escalate or close when &hellip;
+                  <InteractiveStaffChecklist />
+
+                  <h3>One handoff line per open item</h3>
+                  <blockquote className="guide-quote-card">
+                    <p>
+                      Provider and service date &hellip; · Bill line and amount
+                      &hellip; · Missing evidence &hellip; · Include or hold
+                      &hellip; · Owner &hellip; · Last action &hellip; · Next
+                      check &hellip; · Escalate or close when &hellip;
+                    </p>
+                  </blockquote>
+
+                  <p className="guide-print-unit-footer">
+                    Catena ·
+                    catenaos.com/guides/personal-injury-demand-letter-checklist
                   </p>
-                </blockquote>
+                </div>
 
                 <h3>Example entry based on the August 19 history</h3>
                 <blockquote className="guide-quote-card">
