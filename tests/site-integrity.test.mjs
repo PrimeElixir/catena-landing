@@ -180,9 +180,15 @@ test("Homepage JSON-LD includes Organization, Service, and verbatim 11-item FAQP
   }
 });
 
-test("sitemap includes both /demo/shell-make-time and preserved /demo/catenamonday (10 indexed URLs) and excludes counsel draft comparison pages", () => {
+test("sitemap includes /guides, Guide 1, /demo/shell-make-time, and /demo/catenamonday (12 indexed URLs) and excludes counsel draft comparison pages", () => {
   const urls = sitemap().map((entry) => entry.url);
-  assert.equal(urls.length, 10);
+  assert.equal(urls.length, 12);
+  assert.ok(urls.includes("https://www.catenaos.com/guides"));
+  assert.ok(
+    urls.includes(
+      "https://www.catenaos.com/guides/personal-injury-demand-letter-checklist",
+    ),
+  );
   assert.ok(urls.includes("https://www.catenaos.com/demo/shell-make-time"));
   assert.ok(urls.includes("https://www.catenaos.com/demo/catenamonday"));
   assert.equal(urls.some((u) => u.includes("/vs-")), false);
@@ -670,7 +676,7 @@ test("QR and mailer attribution keys (qr_batch, qr_firm, r, ref) survive route n
 
 test("SEO metadata, sitemap timestamps, subpage breadcrumbs, and /llms.txt stay crawler-ready and clean", () => {
   const entries = sitemap();
-  assert.equal(entries.length, 10);
+  assert.equal(entries.length, 12);
   for (const entry of entries) {
     assert.ok(entry.lastModified instanceof Date, `${entry.url} must define lastModified`);
     assert.ok(entry.changeFrequency, `${entry.url} must define changeFrequency`);
@@ -1133,4 +1139,205 @@ test("Matter #2048 Lindenwood ED supervisor escalation matches Guide 1 r7 July 2
 
   assert.equal(MATTER_2048_TOTALS.verified, "$9,640.00");
   assert.equal(MATTER_2048_AUGUST_28_BRIDGE.verifiedFinal, "$13,060.00");
+});
+
+test("Pre-Litigation Guides (/guides) and Guide 1 r7 preview meet editorial, numerical, SEO, and safety checks", () => {
+  const guidesIndexSrc = readRepoFile("src/app/guides/page.tsx");
+  const guide1Src = readRepoFile(
+    "src/app/guides/personal-injury-demand-letter-checklist/page.tsx",
+  );
+  const guide1DataSrc = readRepoFile("src/data/guide-demand-readiness.ts");
+  const siteSrc = readRepoFile("src/components/Site.tsx");
+  const rtdSrc = readRepoFile("src/app/records-to-demand/page.tsx");
+  const posthogSrc = readRepoFile("src/lib/posthog.ts");
+
+  // 1. Navigation & sitemap inclusion for production release
+  assert.ok(
+    siteSrc.includes('{ href: "/guides", label: "Guides" }'),
+    "PRIMARY_NAV must include Guides link for desktop and mobile nav",
+  );
+  const sitemapUrls = sitemap().map((e) => e.url);
+  assert.ok(
+    sitemapUrls.includes("https://www.catenaos.com/guides") &&
+      sitemapUrls.includes(
+        "https://www.catenaos.com/guides/personal-injury-demand-letter-checklist",
+      ),
+    "Approved Pre-Litigation Guides routes must be included in sitemap.xml",
+  );
+
+  // 2. /guides index checks
+  assert.ok(guidesIndexSrc.includes("Pre-Litigation Guides"));
+  assert.ok(
+    guidesIndexSrc.includes(
+      "Practical guides for personal injury teams managing cases from",
+    ),
+  );
+  assert.ok(guidesIndexSrc.includes("Read the guide"));
+  assert.equal(
+    /coming soon|sign up|subscribe|waitlist/i.test(guidesIndexSrc),
+    false,
+    "/guides must have no placeholders or sign-up gate",
+  );
+
+  // 3. Guide 1 r7 SEO, metadata, structured data, and zero invented publication date
+  assert.ok(
+    guide1DataSrc.includes(
+      "Demand Letter Readiness — A Five-File Audit for Personal Injury Firms",
+    ),
+  );
+  assert.ok(
+    guide1DataSrc.includes(
+      "Demand Letter Readiness Checklist for Personal Injury Firms",
+    ),
+  );
+  assert.ok(
+    guide1DataSrc.includes(
+      "Audit five files for missing medical records, unsupported charges and late follow-ups. Decide what can go to counsel and who owns the next check.",
+    ),
+  );
+  assert.ok(
+    guide1Src.includes("datePublished: GUIDE_1_META.publishedDate") &&
+      guide1Src.includes("dateModified: GUIDE_1_META.publishedDate") &&
+      guide1DataSrc.includes('publishedDate: "2026-12-26"') &&
+      guide1DataSrc.includes('publishedLabel: "December 26, 2026"') &&
+      guide1Src.includes("<time dateTime={GUIDE_1_META.publishedDate}>"),
+    "Guide 1 production release must align visible publication date with Article JSON-LD datePublished",
+  );
+
+  // 4. Exclude internal Notion review labels and links from reader layout
+  const combinedGuide = `${guidesIndexSrc}\n${guide1Src}\n${guide1DataSrc}`;
+  assert.equal(
+    /Private draft|For review only|app\.notion\.com|notion\.so/i.test(
+      combinedGuide,
+    ),
+    false,
+    "Reader layout must exclude internal Notion review markings and links",
+  );
+
+  // 5. All five sections, tools, CMS sources, and Matter #2048 / File B figures
+  const requiredFragments = [
+    "1. Why demand preparation stalls",
+    "2. Audit your last five files",
+    "3. Make two decisions at the handoff",
+    "4. How one draft moved forward with two open requests",
+    "5. Give your team a checklist they can use",
+    'id="scorecard"',
+    'id="staff-checklist"',
+    "Monday, July 21",
+    "Hospital · 7 contacts",
+    "Therapy · 3 follow-ups",
+    "$2,715 billed",
+    "$75 missed-visit fee",
+    "$220 held",
+    "$2,420 verified",
+    "$9,640",
+    "$3,420",
+    "$13,060",
+    "$1,315",
+    "Included once in the $4,200",
+    "$680",
+    "cms.gov/initiatives/your-patient-rights/medical-bill-rights/get-help/guides-resources/read-explanation-benefits",
+    "cms.gov/medicare/coordination-benefits-recovery/attorney-services/conditional-payment-information",
+    'href="/records-to-demand"',
+    "#BV-07",
+    'href="/conversation?intent=walkthrough"',
+    'href="/coexistence"',
+    'href="/guides"',
+  ];
+  for (const frag of requiredFragments) {
+    assert.ok(
+      combinedGuide.includes(frag),
+      `Guide 1 preview missing required fragment: ${frag}`,
+    );
+  }
+  assert.equal(
+    /07\/29|July 29/i.test(combinedGuide),
+    false,
+    "Guide 1 must not contain superseded July 29 date",
+  );
+
+  // 6. Contextual backlink from /records-to-demand (preview) without touching PDF form
+  assert.ok(
+    rtdSrc.includes('href="/guides/personal-injury-demand-letter-checklist"'),
+    "/records-to-demand must include contextual backlink to Guide 1 in preview",
+  );
+  assert.ok(
+    rtdSrc.includes('id="request-sample-pdf"'),
+    "/records-to-demand must preserve #request-sample-pdf section untouched",
+  );
+
+  // 7. PostHog preview host suppression
+  assert.ok(
+    posthogSrc.includes("isProductionTelemetryHost") &&
+      posthogSrc.includes("www.catenaos.com"),
+    "PostHog init must gate live ingestion to production hosts so previews never pollute analytics",
+  );
+
+  // 8. Desktop + mobile TOC scrollspy, stacked mobile tables, one-field-per-line Follow-ups, and Section 3 hierarchy
+  const guideTocSrc = readRepoFile("src/components/GuideToc.tsx");
+  assert.ok(
+    guide1Src.includes("<GuideToc items={GUIDE_TOC_ITEMS}") &&
+      guide1Src.includes("<GuideMobileToc items={GUIDE_TOC_ITEMS}") &&
+      guideTocSrc.includes('aria-current={isActive ? "location" : undefined}') &&
+      guideTocSrc.includes("guide-floating-contents-btn"),
+    "Guide 1 must provide active-section desktop TOC and collapsed mobile TOC + floating Contents button",
+  );
+  assert.ok(
+    guide1Src.includes("guide-table--stacked") &&
+      guide1Src.includes('data-label="Your file"') &&
+      guide1Src.includes('data-label="Simulated File B"'),
+    "Guide 1 tables must stack cleanly on phones with column data-labels",
+  );
+  assert.equal(
+    guide1DataSrc.includes("Corrections ＿＿ · Checks ＿＿"),
+    false,
+    "Follow-ups scorecard blanks must sit one field per line without mid-field wraps",
+  );
+  assert.ok(
+    guide1Src.includes("Decision 1") &&
+      guide1Src.includes("Decision 2") &&
+      guide1Src.includes("guide-decision-subpanel"),
+    "Section 3 must visually group Decision 1 (with nested counsel questions) and Decision 2",
+  );
+
+  // 9. Scoped 1-page printing for scorecard and checklist
+  const guideActionsSrc = readRepoFile("src/components/GuideToolActions.tsx");
+  assert.ok(
+    guideActionsSrc.includes("root.dataset.printScope = scope") &&
+      guide1Src.includes('data-print-unit="scorecard"') &&
+      guide1Src.includes('scope="scorecard"') &&
+      guide1Src.includes('data-print-unit="checklist"') &&
+      guideActionsSrc.includes('scope="checklist"'),
+    "Print scorecard and Print checklist must scope print output to their respective single-page tool",
+  );
+
+  // 10. Reusable guide analytics wiring and context isolation
+  const guideTelemetrySrc = readRepoFile("src/components/GuideTelemetry.tsx");
+  assert.ok(
+    guidesIndexSrc.includes("<GuideIndexTelemetry") &&
+      guidesIndexSrc.includes("<GuideSampleLink") &&
+      guide1Src.includes("<GuideArticleTelemetry guide={GUIDE_1_META}") &&
+      guide1Src.includes("<GuideSampleLink") &&
+      guide1Src.includes("data-guide-article-body") &&
+      guide1Src.includes('data-guide-section="staff-checklist"') &&
+      guideActionsSrc.includes("guide_checklist_started") &&
+      guideActionsSrc.includes("guide_checklist_completed") &&
+      guideTelemetrySrc.includes("clearGuideContext") &&
+      posthogSrc.includes("setGuideContext") &&
+      posthogSrc.includes("clearGuideContext"),
+    "Guides index and article must use shared reusable telemetry with route-exit context cleanup",
+  );
+
+  // 11. Priya's two pre-release editorial clarifications
+  assert.ok(
+    guide1Src.includes("File B is a separate fictional") &&
+      guide1Src.includes("example from June 2025."),
+    "Comparison must identify File B as a separate fictional example from June 2025",
+  );
+  assert.ok(
+    guide1Src.includes("In this example, &ldquo;verified&rdquo; means the reviewer") &&
+      guide1Src.includes("establish medical necessity, what the client owes or what") &&
+      guide1Src.includes("separate from the client&rsquo;s decision on"),
+    "Worked example must define 'verified' and keep sending the letter separate from the client's settlement decision",
+  );
 });

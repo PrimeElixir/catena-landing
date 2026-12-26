@@ -1,6 +1,7 @@
 "use client";
 
 import posthog from "posthog-js";
+import type { GuideTelemetryContext } from "@/lib/guide-telemetry";
 
 const ENABLE_META_PIXEL = false;
 const STORAGE_KEY = "catena_attribution_v1";
@@ -21,6 +22,26 @@ function sanitizeTag(raw: string): string {
 
 let initialized = false;
 let currentRouteTag = "unknown";
+let activeGuideContext: GuideTelemetryContext | null = null;
+
+export function setGuideContext(context: GuideTelemetryContext): void {
+  activeGuideContext = { ...context };
+}
+
+export function clearGuideContext(expectedViewId?: string): void {
+  if (
+    expectedViewId &&
+    activeGuideContext &&
+    activeGuideContext.guide_view_id !== expectedViewId
+  ) {
+    return;
+  }
+  activeGuideContext = null;
+}
+
+export function getActiveGuideContext(): GuideTelemetryContext | null {
+  return activeGuideContext ? { ...activeGuideContext } : null;
+}
 
 declare global {
   interface Window {
@@ -64,12 +85,24 @@ export function getAttribution(): Record<string, string> {
   return merged;
 }
 
+const PRODUCTION_TELEMETRY_HOSTS = new Set([
+  "www.catenaos.com",
+  "catenaos.com",
+]);
+
+export function isProductionTelemetryHost(): boolean {
+  if (typeof window === "undefined") return false;
+  return PRODUCTION_TELEMETRY_HOSTS.has(window.location.hostname.toLowerCase());
+}
+
 /**
  * Lazily initialize PostHog on the client through the first-party `/ingest` proxy.
- * Safely returns false when `NEXT_PUBLIC_POSTHOG_KEY` is unset or on the server.
+ * Safely returns false when `NEXT_PUBLIC_POSTHOG_KEY` is unset, on preview/local hosts,
+ * or on the server (preventing preview traffic from polluting production analytics).
  */
 export function initDemoPostHog(recipientTag?: string): boolean {
   if (typeof window === "undefined") return false;
+  if (!isProductionTelemetryHost()) return false;
   const key = process.env.NEXT_PUBLIC_POSTHOG_KEY?.trim();
   if (!key) return false;
 
@@ -160,11 +193,13 @@ export function trackSiteEvent(
   const routeTag =
     document.body?.dataset?.route || currentRouteTag || window.location.pathname;
   const attribution = getAttribution();
+  const guideProps = activeGuideContext ? { ...activeGuideContext } : {};
   const payload: Record<string, unknown> = {
     event: eventName,
     route: routeTag,
     timestamp: new Date().toISOString(),
     ...attribution,
+    ...guideProps,
     ...props,
   };
 
@@ -182,8 +217,15 @@ export function trackSiteEvent(
   return payload;
 }
 
-export function initSitePostHog(routeTag: string): void {
+export function initSitePostHog(
+  routeTag: string,
+  extraPageProps: Record<string, unknown> = {},
+  options: { preserveGuideContext?: boolean } = {},
+): void {
   if (typeof window === "undefined") return;
+  if (!options.preserveGuideContext) {
+    clearGuideContext();
+  }
   currentRouteTag = routeTag;
   if (document.body) {
     document.body.dataset.route = routeTag;
@@ -193,5 +235,8 @@ export function initSitePostHog(routeTag: string): void {
   if (Object.keys(attribution).length > 0 && initialized) {
     posthog.register(attribution);
   }
-  trackSiteEvent("page_viewed", { path: window.location.pathname });
+  trackSiteEvent("page_viewed", {
+    path: window.location.pathname,
+    ...extraPageProps,
+  });
 }

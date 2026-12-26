@@ -173,6 +173,32 @@ export default function RecordsToDemandPage() {
 
             <ScopeBoundariesView variant="section" />
 
+            <div className="rtd-guide-bridge no-print">
+              <div className="rtd-guide-bridge-copy">
+                <p className="rtd-guide-bridge-kicker">
+                  Pre-Litigation Guide · Five-File Audit
+                </p>
+                <p>
+                  <strong>
+                    Auditing your own records-to-demand handoff?
+                  </strong>{" "}
+                  Use the five-file scorecard, two-week tracking log, and staff
+                  checklist modeled on Simulated Matter #2048.
+                </p>
+              </div>
+              <div className="rtd-guide-bridge-links">
+                <Link
+                  href="/guides/personal-injury-demand-letter-checklist"
+                  className="text-link"
+                >
+                  Read Demand Letter Readiness guide &rarr;
+                </Link>
+                <Link href="/guides" className="text-link">
+                  All Pre-Litigation Guides
+                </Link>
+              </div>
+            </div>
+
             <div className="subpage-light-cta-row no-print">
               <Link href="/founding-firms" className="btn-primary">
                 See Founding 5-Matter Terms
