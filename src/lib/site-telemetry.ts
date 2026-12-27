@@ -77,6 +77,118 @@ export function scrollToAnchorTarget(
 const NATIVELY_FOCUSABLE_SELECTOR =
   'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), summary, iframe, [contenteditable]:not([contenteditable="false"])';
 
+const EDITABLE_TARGET_SELECTOR =
+  'input, textarea, select, [contenteditable]:not([contenteditable="false"])';
+
+const SPACE_INTERACTIVE_SELECTOR =
+  'a[href], button, summary, [role="button"], [role="link"], [role="tab"], [role="checkbox"], [role="radio"], [role="switch"]';
+
+const ARROW_WIDGET_SELECTOR =
+  '[role="tablist"], [role="tab"], [role="menu"], [role="listbox"]';
+
+const USER_SCROLL_KEYS = new Set([
+  "ArrowDown",
+  "ArrowUp",
+  "PageDown",
+  "PageUp",
+  "Home",
+  "End",
+  " ",
+  "Spacebar",
+]);
+
+/**
+ * Detect whether a DOM target belongs to a same-page `#anchor` link.
+ */
+export function isSamePageAnchorTarget(target: HTMLElement | null): boolean {
+  const anchor = target?.closest?.("a[href]") as HTMLAnchorElement | null;
+  if (!anchor) return false;
+  const rawHref = anchor.getAttribute("href") ?? "";
+  if (rawHref.startsWith("#") && rawHref.length > 1) return true;
+  if (typeof window === "undefined") return false;
+  try {
+    const resolved = new URL(anchor.href, window.location.href);
+    return (
+      resolved.origin === window.location.origin &&
+      resolved.pathname === window.location.pathname &&
+      resolved.search === window.location.search &&
+      resolved.hash.length > 1
+    );
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Return true only for unmodified keyboard inputs that intentionally scroll the
+ * viewport (PageDown/PageUp, ArrowDown/ArrowUp, Space outside controls/inputs,
+ * Home/End outside inputs/tablists).
+ */
+export function isUserScrollKeyEvent(
+  event: Pick<
+    KeyboardEvent,
+    "key" | "code" | "defaultPrevented" | "ctrlKey" | "metaKey" | "altKey" | "target"
+  >,
+): boolean {
+  if (
+    event.defaultPrevented ||
+    event.ctrlKey ||
+    event.metaKey ||
+    event.altKey
+  ) {
+    return false;
+  }
+
+  const isSpace =
+    event.key === " " || event.key === "Spacebar" || event.code === "Space";
+  if (!isSpace && !USER_SCROLL_KEYS.has(event.key)) {
+    return false;
+  }
+
+  const target = event.target as HTMLElement | null;
+  if (target && typeof target.closest === "function") {
+    if (target.closest(EDITABLE_TARGET_SELECTOR)) {
+      return false;
+    }
+    if (isSpace && target.closest(SPACE_INTERACTIVE_SELECTOR)) {
+      return false;
+    }
+    if (!isSpace && event.key !== "PageDown" && event.key !== "PageUp") {
+      if (target.closest(ARROW_WIDGET_SELECTOR)) {
+        return false;
+      }
+    }
+  }
+
+  return true;
+}
+
+/**
+ * Return true when a pointerdown/mousedown targets the viewport scrollbar or
+ * initiates middle-click autoscroll, without triggering on normal page clicks.
+ */
+export function isScrollbarPointerEvent(
+  event: Pick<PointerEvent, "button" | "clientX" | "target">,
+): boolean {
+  if (event.button === 1) {
+    return true;
+  }
+  if (event.button !== 0 || typeof document === "undefined") {
+    return false;
+  }
+  const docEl = document.documentElement;
+  if (!docEl || event.target !== docEl) {
+    return false;
+  }
+  const viewportWidth =
+    typeof window !== "undefined" ? window.innerWidth : docEl.clientWidth;
+  return (
+    event.clientX >= docEl.clientWidth ||
+    event.clientX <= 0 ||
+    (viewportWidth > 0 && viewportWidth - event.clientX <= 20)
+  );
+}
+
 /**
  * Transfer keyboard focus to an in-page anchor target without overriding scroll
  * offsets (`preventScroll: true`). Preserves existing `tabindex` (such as

@@ -30,6 +30,9 @@ import {
 } from "../src/lib/posthog.ts";
 import {
   handleSamePageAnchorClick,
+  isSamePageAnchorTarget,
+  isScrollbarPointerEvent,
+  isUserScrollKeyEvent,
   measureCommercialViewport,
 } from "../src/lib/site-telemetry.ts";
 
@@ -1404,5 +1407,382 @@ test("end-to-end commercial journeys (RTD->Conversation, RTD early exit, bfcache
     globalThis.window = prevWindow;
     globalThis.document = prevDocument;
     globalThis.sessionStorage = prevSessionStorage;
+  }
+});
+
+test("Route-change automatic scroll-to-top emits zero scroll depth and zero transient section dwell; intentional keyboard/wheel/touch/scrollbar scroll credits depth immediately without a time cutoff", () => {
+  // Verify Next.js 16 instant route-reset opt-in and component scroll-intent wiring
+  const layoutSrc = readRepoFile("src/app/layout.tsx");
+  assert.ok(
+    layoutSrc.includes('data-scroll-behavior="smooth"'),
+    "RootLayout <html> must set data-scroll-behavior='smooth' for Next.js 16 instant route-change scroll reset",
+  );
+  const routeTelemetrySrc = readRepoFile("src/components/RouteTelemetry.tsx");
+  assert.ok(routeTelemetrySrc.includes("requireScrollIntent: true"));
+  assert.ok(routeTelemetrySrc.includes("isUserScrollKeyEvent"));
+  assert.ok(routeTelemetrySrc.includes("isScrollbarPointerEvent"));
+
+  const sectionIds = COMMERCIAL_ROUTES["records-to-demand"].sections.map(
+    (s) => s.id,
+  );
+
+  // 1. Reproduce Priya's footer transition: page mounts near bottom (scrollY=3900)
+  //    and automatically glides to top (scrollY=0) over 970ms with NO user scroll input.
+  const { events: autoEvents, emit: emitAuto } = createMockBus({
+    route: "records-to-demand",
+    page_version: "v1",
+    site_view_id: createSiteViewId(),
+  });
+  const t0 = 5_000_000;
+  const autoTracker = new SitePageTracker({
+    sectionIds,
+    emit: emitAuto,
+    requireScrollIntent: true,
+    initialNowMs: t0,
+  });
+
+  // Mount near bottom while prior page's footer scrollY is still active
+  autoTracker.observeViewport(
+    {
+      scrollY: 3900,
+      viewportHeight: 900,
+      articleTop: 72 - 3900,
+      articleHeight: 4800,
+      visibleSections: [
+        { id: "rtd-operating-scope", visiblePx: 650, visibleRatio: 0.8 },
+      ],
+    },
+    t0,
+    { isScrollEvent: false },
+  );
+
+  // Automatic bottom-to-top frames over 970ms (small per-frame deltas < 900px)
+  const resetFrames = [
+    [3300, 150, "rtd-operating-scope"],
+    [2700, 303, "rtd-supporting-examples"],
+    [2000, 480, "rtd-sample-request"],
+    [1300, 650, "rtd-binder"],
+    [600, 810, "rtd-binder"],
+    [0, 970, "rtd-hero"],
+  ];
+  for (const [y, offsetMs, secId] of resetFrames) {
+    autoTracker.observeViewport(
+      {
+        scrollY: y,
+        viewportHeight: 900,
+        articleTop: 72 - y,
+        articleHeight: 4800,
+        visibleSections: [{ id: secId, visiblePx: 520, visibleRatio: 0.7 }],
+      },
+      t0 + offsetMs,
+      { isScrollEvent: true },
+    );
+  }
+
+  // Stay settled at top for 5s without scrolling
+  autoTracker.tick(t0 + 2500);
+  autoTracker.tick(t0 + 3500);
+  autoTracker.emitExitSummary(t0 + 5000, { endReason: "route_change" });
+
+  assert.deepEqual(
+    autoEvents.filter((e) => e.event === "site_scroll_depth"),
+    [],
+    "Automatic bottom-to-top route transition must emit zero site_scroll_depth milestones",
+  );
+  assert.deepEqual(
+    autoEvents
+      .filter((e) => e.event === "site_section_viewed")
+      .map((e) => e.props.section_id),
+    ["rtd-hero"],
+    "Only the settled top section (not transient bottom sections) may qualify section dwell",
+  );
+  const autoSummary = autoEvents.find((e) => e.event === "site_read_summary");
+  assert.ok(autoSummary);
+  assert.equal(autoSummary.props.max_percent, 0);
+  assert.equal(autoSummary.props.last_section, "rtd-hero");
+  assert.equal(autoSummary.props.end_reason, "route_change");
+
+  // 2. Slow (>2s) automatic scroll restoration must STILL emit zero depth and zero
+  //    false section dwell for passing sections (proving fix is NOT a time cutoff)
+  const { events: slowEvents, emit: emitSlow } = createMockBus({
+    route: "records-to-demand",
+    page_version: "v1",
+    site_view_id: createSiteViewId(),
+  });
+  const slowTracker = new SitePageTracker({
+    sectionIds,
+    emit: emitSlow,
+    requireScrollIntent: true,
+    initialNowMs: t0,
+  });
+  slowTracker.observeViewport(
+    {
+      scrollY: 3900,
+      viewportHeight: 900,
+      articleTop: 72 - 3900,
+      articleHeight: 4800,
+      visibleSections: [
+        { id: "rtd-operating-scope", visiblePx: 650, visibleRatio: 0.8 },
+      ],
+    },
+    t0,
+    { isScrollEvent: false },
+  );
+  for (let step = 1; step <= 10; step += 1) {
+    const y = Math.max(0, 3900 - step * 390);
+    slowTracker.observeViewport(
+      {
+        scrollY: y,
+        viewportHeight: 900,
+        articleTop: 72 - y,
+        articleHeight: 4800,
+        visibleSections: [
+          {
+            id: y > 1000 ? "rtd-operating-scope" : "rtd-hero",
+            visiblePx: 500,
+            visibleRatio: 0.6,
+          },
+        ],
+      },
+      t0 + step * 300, // 3 full seconds of automatic gliding
+      { isScrollEvent: true },
+    );
+  }
+  assert.equal(
+    slowEvents.filter((e) => e.event === "site_scroll_depth").length,
+    0,
+  );
+  assert.equal(
+    slowEvents.filter((e) => e.event === "site_section_viewed").length,
+    0,
+    "Moving automatic scroll frames must not accumulate 2s dwell on passing sections",
+  );
+
+  // Once settled at y=0, user intentionally scrolls (e.g. PageDown / wheel / touch) -> 25/50/75/100 credit cleanly
+  slowTracker.recordScrollIntent(t0 + 3200);
+  for (let y = 500; y <= 4000; y += 500) {
+    slowTracker.observeViewport(
+      {
+        scrollY: y,
+        viewportHeight: 900,
+        articleTop: 72 - y,
+        articleHeight: 4800,
+        visibleSections: [{ id: "rtd-binder", visiblePx: 520, visibleRatio: 0.6 }],
+      },
+      t0 + 3200 + y,
+      { isScrollEvent: true },
+    );
+  }
+  assert.deepEqual(
+    slowEvents
+      .filter((e) => e.event === "site_scroll_depth")
+      .map((e) => e.props.percent),
+    [25, 50, 75, 100],
+  );
+
+  // 3. Fast human reader starting deliberate PageDown at 200ms after load is credited
+  //    immediately (zero time cutoff)
+  const { events: fastHumanEvents, emit: emitFast } = createMockBus({
+    route: "records-to-demand",
+    page_version: "v1",
+    site_view_id: createSiteViewId(),
+  });
+  const fastTracker = new SitePageTracker({
+    sectionIds,
+    emit: emitFast,
+    requireScrollIntent: true,
+    initialNowMs: t0,
+  });
+  fastTracker.observeViewport(
+    {
+      scrollY: 0,
+      viewportHeight: 900,
+      articleTop: 72,
+      articleHeight: 4800,
+      visibleSections: [{ id: "rtd-hero", visiblePx: 400, visibleRatio: 0.9 }],
+    },
+    t0,
+    { isScrollEvent: false },
+  );
+  fastTracker.recordScrollIntent(t0 + 200);
+  for (const [y, ms] of [
+    [600, 260],
+    [1200, 420],
+    [1800, 580],
+    [2400, 740],
+    [3100, 900],
+    [3900, 1060],
+  ]) {
+    fastTracker.observeViewport(
+      {
+        scrollY: y,
+        viewportHeight: 900,
+        articleTop: 72 - y,
+        articleHeight: 4800,
+        visibleSections: [
+          { id: "rtd-operating-scope", visiblePx: 550, visibleRatio: 0.7 },
+        ],
+      },
+      t0 + ms,
+      { isScrollEvent: true },
+    );
+  }
+  assert.deepEqual(
+    fastHumanEvents
+      .filter((e) => e.event === "site_scroll_depth")
+      .map((e) => e.props.percent),
+    [25, 50, 75, 100],
+    "Intentional fast human scrolling under 2s must still credit depth without a time cutoff",
+  );
+});
+
+test("Scroll-intent input detectors distinguish genuine keyboard/scrollbar scrolling from skip-link Enter, form typing, and normal clicks", () => {
+  const prevWindow = globalThis.window;
+  const prevDocument = globalThis.document;
+
+  const makeTarget = (matchedSelectors = []) => ({
+    closest: (sel) => {
+      for (const s of matchedSelectors) {
+        if (sel.includes(s)) return {};
+      }
+      return null;
+    },
+  });
+
+  const docEl = { clientWidth: 1425 };
+  globalThis.window = { innerWidth: 1440 };
+  globalThis.document = { documentElement: docEl };
+
+  try {
+    const bodyTarget = makeTarget([]);
+    const inputTarget = makeTarget(["input"]);
+    const buttonTarget = makeTarget(["button"]);
+    const linkTarget = makeTarget(["a[href]"]);
+    const tabTarget = makeTarget(['[role="tab"]']);
+
+    // Genuine scroll keys on document body
+    for (const key of [
+      "PageDown",
+      "PageUp",
+      "ArrowDown",
+      "ArrowUp",
+      "Home",
+      "End",
+      " ",
+    ]) {
+      assert.equal(
+        isUserScrollKeyEvent({
+          key,
+          code: key === " " ? "Space" : key,
+          defaultPrevented: false,
+          ctrlKey: false,
+          metaKey: false,
+          altKey: false,
+          target: bodyTarget,
+        }),
+        true,
+        `Key ${JSON.stringify(key)} on body must count as user scroll intent`,
+      );
+    }
+
+    // Non-scroll keys (skip-link Tab / Enter, Escape, letters) must NOT count
+    for (const key of ["Tab", "Enter", "Escape", "a"]) {
+      assert.equal(
+        isUserScrollKeyEvent({
+          key,
+          code: key,
+          defaultPrevented: false,
+          ctrlKey: false,
+          metaKey: false,
+          altKey: false,
+          target: linkTarget,
+        }),
+        false,
+      );
+    }
+
+    // Space/Arrows inside inputs, Space on buttons/links, Arrows on tabs must NOT count
+    assert.equal(
+      isUserScrollKeyEvent({
+        key: " ",
+        code: "Space",
+        defaultPrevented: false,
+        ctrlKey: false,
+        metaKey: false,
+        altKey: false,
+        target: inputTarget,
+      }),
+      false,
+    );
+    assert.equal(
+      isUserScrollKeyEvent({
+        key: " ",
+        code: "Space",
+        defaultPrevented: false,
+        ctrlKey: false,
+        metaKey: false,
+        altKey: false,
+        target: buttonTarget,
+      }),
+      false,
+    );
+    assert.equal(
+      isUserScrollKeyEvent({
+        key: "ArrowDown",
+        code: "ArrowDown",
+        defaultPrevented: false,
+        ctrlKey: false,
+        metaKey: false,
+        altKey: false,
+        target: tabTarget,
+      }),
+      false,
+    );
+    // Modified shortcuts must NOT count
+    assert.equal(
+      isUserScrollKeyEvent({
+        key: "ArrowDown",
+        code: "ArrowDown",
+        defaultPrevented: false,
+        ctrlKey: false,
+        metaKey: true,
+        altKey: false,
+        target: bodyTarget,
+      }),
+      false,
+    );
+
+    // Scrollbar pointer detection
+    assert.equal(
+      isScrollbarPointerEvent({ button: 0, clientX: 1432, target: docEl }),
+      true,
+      "Click on vertical scrollbar gutter must count as scroll intent",
+    );
+    assert.equal(
+      isScrollbarPointerEvent({ button: 1, clientX: 500, target: bodyTarget }),
+      true,
+      "Middle-click autoscroll must count as scroll intent",
+    );
+    assert.equal(
+      isScrollbarPointerEvent({ button: 0, clientX: 500, target: bodyTarget }),
+      false,
+      "Normal click inside page content must not count as scroll intent",
+    );
+    assert.equal(
+      isScrollbarPointerEvent({ button: 0, clientX: 500, target: docEl }),
+      false,
+      "Click on center of documentElement must not count as scrollbar drag",
+    );
+
+    // Same-page anchor helper
+    const samePageAnchor = {
+      href: "https://www.catenaos.com/records-to-demand#request-sample-pdf",
+      getAttribute: (name) => (name === "href" ? "#request-sample-pdf" : null),
+      closest: (sel) => (sel === "a[href]" ? samePageAnchor : null),
+    };
+    assert.equal(isSamePageAnchorTarget(samePageAnchor), true);
+  } finally {
+    globalThis.window = prevWindow;
+    globalThis.document = prevDocument;
   }
 });
