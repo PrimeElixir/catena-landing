@@ -930,24 +930,49 @@ test("measureCommercialViewport excludes hidden panels, sticky header overlap, a
   }
 });
 
-test("Correction 4: handleSamePageAnchorClick pushes history via window.history.pushState so Next.js router state is preserved on Back", () => {
+test("Correction 4 & keyboard focus: handleSamePageAnchorClick preserves Next.js history state and transfers focus to skip-link and section targets", () => {
   const prevWindow = globalThis.window;
   const prevDocument = globalThis.document;
   const pushed = [];
   const scrolled = [];
   const dispatched = [];
-  let prevented = false;
 
-  const targetEl = {
-    closest: () => null,
-    getBoundingClientRect: () => ({ top: 1400, bottom: 2000, height: 600 }),
-  };
-  const anchorEl = {
-    href: "https://www.catenaos.com/records-to-demand#request-sample-pdf",
-    target: "",
-    getAttribute: (name) => (name === "href" ? "#request-sample-pdf" : null),
-    hasAttribute: () => false,
-    closest: (sel) => (sel === "a[href]" ? anchorEl : null),
+  function createMockTarget({ hasTabIndex = false, top = 1400 } = {}) {
+    const attrs = new Map();
+    if (hasTabIndex) attrs.set("tabindex", "-1");
+    const focusCalls = [];
+    const blurListeners = [];
+    return {
+      attrs,
+      focusCalls,
+      closest: () => null,
+      getBoundingClientRect: () => ({ top, bottom: top + 600, height: 600 }),
+      hasAttribute: (name) => attrs.has(name),
+      setAttribute: (name, val) => attrs.set(name, String(val)),
+      removeAttribute: (name) => attrs.delete(name),
+      matches: () => false,
+      addEventListener: (type, fn) => {
+        if (type === "blur") blurListeners.push(fn);
+      },
+      focus: (opts) => focusCalls.push(opts),
+      triggerBlur: () => {
+        for (const fn of blurListeners.splice(0)) fn();
+      },
+    };
+  }
+
+  const mainEl = createMockTarget({ hasTabIndex: true, top: 72 });
+  const sectionEl = createMockTarget({ hasTabIndex: false, top: 1400 });
+
+  const makeAnchor = (hash) => {
+    const anchor = {
+      href: `https://www.catenaos.com/records-to-demand${hash}`,
+      target: "",
+      getAttribute: (name) => (name === "href" ? hash : null),
+      hasAttribute: () => false,
+      closest: (sel) => (sel === "a[href]" ? anchor : null),
+    };
+    return anchor;
   };
 
   globalThis.window = {
@@ -960,36 +985,81 @@ test("Correction 4: handleSamePageAnchorClick pushes history via window.history.
     },
     scrollY: 0,
     history: {
-      pushState: (state, title, url) => pushed.push({ state, title, url }),
+      pushState: (state, title, url) => {
+        pushed.push({ state, title, url });
+        const hashIdx = url.indexOf("#");
+        globalThis.window.location.hash = hashIdx >= 0 ? url.slice(hashIdx) : "";
+      },
     },
     scrollTo: (opts) => scrolled.push(opts),
     dispatchEvent: (evt) => dispatched.push(evt.type),
     matchMedia: () => ({ matches: false }),
   };
   globalThis.document = {
-    getElementById: (id) => (id === "request-sample-pdf" ? targetEl : null),
+    getElementById: (id) => {
+      if (id === "main-content") return mainEl;
+      if (id === "request-sample-pdf") return sectionEl;
+      return null;
+    },
   };
 
   try {
-    const handled = handleSamePageAnchorClick({
+    // 1. Skip link -> main#main-content (existing tabIndex=-1 preserved, focused with preventScroll)
+    let skipPrevented = false;
+    const skipHandled = handleSamePageAnchorClick({
       defaultPrevented: false,
       button: 0,
       metaKey: false,
       ctrlKey: false,
       shiftKey: false,
       altKey: false,
-      target: anchorEl,
+      target: makeAnchor("#main-content"),
       preventDefault: () => {
-        prevented = true;
+        skipPrevented = true;
       },
     });
-    assert.equal(handled, true);
-    assert.equal(prevented, true);
+    assert.equal(skipHandled, true);
+    assert.equal(skipPrevented, true);
+    assert.deepEqual(mainEl.focusCalls, [{ preventScroll: true }]);
+    assert.equal(mainEl.attrs.get("tabindex"), "-1");
+    mainEl.triggerBlur();
+    assert.equal(
+      mainEl.attrs.get("tabindex"),
+      "-1",
+      "Existing tabindex=-1 on main#main-content must not be removed on blur",
+    );
+
+    // 2. Same-page section anchor -> #request-sample-pdf (temporarily focusable, cleaned on blur)
+    let sectionPrevented = false;
+    const sectionHandled = handleSamePageAnchorClick({
+      defaultPrevented: false,
+      button: 0,
+      metaKey: false,
+      ctrlKey: false,
+      shiftKey: false,
+      altKey: false,
+      target: makeAnchor("#request-sample-pdf"),
+      preventDefault: () => {
+        sectionPrevented = true;
+      },
+    });
+    assert.equal(sectionHandled, true);
+    assert.equal(sectionPrevented, true);
+    assert.deepEqual(sectionEl.focusCalls, [{ preventScroll: true }]);
+    assert.equal(sectionEl.attrs.get("tabindex"), "-1");
+    sectionEl.triggerBlur();
+    assert.equal(
+      sectionEl.attrs.has("tabindex"),
+      false,
+      "Temporary tabindex on non-focusable section target must be removed on blur",
+    );
+
     assert.deepEqual(pushed, [
+      { state: null, title: "", url: "/records-to-demand#main-content" },
       { state: null, title: "", url: "/records-to-demand#request-sample-pdf" },
     ]);
-    assert.deepEqual(dispatched, ["hashchange"]);
-    assert.equal(scrolled.length, 1);
+    assert.deepEqual(dispatched, ["hashchange", "hashchange"]);
+    assert.equal(scrolled.length, 2);
   } finally {
     globalThis.window = prevWindow;
     globalThis.document = prevDocument;

@@ -74,12 +74,52 @@ export function scrollToAnchorTarget(
   return true;
 }
 
+const NATIVELY_FOCUSABLE_SELECTOR =
+  'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), summary, iframe, [contenteditable]:not([contenteditable="false"])';
+
+/**
+ * Transfer keyboard focus to an in-page anchor target without overriding scroll
+ * offsets (`preventScroll: true`). Preserves existing `tabindex` (such as
+ * `main#main-content` with `tabIndex={-1}`), and temporarily makes non-focusable
+ * landmark/section targets programmatically focusable (`tabindex="-1"`, removed
+ * on blur) so subsequent Tab navigation starts inside the target section.
+ */
+export function focusAnchorTarget(target: HTMLElement): void {
+  if (typeof target.focus !== "function") return;
+
+  const hasExplicitTabIndex =
+    typeof target.hasAttribute === "function" &&
+    target.hasAttribute("tabindex");
+  const isNativelyFocusable =
+    typeof target.matches === "function" &&
+    target.matches(NATIVELY_FOCUSABLE_SELECTOR);
+
+  if (!hasExplicitTabIndex && !isNativelyFocusable) {
+    if (typeof target.setAttribute === "function") {
+      target.setAttribute("tabindex", "-1");
+    }
+    if (typeof target.addEventListener === "function") {
+      target.addEventListener(
+        "blur",
+        () => {
+          if (typeof target.removeAttribute === "function") {
+            target.removeAttribute("tabindex");
+          }
+        },
+        { once: true },
+      );
+    }
+  }
+
+  target.focus({ preventScroll: true });
+}
+
 /**
  * Handle same-page `#anchor` clicks via `window.history.pushState` so Next.js 16
  * App Router copies its internal `__NA` / `__PRIVATE_NEXTJS_INTERNALS_TREE`
- * history state onto the hash entry. Without this, native browser hash pushes
- * leave `history.state === null`, causing Next.js `onPopState` to skip traversal
- * when the visitor navigates to another route and presses Back.
+ * history state onto the hash entry. Also transfers keyboard focus to the target
+ * element (preserving `preventScroll: true`) so skip links and keyboard-activated
+ * fragment links keep normal tab order.
  */
 export function handleSamePageAnchorClick(event: MouseEvent): boolean {
   if (
@@ -127,7 +167,8 @@ export function handleSamePageAnchorClick(event: MouseEvent): boolean {
     return false;
   }
 
-  if (!targetId || !document.getElementById(targetId)) {
+  const targetEl = targetId ? document.getElementById(targetId) : null;
+  if (!targetEl) {
     return false;
   }
 
@@ -142,6 +183,7 @@ export function handleSamePageAnchorClick(event: MouseEvent): boolean {
   }
 
   scrollToAnchorTarget(targetId, { smooth: true });
+  focusAnchorTarget(targetEl);
   return true;
 }
 
