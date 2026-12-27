@@ -14,6 +14,7 @@ import {
   setGuideContext,
   trackSiteEvent,
 } from "../src/lib/posthog.ts";
+import { isUserScrollKeyEvent } from "../src/lib/site-telemetry.ts";
 
 function createMockBus(context) {
   const events = [];
@@ -814,4 +815,100 @@ test("GuideArticleTracker with requireScrollIntent ignores automatic bottom-to-t
   assert.ok(summary);
   assert.equal(summary.props.max_percent, 100);
   assert.equal(summary.props.last_section, "staff-checklist");
+});
+
+test("GuideArticleTracker credits Space and PageDown identically when a focused ordinary link scrolls the viewport, and zero depth when viewport does not move", () => {
+  const sectionIds = GUIDE_1_META.sections.map((s) => s.id);
+  const linkTarget = {
+    closest: (sel) => (sel.includes("a[href]") ? {} : null),
+  };
+
+  const runKey = (key, moveViewport) => {
+    const ctx = {
+      guide_surface: "article",
+      guide_id: GUIDE_1_META.slug,
+      guide_version: GUIDE_1_META.version,
+      guide_view_id: createGuideViewId(),
+    };
+    const { events, emit } = createMockBus(ctx);
+    const t0 = 9_500_000;
+    const tracker = new GuideArticleTracker({
+      sectionIds,
+      emit,
+      requireScrollIntent: true,
+      initialNowMs: t0,
+    });
+
+    tracker.observeViewport(
+      {
+        scrollY: 0,
+        viewportHeight: 911,
+        articleTop: 268,
+        articleHeight: 4200,
+        visibleSections: [
+          {
+            id: "why-demand-preparation-stalls",
+            visiblePx: 450,
+            visibleRatio: 0.7,
+          },
+        ],
+      },
+      t0,
+      { isScrollEvent: false },
+    );
+
+    const keyEvent = {
+      key,
+      code: key === " " ? "Space" : key,
+      defaultPrevented: false,
+      ctrlKey: false,
+      metaKey: false,
+      altKey: false,
+      target: linkTarget,
+    };
+    assert.equal(isUserScrollKeyEvent(keyEvent), true);
+    tracker.recordScrollIntent(t0 + 400);
+
+    if (moveViewport) {
+      for (let step = 1; step <= 12; step += 1) {
+        const y = (1200 * step) / 12;
+        tracker.observeViewport(
+          {
+            scrollY: y,
+            viewportHeight: 911,
+            articleTop: 268 - y,
+            articleHeight: 4200,
+            visibleSections: [
+              { id: "scorecard", visiblePx: 500, visibleRatio: 0.65 },
+            ],
+          },
+          t0 + 400 + step * 30,
+          { isScrollEvent: true },
+        );
+      }
+    } else {
+      tracker.tick(t0 + 2500);
+    }
+
+    tracker.emitExitSummary(t0 + 3000);
+    return {
+      depths: events
+        .filter((e) => e.event === "guide_scroll_depth")
+        .map((e) => e.props.percent),
+      summary: events.find((e) => e.event === "guide_read_summary"),
+    };
+  };
+
+  const spaceMoved = runKey(" ", true);
+  const pageDownMoved = runKey("PageDown", true);
+  const spaceNoMove = runKey(" ", false);
+
+  assert.deepEqual(spaceMoved.depths, [25]);
+  assert.deepEqual(pageDownMoved.depths, [25]);
+  assert.equal(
+    spaceMoved.summary?.props.max_percent,
+    pageDownMoved.summary?.props.max_percent,
+  );
+  assert.deepEqual(spaceNoMove.depths, []);
+  assert.equal(spaceNoMove.summary?.props.max_percent, 0);
 });

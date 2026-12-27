@@ -1658,7 +1658,9 @@ test("Scroll-intent input detectors distinguish genuine keyboard/scrollbar scrol
     const inputTarget = makeTarget(["input"]);
     const buttonTarget = makeTarget(["button"]);
     const linkTarget = makeTarget(["a[href]"]);
+    const linkButtonTarget = makeTarget(["a[href]", '[role="button"]']);
     const tabTarget = makeTarget(['[role="tab"]']);
+    const checkboxTarget = makeTarget(['[role="checkbox"]']);
 
     // Genuine scroll keys on document body
     for (const key of [
@@ -1685,6 +1687,46 @@ test("Scroll-intent input detectors distinguish genuine keyboard/scrollbar scrol
       );
     }
 
+    // Ordinary native <a href> scrolls the viewport on Space (Enter activates links, not Space)
+    assert.equal(
+      isUserScrollKeyEvent({
+        key: " ",
+        code: "Space",
+        defaultPrevented: false,
+        ctrlKey: false,
+        metaKey: false,
+        altKey: false,
+        target: linkTarget,
+      }),
+      true,
+      "Space on a focused ordinary <a href> scrolls the page and must count as scroll intent",
+    );
+    // Prevented Space or an anchor with role="button" must NOT count
+    assert.equal(
+      isUserScrollKeyEvent({
+        key: " ",
+        code: "Space",
+        defaultPrevented: true,
+        ctrlKey: false,
+        metaKey: false,
+        altKey: false,
+        target: linkTarget,
+      }),
+      false,
+    );
+    assert.equal(
+      isUserScrollKeyEvent({
+        key: " ",
+        code: "Space",
+        defaultPrevented: false,
+        ctrlKey: false,
+        metaKey: false,
+        altKey: false,
+        target: linkButtonTarget,
+      }),
+      false,
+    );
+
     // Non-scroll keys (skip-link Tab / Enter, Escape, letters) must NOT count
     for (const key of ["Tab", "Enter", "Escape", "a"]) {
       assert.equal(
@@ -1701,7 +1743,7 @@ test("Scroll-intent input detectors distinguish genuine keyboard/scrollbar scrol
       );
     }
 
-    // Space/Arrows inside inputs, Space on buttons/links, Arrows on tabs must NOT count
+    // Space/Arrows inside inputs, Space on buttons/widgets, Arrows on tabs must NOT count
     assert.equal(
       isUserScrollKeyEvent({
         key: " ",
@@ -1723,6 +1765,18 @@ test("Scroll-intent input detectors distinguish genuine keyboard/scrollbar scrol
         metaKey: false,
         altKey: false,
         target: buttonTarget,
+      }),
+      false,
+    );
+    assert.equal(
+      isUserScrollKeyEvent({
+        key: " ",
+        code: "Space",
+        defaultPrevented: false,
+        ctrlKey: false,
+        metaKey: false,
+        altKey: false,
+        target: checkboxTarget,
       }),
       false,
     );
@@ -1750,6 +1804,102 @@ test("Scroll-intent input detectors distinguish genuine keyboard/scrollbar scrol
         target: bodyTarget,
       }),
       false,
+    );
+
+    // Replay Priya's Conversation measurement (1920x911, mainTop=73, height=2182.859375,
+    // 12 steps to y=716) with native link focused: Space and PageDown must agree,
+    // and pressing Space alone with zero viewport movement must add zero depth.
+    const convSections = COMMERCIAL_ROUTES.conversation.sections.map((s) => s.id);
+    const replayForKey = (key, moveViewport) => {
+      const { events, emit } = createMockBus({
+        route: "conversation",
+        page_version: "v1",
+        site_view_id: createSiteViewId(),
+      });
+      const t0 = 7_000_000;
+      const tracker = new SitePageTracker({
+        sectionIds: convSections,
+        emit,
+        requireScrollIntent: true,
+        initialNowMs: t0,
+      });
+      tracker.observeViewport(
+        {
+          scrollY: 0,
+          viewportHeight: 911,
+          articleTop: 73,
+          articleHeight: 2182.859375,
+          visibleSections: [
+            { id: "conversation-intro", visiblePx: 300, visibleRatio: 0.9 },
+          ],
+        },
+        t0,
+        { isScrollEvent: false },
+      );
+
+      const keyEvent = {
+        key,
+        code: key === " " ? "Space" : key,
+        defaultPrevented: false,
+        ctrlKey: false,
+        metaKey: false,
+        altKey: false,
+        target: linkTarget,
+      };
+      if (isUserScrollKeyEvent(keyEvent)) {
+        tracker.recordScrollIntent(t0 + 400);
+      } else {
+        tracker.recordActivity(t0 + 400);
+      }
+
+      if (moveViewport) {
+        for (let step = 1; step <= 12; step += 1) {
+          const y = (716 * step) / 12;
+          tracker.observeViewport(
+            {
+              scrollY: y,
+              viewportHeight: 911,
+              articleTop: 73 - y,
+              articleHeight: 2182.859375,
+              visibleSections: [
+                {
+                  id: "conversation-schedule",
+                  visiblePx: 500,
+                  visibleRatio: 0.7,
+                },
+              ],
+            },
+            t0 + 400 + step * 30,
+            { isScrollEvent: true },
+          );
+        }
+      } else {
+        // Key press alone without any viewport movement
+        tracker.tick(t0 + 2500);
+      }
+
+      tracker.emitExitSummary(t0 + 3000, { endReason: "route_change" });
+      return {
+        depths: events
+          .filter((e) => e.event === "site_scroll_depth")
+          .map((e) => e.props.percent),
+        summary: events.find((e) => e.event === "site_read_summary"),
+      };
+    };
+
+    const spaceMoved = replayForKey(" ", true);
+    const pageDownMoved = replayForKey("PageDown", true);
+    const spaceNoMove = replayForKey(" ", false);
+
+    assert.deepEqual(spaceMoved.depths, [25, 50, 75]);
+    assert.deepEqual(pageDownMoved.depths, [25, 50, 75]);
+    assert.equal(spaceMoved.summary?.props.max_percent, 75);
+    assert.equal(pageDownMoved.summary?.props.max_percent, 75);
+    assert.deepEqual(spaceNoMove.depths, []);
+    assert.equal(
+      spaceNoMove.summary?.props.max_percent,
+      0,
+      "Pressing Space alone without viewport movement must add 0% depth",
     );
 
     // Scrollbar pointer detection

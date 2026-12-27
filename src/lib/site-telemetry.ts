@@ -81,7 +81,7 @@ const EDITABLE_TARGET_SELECTOR =
   'input, textarea, select, [contenteditable]:not([contenteditable="false"])';
 
 const SPACE_INTERACTIVE_SELECTOR =
-  'a[href], button, summary, [role="button"], [role="link"], [role="tab"], [role="checkbox"], [role="radio"], [role="switch"]';
+  'button, summary, [role="button"], [role="tab"], [role="checkbox"], [role="radio"], [role="switch"]';
 
 const ARROW_WIDGET_SELECTOR =
   '[role="tablist"], [role="tab"], [role="menu"], [role="listbox"]';
