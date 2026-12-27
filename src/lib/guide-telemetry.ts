@@ -35,6 +35,8 @@ export interface ArticleViewportMeasurement {
   viewportHeight: number;
   articleTop: number;
   articleHeight: number;
+  /** True when a modal dialog (e.g. FilmModal or ProofDrawer) obscures the page */
+  isObscured?: boolean;
   /** Fraction (0..1) of each section currently visible in the reading viewport, or visible height in px */
   visibleSections: ReadonlyArray<{
     id: string;
@@ -218,6 +220,7 @@ export class ContentEngagementTracker {
 
   private visible: boolean;
   private focused: boolean;
+  private obscured = false;
   private mediaPlaying = false;
   private lastActivityMs: number;
   private lastTickMs: number;
@@ -236,6 +239,7 @@ export class ContentEngagementTracker {
   private maxPercent = 0;
 
   private readonly qualifiedSections = new Set<string>();
+  private readonly qualifiedInCurrentAppearance = new Set<string>();
   private readonly sectionVisibleSince = new Map<string, number>();
   private lastQualifiedSection = "none";
   private lastVisibleSectionIds = new Set<string>();
@@ -258,15 +262,21 @@ export class ContentEngagementTracker {
     this.lastTickMs = options.initialNowMs;
   }
 
+  private canTrackEngagement(): boolean {
+    return (
+      this.visible && this.focused && !this.obscured && !this.mediaPlaying
+    );
+  }
+
   private isEngagedAt(nowMs: number): boolean {
-    if (!this.visible || !this.focused || this.mediaPlaying) return false;
+    if (!this.canTrackEngagement()) return false;
     return nowMs - this.lastActivityMs < this.idleTimeoutMs;
   }
 
   private advanceActiveClock(nowMs: number): void {
     if (nowMs <= this.lastTickMs) return;
 
-    if (this.visible && this.focused && !this.mediaPlaying) {
+    if (this.canTrackEngagement()) {
       const idleCutoff = this.lastActivityMs + this.idleTimeoutMs;
       const effectiveEnd = Math.min(nowMs, idleCutoff);
       if (effectiveEnd > this.lastTickMs) {
@@ -281,47 +291,91 @@ export class ContentEngagementTracker {
     this.lastTickMs = nowMs;
   }
 
-  recordActivity(nowMs: number): void {
-    this.advanceActiveClock(nowMs);
-    const wasIdle = nowMs - this.lastActivityMs >= this.idleTimeoutMs;
-    this.lastActivityMs = nowMs;
-    if (wasIdle && this.visible && this.focused && !this.mediaPlaying) {
-      // Restart dwell timing cleanly for currently visible sections after waking from idle
-      for (const id of this.lastVisibleSectionIds) {
+  private restartVisibleDwellTimers(nowMs: number): void {
+    for (const id of this.lastVisibleSectionIds) {
+      if (!this.qualifiedInCurrentAppearance.has(id)) {
+        this.sectionVisibleSince.set(id, nowMs);
+      }
+    }
+  }
+
+  private evaluateVisibleDwell(nowMs: number): void {
+    for (const id of this.sectionIds) {
+      if (
+        !this.lastVisibleSectionIds.has(id) ||
+        this.qualifiedInCurrentAppearance.has(id)
+      ) {
+        continue;
+      }
+      const since = this.sectionVisibleSince.get(id);
+      if (since === undefined) {
+        this.sectionVisibleSince.set(id, nowMs);
+      } else if (nowMs - since >= this.sectionDwellMs) {
+        this.sectionVisibleSince.delete(id);
+        this.qualifiedInCurrentAppearance.add(id);
+        this.lastQualifiedSection = id;
         if (!this.qualifiedSections.has(id)) {
-          this.sectionVisibleSince.set(id, nowMs);
+          this.qualifiedSections.add(id);
+          this.emit(this.eventNames.sectionViewed, { section_id: id });
         }
       }
+    }
+  }
+
+  recordActivity(nowMs: number): void {
+    this.advanceActiveClock(nowMs);
+    if (!this.canTrackEngagement()) {
+      return;
+    }
+    const wasIdle = nowMs - this.lastActivityMs >= this.idleTimeoutMs;
+    this.lastActivityMs = nowMs;
+    if (wasIdle) {
+      // Restart dwell timing cleanly for currently visible sections after waking from idle
+      this.restartVisibleDwellTimers(nowMs);
     }
   }
 
   setVisibility(visible: boolean, nowMs: number): void {
     this.advanceActiveClock(nowMs);
+    if (this.visible === visible) return;
     this.visible = visible;
+    this.lastBottomRatio = null;
     if (!visible) {
       this.sectionVisibleSince.clear();
-    } else if (this.focused && !this.mediaPlaying) {
+    } else if (this.canTrackEngagement()) {
       this.lastActivityMs = nowMs;
-      for (const id of this.lastVisibleSectionIds) {
-        if (!this.qualifiedSections.has(id)) {
-          this.sectionVisibleSince.set(id, nowMs);
-        }
-      }
+      this.restartVisibleDwellTimers(nowMs);
     }
   }
 
   setFocus(focused: boolean, nowMs: number): void {
     this.advanceActiveClock(nowMs);
+    if (this.focused === focused) return;
     this.focused = focused;
+    this.lastBottomRatio = null;
     if (!focused) {
       this.sectionVisibleSince.clear();
-    } else if (this.visible && !this.mediaPlaying) {
+    } else if (this.canTrackEngagement()) {
       this.lastActivityMs = nowMs;
-      for (const id of this.lastVisibleSectionIds) {
-        if (!this.qualifiedSections.has(id)) {
-          this.sectionVisibleSince.set(id, nowMs);
-        }
-      }
+      this.restartVisibleDwellTimers(nowMs);
+    }
+  }
+
+  /**
+   * Pause active reading time, section dwell, and scroll depth while the page
+   * is covered by an open modal dialog (e.g. FilmModal or ProofDrawer).
+   */
+  setObscured(obscured: boolean, nowMs: number): void {
+    this.advanceActiveClock(nowMs);
+    if (this.obscured === obscured) return;
+    this.obscured = obscured;
+    this.lastBottomRatio = null;
+    if (obscured) {
+      this.sectionVisibleSince.clear();
+      this.lastVisibleSectionIds = new Set();
+    } else if (this.canTrackEngagement()) {
+      this.lastActivityMs = nowMs;
+      this.restartVisibleDwellTimers(nowMs);
     }
   }
 
@@ -331,16 +385,14 @@ export class ContentEngagementTracker {
    */
   setMediaPlaying(playing: boolean, nowMs: number): void {
     this.advanceActiveClock(nowMs);
+    if (this.mediaPlaying === playing) return;
     this.mediaPlaying = playing;
+    this.lastBottomRatio = null;
     if (playing) {
       this.sectionVisibleSince.clear();
-    } else if (this.visible && this.focused) {
+    } else if (this.canTrackEngagement()) {
       this.lastActivityMs = nowMs;
-      for (const id of this.lastVisibleSectionIds) {
-        if (!this.qualifiedSections.has(id)) {
-          this.sectionVisibleSince.set(id, nowMs);
-        }
-      }
+      this.restartVisibleDwellTimers(nowMs);
     }
   }
 
@@ -384,7 +436,26 @@ export class ContentEngagementTracker {
     nowMs: number,
     options: { isScrollEvent?: boolean } = {},
   ): void {
+    if (measurement.isObscured !== undefined) {
+      this.setObscured(measurement.isObscured, nowMs);
+    }
+
     this.advanceActiveClock(nowMs);
+
+    // Ignore movement while hidden, blurred, obscured by a dialog, or during
+    // separate video playback; reset starting position so return never fills skipped content.
+    if (!this.canTrackEngagement()) {
+      this.sectionVisibleSince.clear();
+      this.lastBottomRatio = null;
+      this.lastScrollY = measurement.scrollY;
+      if (measurement.articleHeight > 0) {
+        this.lastArticleHeight = measurement.articleHeight;
+      }
+      if (measurement.scrollY > SHORT_PAGE_OVERFLOW_TOLERANCE_PX) {
+        this.initialRestingRange = null;
+      }
+      return;
+    }
 
     const isScrollEvent = Boolean(options.isScrollEvent);
     const prevScrollY = this.lastScrollY;
@@ -424,7 +495,7 @@ export class ContentEngagementTracker {
 
     this.lastScrollY = measurement.scrollY;
 
-    // 1. Update section visibility dwell
+    // 1. Update section visibility dwell (including revisits to previously reached sections)
     const currentlyVisible = new Set<string>();
     for (const sec of measurement.visibleSections) {
       if (!this.sectionIds.includes(sec.id)) continue;
@@ -434,31 +505,22 @@ export class ContentEngagementTracker {
     }
     this.lastVisibleSectionIds = currentlyVisible;
 
+    // Clear dwell & current-appearance markers for sections that left the viewport
+    for (const trackedId of Array.from(this.sectionVisibleSince.keys())) {
+      if (!currentlyVisible.has(trackedId)) {
+        this.sectionVisibleSince.delete(trackedId);
+      }
+    }
+    for (const appearedId of Array.from(this.qualifiedInCurrentAppearance)) {
+      if (!currentlyVisible.has(appearedId)) {
+        this.qualifiedInCurrentAppearance.delete(appearedId);
+      }
+    }
+
     if (!this.isEngagedAt(nowMs)) {
       this.sectionVisibleSince.clear();
     } else {
-      // Clear dwell for sections that scrolled out of view
-      for (const trackedId of Array.from(this.sectionVisibleSince.keys())) {
-        if (!currentlyVisible.has(trackedId)) {
-          this.sectionVisibleSince.delete(trackedId);
-        }
-      }
-
-      // Start or evaluate continuous 2-second dwell for visible sections
-      for (const id of this.sectionIds) {
-        if (!currentlyVisible.has(id) || this.qualifiedSections.has(id)) {
-          continue;
-        }
-        const since = this.sectionVisibleSince.get(id);
-        if (since === undefined) {
-          this.sectionVisibleSince.set(id, nowMs);
-        } else if (nowMs - since >= this.sectionDwellMs) {
-          this.qualifiedSections.add(id);
-          this.sectionVisibleSince.delete(id);
-          this.lastQualifiedSection = id;
-          this.emit(this.eventNames.sectionViewed, { section_id: id });
-        }
-      }
+      this.evaluateVisibleDwell(nowMs);
     }
 
     // 2. Update organic scroll depth against main content (never credits skipped anchor jumps)
@@ -563,21 +625,7 @@ export class ContentEngagementTracker {
       return;
     }
 
-    for (const id of this.sectionIds) {
-      if (
-        !this.lastVisibleSectionIds.has(id) ||
-        this.qualifiedSections.has(id)
-      ) {
-        continue;
-      }
-      const since = this.sectionVisibleSince.get(id);
-      if (since !== undefined && nowMs - since >= this.sectionDwellMs) {
-        this.qualifiedSections.add(id);
-        this.sectionVisibleSince.delete(id);
-        this.lastQualifiedSection = id;
-        this.emit(this.eventNames.sectionViewed, { section_id: id });
-      }
-    }
+    this.evaluateVisibleDwell(nowMs);
   }
 
   emitExitSummary(
@@ -649,6 +697,7 @@ export class GuideArticleTracker extends ContentEngagementTracker {
 export interface SiteTelemetryContext {
   site_view_id: string;
   page_version: string;
+  recipient_tag?: string;
 }
 
 export interface SitePageTrackerOptions {

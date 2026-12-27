@@ -22,11 +22,16 @@ import {
   initSitePostHog,
   isPostHogOnlyEvent,
   isProductionTelemetryHost,
+  readUrlRecipientTag,
+  sanitizeRecipientTag,
   setGuideContext,
   setSiteContext,
   trackSiteEvent,
 } from "../src/lib/posthog.ts";
-import { measureCommercialViewport } from "../src/lib/site-telemetry.ts";
+import {
+  handleSamePageAnchorClick,
+  measureCommercialViewport,
+} from "../src/lib/site-telemetry.ts";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -190,8 +195,9 @@ test("normal scroll emits 25/50/75/100 once each, qualifies 2s visible sections,
     tracker.tick(now);
   }
 
-  // Repeat scrolling back up and down must not duplicate section or depth events
-  for (const y of [3200, 1000, 5000, 6400]) {
+  // Repeat scrolling back up to home-roles for 2.2s updates last_section to home-roles
+  // without emitting duplicate site_section_viewed or site_scroll_depth events
+  for (const y of [3200, 1000, 3200]) {
     now += 600;
     tracker.observeViewport(
       {
@@ -230,8 +236,247 @@ test("normal scroll emits 25/50/75/100 once each, qualifies 2s visible sections,
   assert.equal(summaries.length, 1);
   assert.equal(summaries[0].props.max_percent, 100);
   assert.equal(summaries[0].props.end_reason, "route_change");
-  assert.equal(summaries[0].props.last_section, "home-closing");
+  assert.equal(summaries[0].props.last_section, "home-roles");
   assert.ok(Number(summaries[0].props.active_seconds) > 25);
+});
+
+test("Correction 1: revisit to binder updates last_section after >=2s without duplicate reach event; <2s return keeps prior section", () => {
+  const sectionIds = COMMERCIAL_ROUTES["records-to-demand"].sections.map(
+    (s) => s.id,
+  );
+  const { events, emit } = createMockBus({
+    route: "records-to-demand",
+    page_version: "v1",
+    site_view_id: createSiteViewId(),
+  });
+  const t0 = 1_500_000;
+
+  const tracker = new SitePageTracker({
+    sectionIds,
+    emit,
+    initialNowMs: t0,
+  });
+
+  // Stay on rtd-binder for 3s
+  tracker.observeViewport(
+    {
+      scrollY: 200,
+      viewportHeight: 900,
+      articleTop: -128,
+      articleHeight: 4800,
+      visibleSections: [{ id: "rtd-binder", visiblePx: 600, visibleRatio: 0.6 }],
+    },
+    t0,
+    { isScrollEvent: false },
+  );
+  tracker.tick(t0 + 3000);
+
+  // Move to rtd-sample-request for 3s
+  tracker.observeViewport(
+    {
+      scrollY: 1200,
+      viewportHeight: 900,
+      articleTop: -1128,
+      articleHeight: 4800,
+      visibleSections: [
+        { id: "rtd-sample-request", visiblePx: 600, visibleRatio: 0.7 },
+      ],
+    },
+    t0 + 3500,
+    { isScrollEvent: true },
+  );
+  tracker.tick(t0 + 6500);
+  assert.equal(tracker.getSnapshot(t0 + 6500).lastSection, "rtd-sample-request");
+
+  // Brief return (<2s) to rtd-binder -> last_section stays rtd-sample-request
+  tracker.observeViewport(
+    {
+      scrollY: 250,
+      viewportHeight: 900,
+      articleTop: -178,
+      articleHeight: 4800,
+      visibleSections: [{ id: "rtd-binder", visiblePx: 600, visibleRatio: 0.6 }],
+    },
+    t0 + 7000,
+    { isScrollEvent: true },
+  );
+  tracker.tick(t0 + 8500);
+  assert.equal(tracker.getSnapshot(t0 + 8500).lastSection, "rtd-sample-request");
+
+  // Stay past 2s (3s total revisit on rtd-binder) -> last_section updates to rtd-binder, still 1 reach event each
+  tracker.tick(t0 + 10_000);
+  tracker.emitExitSummary(t0 + 10_000, { endReason: "pagehide", beacon: true });
+
+  assert.deepEqual(
+    events
+      .filter((e) => e.event === "site_section_viewed")
+      .map((e) => e.props.section_id),
+    ["rtd-binder", "rtd-sample-request"],
+  );
+  const summary = events.find((e) => e.event === "site_read_summary");
+  assert.ok(summary);
+  assert.equal(summary.props.last_section, "rtd-binder");
+});
+
+test("Correction 2: scroll while hidden, blurred, or obscured emits zero milestones and returning never fills skipped content", () => {
+  const sectionIds = COMMERCIAL_ROUTES.home.sections.map((s) => s.id);
+  const { events, emit } = createMockBus({
+    route: "home",
+    page_version: "v1",
+    site_view_id: createSiteViewId(),
+  });
+  const t0 = 1_800_000;
+
+  const tracker = new SitePageTracker({
+    sectionIds,
+    emit,
+    initialNowMs: t0,
+    initialVisible: false,
+    initialFocused: true,
+  });
+
+  // Six scroll movements while hidden from top to bottom -> 0 milestones, 0 active_seconds
+  for (let i = 0; i < 6; i += 1) {
+    const y = i * 1000;
+    tracker.observeViewport(
+      {
+        scrollY: y,
+        viewportHeight: 900,
+        articleTop: 72 - y,
+        articleHeight: 6000,
+        visibleSections: [
+          { id: sectionIds[Math.min(i, sectionIds.length - 1)], visiblePx: 500, visibleRatio: 0.6 },
+        ],
+      },
+      t0 + i * 500,
+      { isScrollEvent: true },
+    );
+  }
+  assert.equal(
+    events.filter((e) => e.event === "site_scroll_depth").length,
+    0,
+  );
+  assert.equal(tracker.getSnapshot(t0 + 3000).activeSeconds, 0);
+
+  // Become visible at bottom (y=5000) and scroll organically one small step to y=5200
+  // Must NOT sweep/fill skipped content from 0..5000!
+  tracker.setVisibility(true, t0 + 4000);
+  tracker.observeViewport(
+    {
+      scrollY: 5200,
+      viewportHeight: 900,
+      articleTop: 72 - 5200,
+      articleHeight: 6000,
+      visibleSections: [{ id: "home-closing", visiblePx: 500, visibleRatio: 0.8 }],
+    },
+    t0 + 4500,
+    { isScrollEvent: true },
+  );
+
+  const depthPercents = events
+    .filter((e) => e.event === "site_scroll_depth")
+    .map((e) => e.props.percent);
+  assert.equal(depthPercents.includes(50), false);
+  assert.equal(depthPercents.includes(75), false);
+  assert.equal(depthPercents.includes(100), false);
+
+  // Also verify blurred movement produces zero depth
+  tracker.setFocus(false, t0 + 5000);
+  tracker.observeViewport(
+    {
+      scrollY: 2000,
+      viewportHeight: 900,
+      articleTop: 72 - 2000,
+      articleHeight: 6000,
+      visibleSections: [{ id: "home-roles", visiblePx: 500, visibleRatio: 0.7 }],
+    },
+    t0 + 5500,
+    { isScrollEvent: true },
+  );
+  tracker.emitExitSummary(t0 + 6000, { endReason: "pagehide", beacon: true });
+  const summary = events.find((e) => e.event === "site_read_summary");
+  assert.ok(summary);
+  assert.ok(Number(summary.props.max_percent) < 50);
+  assert.equal(summary.props.active_seconds, 1);
+});
+
+test("Correction 3: active clock pauses behind an open dialog and resumes after dismissing paused or playing film without pause event", () => {
+  const sectionIds = COMMERCIAL_ROUTES.home.sections.map((s) => s.id);
+  const { events, emit } = createMockBus({
+    route: "home",
+    page_version: "v1",
+    site_view_id: createSiteViewId(),
+  });
+  const t0 = 1_900_000;
+
+  const tracker = new SitePageTracker({
+    sectionIds,
+    emit,
+    initialNowMs: t0,
+  });
+
+  // 3 visible seconds on home-hero
+  tracker.observeViewport(
+    {
+      scrollY: 0,
+      viewportHeight: 900,
+      articleTop: 72,
+      articleHeight: 6000,
+      isObscured: false,
+      visibleSections: [{ id: "home-hero", visiblePx: 500, visibleRatio: 0.8 }],
+    },
+    t0,
+    { isScrollEvent: false },
+  );
+  tracker.tick(t0 + 3000);
+
+  // 12 seconds behind a full-screen dialog (video paused / ProofDrawer open) -> clock must pause!
+  tracker.observeViewport(
+    {
+      scrollY: 0,
+      viewportHeight: 900,
+      articleTop: 72,
+      articleHeight: 6000,
+      isObscured: true,
+      visibleSections: [],
+    },
+    t0 + 3000,
+    { isScrollEvent: false },
+  );
+  tracker.tick(t0 + 15_000);
+  assert.equal(tracker.getSnapshot(t0 + 15_000).activeSeconds, 3);
+
+  // Video starts playing inside FilmModal, then modal is dismissed and <video> removed before pause event fires
+  tracker.setMediaPlaying(true, t0 + 15_000);
+  tracker.tick(t0 + 25_000);
+  assert.equal(tracker.getSnapshot(t0 + 25_000).activeSeconds, 3);
+
+  // MutationObserver / tick sync clears both obscured and mediaPlaying upon modal removal
+  tracker.setObscured(false, t0 + 25_000);
+  tracker.setMediaPlaying(false, t0 + 25_000);
+  tracker.observeViewport(
+    {
+      scrollY: 0,
+      viewportHeight: 900,
+      articleTop: 72,
+      articleHeight: 6000,
+      isObscured: false,
+      visibleSections: [
+        { id: "home-film-preview", visiblePx: 500, visibleRatio: 0.8 },
+      ],
+    },
+    t0 + 25_000,
+    { isScrollEvent: false },
+  );
+
+  // Read for 4 more seconds after dismissal -> active_seconds = 3 + 4 = 7
+  tracker.tick(t0 + 29_000);
+  tracker.emitExitSummary(t0 + 29_000, { endReason: "route_change" });
+
+  const summary = events.find((e) => e.event === "site_read_summary");
+  assert.ok(summary);
+  assert.equal(summary.props.active_seconds, 7);
+  assert.equal(summary.props.last_section, "home-film-preview");
 });
 
 test("quick pass (<2s) does not emit site_section_viewed and anchor jump does not credit skipped content", () => {
@@ -668,6 +913,7 @@ test("measureCommercialViewport excludes hidden panels, sticky header overlap, a
 
   try {
     const measured = measureCommercialViewport(Object.keys(sections));
+    assert.equal(measured.isObscured, false);
     assert.deepEqual(
       measured.visibleSections.map((s) => s.id),
       ["visible-sec"],
@@ -675,11 +921,145 @@ test("measureCommercialViewport excludes hidden panels, sticky header overlap, a
 
     modalOpen = true;
     const whileModalOpen = measureCommercialViewport(Object.keys(sections));
+    assert.equal(whileModalOpen.isObscured, true);
     assert.deepEqual(whileModalOpen.visibleSections, []);
   } finally {
     globalThis.window = prevWindow;
     globalThis.document = prevDocument;
     globalThis.HTMLElement = prevHTMLElement;
+  }
+});
+
+test("Correction 4: handleSamePageAnchorClick pushes history via window.history.pushState so Next.js router state is preserved on Back", () => {
+  const prevWindow = globalThis.window;
+  const prevDocument = globalThis.document;
+  const pushed = [];
+  const scrolled = [];
+  const dispatched = [];
+  let prevented = false;
+
+  const targetEl = {
+    closest: () => null,
+    getBoundingClientRect: () => ({ top: 1400, bottom: 2000, height: 600 }),
+  };
+  const anchorEl = {
+    href: "https://www.catenaos.com/records-to-demand#request-sample-pdf",
+    target: "",
+    getAttribute: (name) => (name === "href" ? "#request-sample-pdf" : null),
+    hasAttribute: () => false,
+    closest: (sel) => (sel === "a[href]" ? anchorEl : null),
+  };
+
+  globalThis.window = {
+    location: {
+      origin: "https://www.catenaos.com",
+      href: "https://www.catenaos.com/records-to-demand",
+      pathname: "/records-to-demand",
+      search: "",
+      hash: "",
+    },
+    scrollY: 0,
+    history: {
+      pushState: (state, title, url) => pushed.push({ state, title, url }),
+    },
+    scrollTo: (opts) => scrolled.push(opts),
+    dispatchEvent: (evt) => dispatched.push(evt.type),
+    matchMedia: () => ({ matches: false }),
+  };
+  globalThis.document = {
+    getElementById: (id) => (id === "request-sample-pdf" ? targetEl : null),
+  };
+
+  try {
+    const handled = handleSamePageAnchorClick({
+      defaultPrevented: false,
+      button: 0,
+      metaKey: false,
+      ctrlKey: false,
+      shiftKey: false,
+      altKey: false,
+      target: anchorEl,
+      preventDefault: () => {
+        prevented = true;
+      },
+    });
+    assert.equal(handled, true);
+    assert.equal(prevented, true);
+    assert.deepEqual(pushed, [
+      { state: null, title: "", url: "/records-to-demand#request-sample-pdf" },
+    ]);
+    assert.deepEqual(dispatched, ["hashchange"]);
+    assert.equal(scrolled.length, 1);
+  } finally {
+    globalThis.window = prevWindow;
+    globalThis.document = prevDocument;
+  }
+});
+
+test("Correction 5: demo route attaches recipient_tag on the very first page_viewed and demo actions for clean QA browser filtering with zero live ingest", () => {
+  const store = new Map();
+  const prevWindow = globalThis.window;
+  const prevDocument = globalThis.document;
+  const prevSessionStorage = globalThis.sessionStorage;
+
+  const mockWindow = {
+    location: {
+      hostname: "catena-landing-qs0kkiusn-prime-elixir.vercel.app",
+      pathname: "/demo/catenamonday",
+      search: "?r=qa_test_browser",
+    },
+    __catenaTelemetry: [],
+  };
+  const mockDocument = { body: { dataset: {} } };
+
+  globalThis.window = mockWindow;
+  globalThis.document = mockDocument;
+  globalThis.sessionStorage = {
+    getItem: (k) => (store.has(k) ? store.get(k) : null),
+    setItem: (k, v) => store.set(k, String(v)),
+  };
+
+  try {
+    assert.equal(isProductionTelemetryHost(), false);
+    assert.equal(sanitizeRecipientTag("qa_test_browser"), "qa_test_browser");
+    assert.equal(readUrlRecipientTag(), "qa_test_browser");
+
+    const demoViewId = createSiteViewId();
+    const recipientTag = readUrlRecipientTag();
+    setSiteContext({
+      site_view_id: demoViewId,
+      page_version: "v1",
+      ...(recipientTag ? { recipient_tag: recipientTag } : {}),
+    });
+    initSitePostHog(
+      "demo-catenamonday",
+      recipientTag ? { recipient_tag: recipientTag } : {},
+      { preserveSiteContext: true, recipientTag },
+    );
+    trackSiteEvent("walkthrough_cta_clicked", { cta: "demo_walkthrough" });
+    clearSiteContext(demoViewId);
+
+    const buf = mockWindow.__catenaTelemetry;
+    const pageViews = buf.filter((e) => e.event === "page_viewed");
+    assert.equal(pageViews.length, 1);
+    assert.equal(pageViews[0].route, "demo-catenamonday");
+    assert.equal(pageViews[0].r, "qa_test_browser");
+    assert.equal(
+      pageViews[0].recipient_tag,
+      "qa_test_browser",
+      "First demo page_viewed must carry recipient_tag alongside r so QA filters exclude view #1",
+    );
+    assert.equal(pageViews[0].site_view_id, demoViewId);
+
+    const ctaEvent = buf.find((e) => e.event === "walkthrough_cta_clicked");
+    assert.ok(ctaEvent);
+    assert.equal(ctaEvent.recipient_tag, "qa_test_browser");
+    assert.equal(ctaEvent.cta, "demo_walkthrough");
+  } finally {
+    clearSiteContext();
+    globalThis.window = prevWindow;
+    globalThis.document = prevDocument;
+    globalThis.sessionStorage = prevSessionStorage;
   }
 });
 

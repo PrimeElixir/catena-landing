@@ -23,6 +23,23 @@ function sanitizeTag(raw: string): string {
   return raw.trim().replace(/[^a-zA-Z0-9._-]/g, "").slice(0, 64);
 }
 
+export function sanitizeRecipientTag(
+  raw: string | null | undefined,
+): string | undefined {
+  if (!raw) return undefined;
+  const cleaned = sanitizeTag(raw);
+  if (!cleaned || !/^[a-zA-Z0-9._-]{1,64}$/.test(cleaned)) {
+    return undefined;
+  }
+  return cleaned;
+}
+
+export function readUrlRecipientTag(): string | undefined {
+  if (typeof window === "undefined") return undefined;
+  const params = new URLSearchParams(window.location.search);
+  return sanitizeRecipientTag(params.get("r") || params.get("ref"));
+}
+
 let initialized = false;
 let currentRouteTag = "unknown";
 let activeGuideContext: GuideTelemetryContext | null = null;
@@ -184,9 +201,11 @@ export function initDemoPostHog(recipientTag?: string): boolean {
     ) {
       posthog.reset();
     }
-    posthog.identify(targetId, {
-      recipient_tag: recipientTag,
-    });
+    if (currentId !== targetId) {
+      posthog.identify(targetId, {
+        recipient_tag: recipientTag,
+      });
+    }
     posthog.register({ recipient_tag: recipientTag });
   }
 
@@ -263,6 +282,7 @@ export function initSitePostHog(
   options: {
     preserveGuideContext?: boolean;
     preserveSiteContext?: boolean;
+    recipientTag?: string;
   } = {},
 ): void {
   if (typeof window === "undefined") return;
@@ -276,7 +296,7 @@ export function initSitePostHog(
   if (document.body) {
     document.body.dataset.route = routeTag;
   }
-  initDemoPostHog();
+  initDemoPostHog(options.recipientTag);
   const attribution = getAttribution();
   if (Object.keys(attribution).length > 0 && initialized) {
     posthog.register(attribution);

@@ -456,6 +456,119 @@ test("second synthetic guide fixture inherits full guide tracking from metadata 
   assert.equal(summary.props.max_percent, 100);
 });
 
+test("GuideArticleTracker updates last_section on >=2s revisit without duplicating guide_section_viewed, ignores <2s revisit, and ignores hidden scrolls", () => {
+  const ctx = {
+    guide_surface: "article",
+    guide_id: GUIDE_1_META.slug,
+    guide_version: GUIDE_1_META.version,
+    guide_view_id: createGuideViewId(),
+  };
+  const { events, emit } = createMockBus(ctx);
+  const sectionIds = GUIDE_1_META.sections.map((s) => s.id);
+  const t0 = 6_000_000;
+
+  const tracker = new GuideArticleTracker({
+    sectionIds,
+    emit,
+    initialNowMs: t0,
+  });
+
+  // 1. Dwell 3s on section 1
+  tracker.observeViewport(
+    {
+      scrollY: 0,
+      viewportHeight: 900,
+      articleTop: 200,
+      articleHeight: 6000,
+      visibleSections: [
+        { id: "why-demand-preparation-stalls", visiblePx: 450, visibleRatio: 0.7 },
+      ],
+    },
+    t0,
+    { isScrollEvent: false },
+  );
+  tracker.tick(t0 + 3000);
+
+  // 2. Scroll to section 2 and dwell 3s
+  tracker.observeViewport(
+    {
+      scrollY: 1000,
+      viewportHeight: 900,
+      articleTop: -800,
+      articleHeight: 6000,
+      visibleSections: [{ id: "scorecard", visiblePx: 500, visibleRatio: 0.7 }],
+    },
+    t0 + 3500,
+    { isScrollEvent: true },
+  );
+  tracker.tick(t0 + 6500);
+
+  // 3. Revisit section 1 briefly (<2s) -> last_section stays "scorecard"
+  tracker.observeViewport(
+    {
+      scrollY: 100,
+      viewportHeight: 900,
+      articleTop: 100,
+      articleHeight: 6000,
+      visibleSections: [
+        { id: "why-demand-preparation-stalls", visiblePx: 450, visibleRatio: 0.7 },
+      ],
+    },
+    t0 + 7000,
+    { isScrollEvent: true },
+  );
+  tracker.tick(t0 + 8500);
+  assert.equal(tracker.getSnapshot(t0 + 8500).lastSection, "scorecard");
+
+  // 4. Continue staying on section 1 past 2s (3s total revisit) -> last_section updates, NO duplicate reach event
+  tracker.tick(t0 + 10_000);
+  assert.equal(
+    tracker.getSnapshot(t0 + 10_000).lastSection,
+    "why-demand-preparation-stalls",
+  );
+
+  // 5. Hide tab and fire 6 scroll movements across the article -> 0 extra scroll depth, 0 active time added
+  const depthBeforeHidden = events.filter(
+    (e) => e.event === "guide_scroll_depth",
+  ).length;
+  tracker.setVisibility(false, t0 + 10_000);
+  for (let i = 1; i <= 6; i += 1) {
+    const y = i * 900;
+    tracker.observeViewport(
+      {
+        scrollY: y,
+        viewportHeight: 900,
+        articleTop: 200 - y,
+        articleHeight: 6000,
+        visibleSections: [
+          { id: "staff-checklist", visiblePx: 500, visibleRatio: 0.7 },
+        ],
+      },
+      t0 + 10_000 + i * 1000,
+      { isScrollEvent: true },
+    );
+  }
+  assert.equal(
+    events.filter((e) => e.event === "guide_scroll_depth").length,
+    depthBeforeHidden,
+    "Hidden scrolls must never emit guide_scroll_depth milestones",
+  );
+
+  tracker.emitExitSummary(t0 + 17_000, { beacon: true });
+
+  const reachEvents = events
+    .filter((e) => e.event === "guide_section_viewed")
+    .map((e) => e.props.section_id);
+  assert.deepEqual(reachEvents, [
+    "why-demand-preparation-stalls",
+    "scorecard",
+  ]);
+  const summary = events.find((e) => e.event === "guide_read_summary");
+  assert.ok(summary);
+  assert.equal(summary.props.last_section, "why-demand-preparation-stalls");
+  assert.equal(summary.props.active_seconds, 10);
+});
+
 test("posthog context wiring attaches guide context to index, article, and header actions, clears on route exit, and blocks preview/local ingestion", () => {
   const store = new Map();
   const prevWindow = globalThis.window;

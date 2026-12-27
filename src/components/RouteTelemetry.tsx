@@ -10,10 +10,15 @@ import {
 import {
   clearSiteContext,
   initSitePostHog,
+  readUrlRecipientTag,
   setSiteContext,
   trackSiteEvent,
 } from "@/lib/posthog";
-import { measureCommercialViewport } from "@/lib/site-telemetry";
+import {
+  handleSamePageAnchorClick,
+  hasOpenModalDialog,
+  measureCommercialViewport,
+} from "@/lib/site-telemetry";
 
 function isSamePageAnchorClick(target: HTMLElement | null): boolean {
   const anchor = target?.closest?.("a[href]") as HTMLAnchorElement | null;
@@ -39,6 +44,7 @@ function isSeparatePlaybackActive(): boolean {
   for (const node of players) {
     if (
       node instanceof HTMLVideoElement &&
+      node.isConnected &&
       !node.paused &&
       !node.ended &&
       node.readyState > 0
@@ -54,22 +60,43 @@ export function RouteTelemetry({ route }: { route: string }) {
     const metadata = getCommercialRouteMetadata(route);
     const shouldTrackEngagement = Boolean(metadata?.trackEngagement);
     const sectionIds = metadata ? metadata.sections.map((s) => s.id) : [];
+    const mountedPathname = window.location.pathname;
 
     let activeViewId = "";
     let tracker: SitePageTracker | null = null;
     let rafId: number | null = null;
     let resizeObserver: ResizeObserver | null = null;
+    let mutationObserver: MutationObserver | null = null;
     let anchorRaf1: number | null = null;
     let anchorTimer: number | null = null;
+
+    const syncOverlayAndMediaState = (nowMs: number) => {
+      if (!tracker) return;
+      tracker.setObscured(hasOpenModalDialog(), nowMs);
+      if (metadata?.playbackSeparated) {
+        tracker.setMediaPlaying(isSeparatePlaybackActive(), nowMs);
+      }
+    };
 
     const startView = () => {
       if (shouldTrackEngagement && metadata) {
         activeViewId = createSiteViewId();
+        const recipientTag =
+          metadata.surface === "demo" ? readUrlRecipientTag() : undefined;
+
         setSiteContext({
           site_view_id: activeViewId,
           page_version: metadata.pageVersion,
+          ...(recipientTag ? { recipient_tag: recipientTag } : {}),
         });
-        initSitePostHog(route, {}, { preserveSiteContext: true });
+        initSitePostHog(
+          route,
+          recipientTag ? { recipient_tag: recipientTag } : {},
+          {
+            preserveSiteContext: true,
+            ...(recipientTag ? { recipientTag } : {}),
+          },
+        );
 
         const now = Date.now();
         tracker = new SitePageTracker({
@@ -88,9 +115,7 @@ export function RouteTelemetry({ route }: { route: string }) {
           tracker.notifyAnchorJump(now);
         }
 
-        if (metadata.playbackSeparated && isSeparatePlaybackActive()) {
-          tracker.setMediaPlaying(true, now);
-        }
+        syncOverlayAndMediaState(now);
 
         tracker.observeViewport(measureCommercialViewport(sectionIds), now, {
           isScrollEvent: false,
@@ -139,11 +164,11 @@ export function RouteTelemetry({ route }: { route: string }) {
     const observeOnScroll = () => {
       rafId = null;
       if (!tracker) return;
-      tracker.observeViewport(
-        measureCommercialViewport(sectionIds),
-        Date.now(),
-        { isScrollEvent: true },
-      );
+      const now = Date.now();
+      syncOverlayAndMediaState(now);
+      tracker.observeViewport(measureCommercialViewport(sectionIds), now, {
+        isScrollEvent: true,
+      });
     };
 
     const handleScroll = () => {
@@ -153,19 +178,23 @@ export function RouteTelemetry({ route }: { route: string }) {
 
     const handleLayoutMeasure = () => {
       if (!tracker) return;
-      tracker.observeViewport(
-        measureCommercialViewport(sectionIds),
-        Date.now(),
-        { isScrollEvent: false },
-      );
+      const now = Date.now();
+      syncOverlayAndMediaState(now);
+      tracker.observeViewport(measureCommercialViewport(sectionIds), now, {
+        isScrollEvent: false,
+      });
     };
 
     const handleManualScrollIntent = () => {
-      tracker?.clearAnchorJump(Date.now());
+      const now = Date.now();
+      syncOverlayAndMediaState(now);
+      tracker?.clearAnchorJump(now);
     };
 
     const handleActivity = () => {
-      tracker?.recordActivity(Date.now());
+      const now = Date.now();
+      syncOverlayAndMediaState(now);
+      tracker?.recordActivity(now);
     };
 
     const handleVisibilityChange = () => {
@@ -188,14 +217,16 @@ export function RouteTelemetry({ route }: { route: string }) {
     };
 
     const handleDocumentClick = (event: MouseEvent) => {
+      const now = Date.now();
       const target = event.target as HTMLElement | null;
       if (
         isSamePageAnchorClick(target) ||
         Boolean(target?.closest?.(".rtd-jump-btn, .rtd-return-btn"))
       ) {
-        tracker?.notifyAnchorJump(Date.now());
+        tracker?.notifyAnchorJump(now);
       }
-      tracker?.recordActivity(Date.now());
+      syncOverlayAndMediaState(now);
+      tracker?.recordActivity(now);
     };
 
     const handleMediaPlaybackChange = (event: Event) => {
@@ -207,11 +238,27 @@ export function RouteTelemetry({ route }: { route: string }) {
       ) {
         return;
       }
-      const playing = event.type === "play" || event.type === "playing";
+      const playing =
+        (event.type === "play" || event.type === "playing") &&
+        target.isConnected &&
+        !target.paused &&
+        !target.ended;
       tracker?.setMediaPlaying(
         playing || isSeparatePlaybackActive(),
         Date.now(),
       );
+    };
+
+    const handlePopState = (event: PopStateEvent) => {
+      // Defense-in-depth fallback if a manual/external null-state hash entry
+      // causes Next.js App Router onPopState to skip traversal across routes.
+      if (!event.state && window.location.pathname !== mountedPathname) {
+        tracker?.emitExitSummary(Date.now(), {
+          beacon: true,
+          endReason: "route_change",
+        });
+        window.location.reload();
+      }
     };
 
     const handlePageHide = () => {
@@ -239,14 +286,30 @@ export function RouteTelemetry({ route }: { route: string }) {
       resizeObserver.observe(mainEl);
     }
 
+    if (document.body && typeof MutationObserver !== "undefined") {
+      mutationObserver = new MutationObserver(() => {
+        const now = Date.now();
+        syncOverlayAndMediaState(now);
+        tracker?.observeViewport(measureCommercialViewport(sectionIds), now, {
+          isScrollEvent: false,
+        });
+      });
+      mutationObserver.observe(document.body, {
+        childList: true,
+        subtree: true,
+        attributes: true,
+        attributeFilter: ["aria-modal", "hidden", "aria-hidden", "style", "class"],
+      });
+    }
+
     const intervalId = window.setInterval(() => {
       if (!tracker) return;
-      tracker.observeViewport(
-        measureCommercialViewport(sectionIds),
-        Date.now(),
-        { isScrollEvent: false },
-      );
-      tracker.tick(Date.now());
+      const now = Date.now();
+      syncOverlayAndMediaState(now);
+      tracker.observeViewport(measureCommercialViewport(sectionIds), now, {
+        isScrollEvent: false,
+      });
+      tracker.tick(now);
     }, 500);
 
     window.addEventListener("scroll", handleScroll, { passive: true });
@@ -261,6 +324,8 @@ export function RouteTelemetry({ route }: { route: string }) {
     window.addEventListener("blur", handleBlur);
     window.addEventListener("hashchange", handleAnchorJump);
     window.addEventListener("catena:open-interim-draft", handleAnchorJump);
+    window.addEventListener("popstate", handlePopState);
+    window.addEventListener("click", handleSamePageAnchorClick);
     window.addEventListener("pagehide", handlePageHide);
     window.addEventListener("pageshow", handlePageShow);
     document.addEventListener("visibilitychange", handleVisibilityChange);
@@ -282,6 +347,7 @@ export function RouteTelemetry({ route }: { route: string }) {
       window.clearInterval(intervalId);
       if (rafId !== null) window.cancelAnimationFrame(rafId);
       resizeObserver?.disconnect();
+      mutationObserver?.disconnect();
       window.removeEventListener("scroll", handleScroll);
       window.removeEventListener("wheel", handleManualScrollIntent);
       window.removeEventListener("touchmove", handleManualScrollIntent);
@@ -290,6 +356,8 @@ export function RouteTelemetry({ route }: { route: string }) {
       window.removeEventListener("blur", handleBlur);
       window.removeEventListener("hashchange", handleAnchorJump);
       window.removeEventListener("catena:open-interim-draft", handleAnchorJump);
+      window.removeEventListener("popstate", handlePopState);
+      window.removeEventListener("click", handleSamePageAnchorClick);
       window.removeEventListener("pagehide", handlePageHide);
       window.removeEventListener("pageshow", handlePageShow);
       document.removeEventListener("visibilitychange", handleVisibilityChange);

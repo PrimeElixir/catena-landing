@@ -38,10 +38,119 @@ export function hasOpenModalDialog(): boolean {
 }
 
 /**
+ * Scroll cleanly to an in-page anchor target below the sticky site header.
+ */
+export function scrollToAnchorTarget(
+  targetId: string,
+  options: { smooth?: boolean } = {},
+): boolean {
+  if (typeof window === "undefined" || typeof document === "undefined") {
+    return false;
+  }
+  const target = document.getElementById(targetId);
+  if (!target) return false;
+
+  const header = document.getElementById("site-header");
+  const headerHeight =
+    header && !isElementHiddenFromView(header)
+      ? header.getBoundingClientRect().height
+      : 0;
+  const card = target.closest(".subpage-terms-card") as HTMLElement | null;
+  const anchorEl = card ?? target;
+  const rect = anchorEl.getBoundingClientRect();
+  const targetY = Math.max(
+    0,
+    rect.top + window.scrollY - (headerHeight > 0 ? headerHeight + 18 : 0),
+  );
+
+  const reducedMotion = Boolean(
+    window.matchMedia &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches,
+  );
+  window.scrollTo({
+    top: targetY,
+    behavior: options.smooth && !reducedMotion ? "smooth" : "auto",
+  });
+  return true;
+}
+
+/**
+ * Handle same-page `#anchor` clicks via `window.history.pushState` so Next.js 16
+ * App Router copies its internal `__NA` / `__PRIVATE_NEXTJS_INTERNALS_TREE`
+ * history state onto the hash entry. Without this, native browser hash pushes
+ * leave `history.state === null`, causing Next.js `onPopState` to skip traversal
+ * when the visitor navigates to another route and presses Back.
+ */
+export function handleSamePageAnchorClick(event: MouseEvent): boolean {
+  if (
+    typeof window === "undefined" ||
+    typeof document === "undefined" ||
+    event.defaultPrevented ||
+    event.button !== 0 ||
+    event.metaKey ||
+    event.ctrlKey ||
+    event.shiftKey ||
+    event.altKey
+  ) {
+    return false;
+  }
+
+  const target = event.target as HTMLElement | null;
+  const anchor = target?.closest?.("a[href]") as HTMLAnchorElement | null;
+  if (!anchor) return false;
+  if (anchor.hasAttribute("download")) return false;
+  if (anchor.target && anchor.target !== "_self") return false;
+
+  const rawHref = anchor.getAttribute("href") ?? "";
+  if (!rawHref.includes("#")) return false;
+
+  let resolved: URL;
+  try {
+    resolved = new URL(anchor.href, window.location.href);
+  } catch {
+    return false;
+  }
+
+  if (
+    resolved.origin !== window.location.origin ||
+    resolved.pathname !== window.location.pathname ||
+    resolved.search !== window.location.search ||
+    resolved.hash.length < 2
+  ) {
+    return false;
+  }
+
+  let targetId = "";
+  try {
+    targetId = decodeURIComponent(resolved.hash.slice(1));
+  } catch {
+    return false;
+  }
+
+  if (!targetId || !document.getElementById(targetId)) {
+    return false;
+  }
+
+  event.preventDefault();
+
+  const nextUrl = `${resolved.pathname}${resolved.search}${resolved.hash}`;
+  if (window.location.hash !== resolved.hash) {
+    window.history.pushState(null, "", nextUrl);
+    if (typeof Event === "function") {
+      window.dispatchEvent(new Event("hashchange"));
+    }
+  }
+
+  scrollToAnchorTarget(targetId, { smooth: true });
+  return true;
+}
+
+/**
  * Measure main commercial content bounds and currently visible, unhidden
  * `[data-site-section]` containers below the sticky header.
  * Excludes hidden panels, sticky nav overlap, and background content obscured
- * by open modal dialogs.
+ * by open modal dialogs, and reports `isObscured` so the active clock pauses
+ * whenever a dialog covers the page.
  */
 export function measureCommercialViewport(
   sectionIds: readonly string[],
@@ -66,14 +175,14 @@ export function measureCommercialViewport(
   const articleTop = mainRect ? mainRect.top : 0;
   const articleHeight = mainRect ? mainRect.height : 0;
 
-  // When a full-screen modal (e.g. FilmModal or ProofDrawer) is open, do not
-  // credit background page sections as actively read.
-  if (hasOpenModalDialog()) {
+  const isObscured = hasOpenModalDialog();
+  if (isObscured) {
     return {
       scrollY: window.scrollY,
       viewportHeight,
       articleTop,
       articleHeight,
+      isObscured: true,
       visibleSections: [],
     };
   }
@@ -115,6 +224,7 @@ export function measureCommercialViewport(
     viewportHeight,
     articleTop,
     articleHeight,
+    isObscured: false,
     visibleSections,
   };
 }

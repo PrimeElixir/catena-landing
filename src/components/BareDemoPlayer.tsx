@@ -2,7 +2,11 @@
 
 import React, { useEffect, useRef } from "react";
 import type { DemoScene } from "@/lib/demos";
-import { captureDemoEvent, initDemoPostHog } from "@/lib/posthog";
+import {
+  captureDemoEvent,
+  initDemoPostHog,
+  sanitizeRecipientTag,
+} from "@/lib/posthog";
 
 interface BareDemoPlayerProps {
   demoSlug: string;
@@ -18,15 +22,6 @@ interface PendingPause {
   videoTimeSec: number;
   sceneId: string;
   timerId: number;
-}
-
-function sanitizeRecipientTag(raw: string | null): string | undefined {
-  if (!raw) return undefined;
-  const cleaned = raw.trim().replace(/[^a-zA-Z0-9._-]/g, "").slice(0, 64);
-  if (!cleaned || !/^[a-zA-Z0-9._-]{1,64}$/.test(cleaned)) {
-    return undefined;
-  }
-  return cleaned;
 }
 
 function getDeviceEnv(): {
