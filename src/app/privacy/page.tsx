@@ -26,7 +26,10 @@ export default function PrivacyPage() {
       />
       <RouteTelemetry route="privacy" />
       <main id="main-content" tabIndex={-1}>
-        <section className="hero-section">
+        <section
+          className="hero-section"
+          data-site-section="privacy-overview"
+        >
           <div className="container hero-left">
             <h1>Privacy, in plain language</h1>
             <p className="hero-subcopy">
@@ -37,7 +40,10 @@ export default function PrivacyPage() {
           </div>
         </section>
 
-        <section className="band-paper-alt">
+        <section
+          className="band-paper-alt"
+          data-site-section="privacy-disclosures"
+        >
           <div className="container">
             <div style={{ display: "grid", gap: "2.5rem", maxWidth: "66ch" }}>
               <div>

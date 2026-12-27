@@ -39,7 +39,10 @@ export default function RecordsToDemandPage() {
       <main id="main-content" tabIndex={-1}>
         <section className="hero-section subpage-hero">
           <div className="container">
-            <div className="subpage-hero-top no-print">
+            <div
+              className="subpage-hero-top no-print"
+              data-site-section="rtd-hero"
+            >
               <p className="hero-category">
                 Printable operating brief · Simulated Matter #2048
               </p>
@@ -70,7 +73,7 @@ export default function RecordsToDemandPage() {
               </div>
             </div>
 
-            <div className="subpage-binder-wrap">
+            <div className="subpage-binder-wrap" data-site-section="rtd-binder">
               <DemandBinder
                 id="rtd-demand-binder"
                 theme="light"
@@ -82,7 +85,11 @@ export default function RecordsToDemandPage() {
         </section>
 
         {/* August 28 Closing Update Bridge & Ten-Page Simulated PDF Request */}
-        <section id="request-sample-pdf" className="band-paper-alt">
+        <section
+          id="request-sample-pdf"
+          className="band-paper-alt"
+          data-site-section="rtd-sample-request"
+        >
           <div className="container subpage-hero-grid">
             <div>
               <p className="hero-category">
@@ -144,7 +151,10 @@ export default function RecordsToDemandPage() {
         </section>
 
         {/* Dark Band: Interactive Scenarios (screen-only web widget) */}
-        <section className="band-obsidian no-print">
+        <section
+          className="band-obsidian no-print"
+          data-site-section="rtd-supporting-examples"
+        >
           <div className="container">
             <div className="subpage-band-head is-dark">
               <h2>How Catena makes sure you can rely on what you just read</h2>
@@ -161,7 +171,10 @@ export default function RecordsToDemandPage() {
         </section>
 
         {/* Governance & Authority Split (single-source ScopeBoundariesView) */}
-        <section className="band-paper ownership-matrix-section">
+        <section
+          className="band-paper ownership-matrix-section"
+          data-site-section="rtd-operating-scope"
+        >
           <div className="container">
             <div className="subpage-band-head">
               <h2>Operating scope: Catena carries vs. your firm</h2>

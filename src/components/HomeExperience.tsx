@@ -149,7 +149,7 @@ export function HomeExperience() {
     <>
       <main id="main-content" tabIndex={-1}>
         {/* SCREEN 1: HERO + LIVING MORNING GLANCE */}
-        <section className="home-hero" id="top">
+        <section className="home-hero" id="top" data-site-section="home-hero">
           <div className="hero-wash" aria-hidden="true" />
           <div className="container hero-header-v2">
             <p className="hero-category">
@@ -238,7 +238,11 @@ export function HomeExperience() {
         />
 
         {/* SCREEN 2: $4,200 BILL-TO-DRAFT PROOF + COMBINED SCOPE & OWNERSHIP + #2048 ACCORDIONS */}
-        <section className="section-dark sequence-section" id="bill-to-draft">
+        <section
+          className="section-dark sequence-section"
+          id="bill-to-draft"
+          data-site-section="home-bill-to-draft"
+        >
           <div className="container">
             <div className="section-intro-dark section-intro-wide">
               <h2>
@@ -492,6 +496,7 @@ export function HomeExperience() {
         <section
           className="section-light lifecycle-scope-section"
           id="lifecycle-scope"
+          data-site-section="home-lifecycle-scope"
         >
           <div className="container">
             <div className="lifecycle-scope-header">
@@ -533,7 +538,11 @@ export function HomeExperience() {
         </section>
 
         {/* BAND 3: MULTI-ROLE VALUE GRID (ALL 4 BUYER PERSONAS) */}
-        <section className="section-light roles-section" id="roles">
+        <section
+          className="section-light roles-section"
+          id="roles"
+          data-site-section="home-roles"
+        >
           <div className="container">
             <div className="section-intro">
               <h2>Start from where you sit.</h2>
@@ -819,7 +828,11 @@ export function HomeExperience() {
         </section>
 
         {/* BAND 4: FOUNDING OFFER (FIVE-MATTER COMMITMENT + DIRECT PRICING LINK) */}
-        <section className="section-slate offer-section" id="adoption">
+        <section
+          className="section-slate offer-section"
+          id="adoption"
+          data-site-section="home-founding-offer"
+        >
           <div className="container">
             <div className="offer-card">
               <div className="section-intro offer-intro">
@@ -890,7 +903,11 @@ export function HomeExperience() {
         </section>
 
         {/* BAND 5: CRAWL-FRIENDLY FAQ (8/8 MATCHES JSON-LD VERBATIM) */}
-        <section className="section-light faq-section" id="faq">
+        <section
+          className="section-light faq-section"
+          id="faq"
+          data-site-section="home-faq"
+        >
           <div className="container faq-layout">
             <div className="faq-intro">
               <h2>Would Catena fit the way your firm works?</h2>
@@ -921,7 +938,11 @@ export function HomeExperience() {
         </section>
 
         {/* BAND 6: FOUNDER CREDIBILITY & CLOSING INVITATION */}
-        <section className="section-dark closing-section" id="founder">
+        <section
+          className="section-dark closing-section"
+          id="founder"
+          data-site-section="home-closing"
+        >
           <div className="container closing-grid">
             <div className="closing-founder">
               <h2>Built like payments infrastructure.</h2>

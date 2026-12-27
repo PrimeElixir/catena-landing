@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { BareDemoPlayer } from "@/components/BareDemoPlayer";
-import { TrackedLink } from "@/components/RouteTelemetry";
+import { RouteTelemetry, TrackedLink } from "@/components/RouteTelemetry";
 import {
   SHELL_MAKE_TIME_FILM,
   SHELL_MAKE_TIME_SCENES,
@@ -130,12 +130,14 @@ export function DemoWatchPage({ spec }: { spec: DemoSpec }) {
   };
 
   return (
-    <main
-      id="main-content"
-      tabIndex={-1}
-      data-bare-demo="true"
-      className="bare-demo-shell"
-    >
+    <>
+      <RouteTelemetry route={`demo-${spec.slug}`} />
+      <main
+        id="main-content"
+        tabIndex={-1}
+        data-bare-demo="true"
+        className="bare-demo-shell"
+      >
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(videoJsonLd) }}
@@ -264,8 +266,10 @@ export function DemoWatchPage({ spec }: { spec: DemoSpec }) {
         }
       `}</style>
       <div className="bare-demo-container">
-        <h1 className="bare-demo-title">{spec.title}</h1>
-        <p className="bare-demo-subtitle">{spec.subtitle}</p>
+        <div data-site-section="demo-intro">
+          <h1 className="bare-demo-title">{spec.title}</h1>
+          <p className="bare-demo-subtitle">{spec.subtitle}</p>
+        </div>
         <BareDemoPlayer
           demoSlug={spec.slug}
           title={spec.title}
@@ -274,7 +278,10 @@ export function DemoWatchPage({ spec }: { spec: DemoSpec }) {
           captionsSrc={spec.captionsSrc}
           scenes={spec.scenes}
         />
-        <div className="bare-demo-meta-footer">
+        <div
+          className="bare-demo-meta-footer"
+          data-site-section="demo-context-cta"
+        >
           <p>{spec.disclosure}</p>
           <p>
             Brian McLeod, Founder of Catena. Former Director of Engineering in
@@ -291,5 +298,6 @@ export function DemoWatchPage({ spec }: { spec: DemoSpec }) {
         </div>
       </div>
     </main>
+    </>
   );
 }

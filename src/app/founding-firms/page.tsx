@@ -47,7 +47,10 @@ export default function FoundingFirmsPage() {
       />
       <RouteTelemetry route="founding-cohort" />
       <main id="main-content" tabIndex={-1}>
-        <section className="hero-section subpage-hero">
+        <section
+          className="hero-section subpage-hero"
+          data-site-section="founding-hero-terms"
+        >
           <div className="container">
             <div className="subpage-hero-grid">
               <div className="hero-left">
@@ -219,6 +222,7 @@ export default function FoundingFirmsPage() {
           <div className="container">
             <div
               className="founding-milestone-panel"
+              data-site-section="founding-milestones"
               aria-label="30 / 30 / 40 per-matter milestone billing"
             >
               <p className="founding-milestone-kicker">
@@ -282,7 +286,10 @@ export default function FoundingFirmsPage() {
               </div>
             </div>
 
-            <div className="subpage-split-offset">
+            <div
+              className="subpage-split-offset"
+              data-site-section="founding-comparison-terms"
+            >
               <div className="offset-card">
                 <h3>Why drafting buyers inspect the actual letter</h3>
                 <p>{COMMERCIAL.buyerOffset.summary}</p>
@@ -450,7 +457,10 @@ export default function FoundingFirmsPage() {
         </section>
 
         {/* 7-10 Day Baseline Inventory */}
-        <section className="band-paper">
+        <section
+          className="band-paper"
+          data-site-section="founding-baseline-inventory"
+        >
           <div className="container">
             <div className="subpage-band-head">
               <h2>What arrives 7–10 days after we admit each matter</h2>
@@ -466,7 +476,10 @@ export default function FoundingFirmsPage() {
         </section>
 
         {/* Responsibilities: 3x3 Split (Catena handles vs. Your firm exclusively) */}
-        <section className="band-paper-alt founding-responsibilities-band">
+        <section
+          className="band-paper-alt founding-responsibilities-band"
+          data-site-section="founding-responsibilities"
+        >
           <div className="container">
             <div className="subpage-band-head">
               <p className="hero-category">Responsibilities</p>

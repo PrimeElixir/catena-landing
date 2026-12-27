@@ -16,6 +16,10 @@ import {
   setGuideContext,
   trackSiteEvent,
 } from "@/lib/posthog";
+import {
+  handleSamePageAnchorClick,
+  hasOpenModalDialog,
+} from "@/lib/site-telemetry";
 
 function resolveCurrentGuideSource() {
   return normalizeGuideSource({
@@ -41,6 +45,18 @@ function measureArticleViewport(
   const articleRect = articleEl?.getBoundingClientRect();
   const articleTop = articleRect ? articleRect.top : 0;
   const articleHeight = articleRect ? articleRect.height : 0;
+
+  const isObscured = hasOpenModalDialog();
+  if (isObscured) {
+    return {
+      scrollY: window.scrollY,
+      viewportHeight,
+      articleTop,
+      articleHeight,
+      isObscured: true,
+      visibleSections: [],
+    };
+  }
 
   const visibleSections: Array<{
     id: string;
@@ -75,6 +91,7 @@ function measureArticleViewport(
     viewportHeight,
     articleTop,
     articleHeight,
+    isObscured: false,
     visibleSections,
   };
 }
@@ -142,10 +159,12 @@ export function GuideArticleTelemetry({
   useEffect(() => {
     const sectionIds = guide.sections.map((section) => section.id);
     const routeTag = guide.routeTag ?? `guide-${guide.slug}`;
+    const mountedPathname = window.location.pathname;
 
     let activeViewId = "";
     let tracker: GuideArticleTracker | null = null;
     let rafId: number | null = null;
+    let mutationObserver: MutationObserver | null = null;
 
     const startView = () => {
       activeViewId = createGuideViewId();
@@ -243,6 +262,13 @@ export function GuideArticleTelemetry({
       tracker?.recordActivity(Date.now());
     };
 
+    const handlePopState = (event: PopStateEvent) => {
+      if (!event.state && window.location.pathname !== mountedPathname) {
+        tracker?.emitExitSummary(Date.now(), { beacon: true });
+        window.location.reload();
+      }
+    };
+
     const handlePageHide = () => {
       tracker?.emitExitSummary(Date.now(), { beacon: true });
     };
@@ -252,6 +278,23 @@ export function GuideArticleTelemetry({
         startView();
       }
     };
+
+    if (document.body && typeof MutationObserver !== "undefined") {
+      mutationObserver = new MutationObserver(() => {
+        if (!tracker) return;
+        const now = Date.now();
+        tracker.setObscured(hasOpenModalDialog(), now);
+        tracker.observeViewport(measureArticleViewport(sectionIds), now, {
+          isScrollEvent: false,
+        });
+      });
+      mutationObserver.observe(document.body, {
+        childList: true,
+        subtree: true,
+        attributes: true,
+        attributeFilter: ["aria-modal", "hidden", "aria-hidden", "style", "class"],
+      });
+    }
 
     const intervalId = window.setInterval(() => {
       if (!tracker) return;
@@ -272,6 +315,8 @@ export function GuideArticleTelemetry({
     window.addEventListener("focus", handleFocus);
     window.addEventListener("blur", handleBlur);
     window.addEventListener("hashchange", handleHashChange);
+    window.addEventListener("popstate", handlePopState);
+    window.addEventListener("click", handleSamePageAnchorClick);
     window.addEventListener("pagehide", handlePageHide);
     window.addEventListener("pageshow", handlePageShow);
     document.addEventListener("visibilitychange", handleVisibilityChange);
@@ -285,6 +330,7 @@ export function GuideArticleTelemetry({
       if (rafId !== null) {
         window.cancelAnimationFrame(rafId);
       }
+      mutationObserver?.disconnect();
       window.removeEventListener("scroll", handleScroll);
       window.removeEventListener("wheel", handleManualScrollIntent);
       window.removeEventListener("touchmove", handleManualScrollIntent);
@@ -292,6 +338,8 @@ export function GuideArticleTelemetry({
       window.removeEventListener("focus", handleFocus);
       window.removeEventListener("blur", handleBlur);
       window.removeEventListener("hashchange", handleHashChange);
+      window.removeEventListener("popstate", handlePopState);
+      window.removeEventListener("click", handleSamePageAnchorClick);
       window.removeEventListener("pagehide", handlePageHide);
       window.removeEventListener("pageshow", handlePageShow);
       document.removeEventListener("visibilitychange", handleVisibilityChange);
