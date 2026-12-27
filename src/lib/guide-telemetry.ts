@@ -175,6 +175,13 @@ export interface ContentEngagementTrackerOptions {
   eventNames: ContentEngagementEventNames;
   includeEndReason?: boolean;
   trackScrollDepth?: boolean;
+  /**
+   * When true, scroll depth milestones only accrue after explicit user scroll
+   * intent (wheel, touchmove, scroll keys, or scrollbar pointer interaction).
+   * Prevents automatic route-change scroll resets or browser scroll restoration
+   * from minting false scroll depth without relying on a time cutoff.
+   */
+  requireScrollIntent?: boolean;
   sectionDwellMs?: number;
   idleTimeoutMs?: number;
   anchorJumpWindowMs?: number;
@@ -186,6 +193,7 @@ export interface ContentEngagementTrackerOptions {
 export interface GuideArticleTrackerOptions {
   sectionIds: readonly string[];
   emit: GuideEventEmitter;
+  requireScrollIntent?: boolean;
   sectionDwellMs?: number;
   idleTimeoutMs?: number;
   anchorJumpWindowMs?: number;
@@ -214,6 +222,7 @@ export class ContentEngagementTracker {
   private readonly eventNames: ContentEngagementEventNames;
   private readonly includeEndReason: boolean;
   private readonly trackScrollDepth: boolean;
+  private readonly requireScrollIntent: boolean;
   private readonly sectionDwellMs: number;
   private readonly idleTimeoutMs: number;
   private readonly anchorJumpWindowMs: number;
@@ -227,6 +236,8 @@ export class ContentEngagementTracker {
   private activeMs = 0;
 
   private anchorJumpUntilMs = 0;
+  private hasUserScrollIntent: boolean;
+  private pendingAutomaticScrollReset = false;
   private hasOrganicScroll = false;
   private lastScrollY: number | null = null;
   private lastBottomRatio: number | null = null;
@@ -252,6 +263,8 @@ export class ContentEngagementTracker {
     this.eventNames = options.eventNames;
     this.includeEndReason = Boolean(options.includeEndReason);
     this.trackScrollDepth = options.trackScrollDepth ?? true;
+    this.requireScrollIntent = Boolean(options.requireScrollIntent);
+    this.hasUserScrollIntent = !this.requireScrollIntent;
     this.sectionDwellMs = options.sectionDwellMs ?? GUIDE_SECTION_DWELL_MS;
     this.idleTimeoutMs = options.idleTimeoutMs ?? GUIDE_IDLE_TIMEOUT_MS;
     this.anchorJumpWindowMs =
@@ -342,6 +355,9 @@ export class ContentEngagementTracker {
     this.lastBottomRatio = null;
     if (!visible) {
       this.sectionVisibleSince.clear();
+      if (this.requireScrollIntent) {
+        this.hasUserScrollIntent = false;
+      }
     } else if (this.canTrackEngagement()) {
       this.lastActivityMs = nowMs;
       this.restartVisibleDwellTimers(nowMs);
@@ -355,6 +371,9 @@ export class ContentEngagementTracker {
     this.lastBottomRatio = null;
     if (!focused) {
       this.sectionVisibleSince.clear();
+      if (this.requireScrollIntent) {
+        this.hasUserScrollIntent = false;
+      }
     } else if (this.canTrackEngagement()) {
       this.lastActivityMs = nowMs;
       this.restartVisibleDwellTimers(nowMs);
@@ -373,6 +392,9 @@ export class ContentEngagementTracker {
     if (obscured) {
       this.sectionVisibleSince.clear();
       this.lastVisibleSectionIds = new Set();
+      if (this.requireScrollIntent) {
+        this.hasUserScrollIntent = false;
+      }
     } else if (this.canTrackEngagement()) {
       this.lastActivityMs = nowMs;
       this.restartVisibleDwellTimers(nowMs);
@@ -390,6 +412,9 @@ export class ContentEngagementTracker {
     this.lastBottomRatio = null;
     if (playing) {
       this.sectionVisibleSince.clear();
+      if (this.requireScrollIntent) {
+        this.hasUserScrollIntent = false;
+      }
     } else if (this.canTrackEngagement()) {
       this.lastActivityMs = nowMs;
       this.restartVisibleDwellTimers(nowMs);
@@ -401,15 +426,35 @@ export class ContentEngagementTracker {
     this.lastActivityMs = nowMs;
     this.anchorJumpUntilMs = nowMs + this.anchorJumpWindowMs;
     this.lastBottomRatio = null;
+    if (this.requireScrollIntent) {
+      this.hasUserScrollIntent = false;
+    }
     if (!this.hasOrganicScroll) {
       this.initialRestingRange = null;
     }
   }
 
-  clearAnchorJump(nowMs: number): void {
+  /**
+   * Record explicit user scroll intent (wheel, touchmove, scroll keys, or
+   * scrollbar drag/click) so subsequent scroll events credit organic depth.
+   */
+  recordScrollIntent(nowMs: number): void {
     this.advanceActiveClock(nowMs);
+    if (!this.canTrackEngagement()) {
+      return;
+    }
+    const wasIdle = nowMs - this.lastActivityMs >= this.idleTimeoutMs;
     this.lastActivityMs = nowMs;
+    this.hasUserScrollIntent = true;
+    this.pendingAutomaticScrollReset = false;
     this.anchorJumpUntilMs = 0;
+    if (wasIdle) {
+      this.restartVisibleDwellTimers(nowMs);
+    }
+  }
+
+  clearAnchorJump(nowMs: number): void {
+    this.recordScrollIntent(nowMs);
   }
 
   private addBucketRange(startRatio: number, endRatio: number): void {
@@ -434,7 +479,7 @@ export class ContentEngagementTracker {
   observeViewport(
     measurement: ArticleViewportMeasurement,
     nowMs: number,
-    options: { isScrollEvent?: boolean } = {},
+    options: { isScrollEvent?: boolean; userInitiated?: boolean } = {},
   ): void {
     if (measurement.isObscured !== undefined) {
       this.setObscured(measurement.isObscured, nowMs);
@@ -448,6 +493,9 @@ export class ContentEngagementTracker {
       this.sectionVisibleSince.clear();
       this.lastBottomRatio = null;
       this.lastScrollY = measurement.scrollY;
+      if (this.requireScrollIntent) {
+        this.hasUserScrollIntent = false;
+      }
       if (measurement.articleHeight > 0) {
         this.lastArticleHeight = measurement.articleHeight;
       }
@@ -462,7 +510,30 @@ export class ContentEngagementTracker {
     const scrollDelta =
       prevScrollY === null ? 0 : Math.abs(measurement.scrollY - prevScrollY);
 
-    if (isScrollEvent && scrollDelta > 0) {
+    // Detect non-top initial mount without user scroll intent (e.g. SPA route
+    // transition temporarily inheriting the prior page's footer scrollY before
+    // automatic scroll-to-top completes).
+    if (
+      prevScrollY === null &&
+      !isScrollEvent &&
+      measurement.scrollY > SHORT_PAGE_OVERFLOW_TOLERANCE_PX &&
+      !this.hasUserScrollIntent
+    ) {
+      this.pendingAutomaticScrollReset = true;
+    }
+    if (
+      this.pendingAutomaticScrollReset &&
+      measurement.scrollY <= SHORT_PAGE_OVERFLOW_TOLERANCE_PX
+    ) {
+      this.pendingAutomaticScrollReset = false;
+    }
+
+    const scrollAllowed =
+      options.userInitiated !== undefined
+        ? Boolean(options.userInitiated)
+        : this.hasUserScrollIntent && !this.pendingAutomaticScrollReset;
+
+    if (isScrollEvent && scrollDelta > 0 && scrollAllowed) {
       this.lastActivityMs = nowMs;
     }
 
@@ -472,9 +543,9 @@ export class ContentEngagementTracker {
     const inAnchorJump =
       nowMs < this.anchorJumpUntilMs || largeDiscontinuousJump;
 
-    if (inAnchorJump) {
+    if (inAnchorJump || !scrollAllowed) {
       this.lastBottomRatio = null;
-      if (!this.hasOrganicScroll) {
+      if (inAnchorJump && !this.hasOrganicScroll) {
         this.initialRestingRange = null;
       }
     }
@@ -517,13 +588,26 @@ export class ContentEngagementTracker {
       }
     }
 
+    // While an automatic/programmatic scroll is actively moving the viewport
+    // without user scroll intent, do not accumulate section dwell on transient
+    // sections passing through view; dwell begins cleanly once the viewport settles.
+    const movingWithoutUserIntent =
+      isScrollEvent && scrollDelta > 0 && !scrollAllowed;
+
     if (!this.isEngagedAt(nowMs)) {
       this.sectionVisibleSince.clear();
+    } else if (movingWithoutUserIntent) {
+      // Reset in-flight dwell timers on every automatic scroll frame so
+      // transient sections gliding past never accumulate 2s dwell, while
+      // starting the 2s clock immediately once the viewport settles.
+      this.sectionVisibleSince.clear();
+      this.restartVisibleDwellTimers(nowMs);
     } else {
       this.evaluateVisibleDwell(nowMs);
     }
 
-    // 2. Update organic scroll depth against main content (never credits skipped anchor jumps)
+    // 2. Update organic scroll depth against main content (never credits skipped anchor jumps
+    //    or automatic route-change / scroll-restoration movement without user scroll intent)
     if (!this.trackScrollDepth || measurement.articleHeight <= 0) {
       return;
     }
@@ -552,10 +636,11 @@ export class ContentEngagementTracker {
     const topRatio = visibleTopInArticle / measurement.articleHeight;
     const bottomRatio = visibleBottomInArticle / measurement.articleHeight;
 
-    // Record initial resting viewport slice on clean top load so short scrollable pages
-    // can reach 100% cleanly once the visitor actually scrolls down.
+    // Record initial resting viewport slice on clean top load (or once an automatic
+    // scroll-to-top settles at y <= tolerance) so short scrollable pages can reach
+    // 100% cleanly once the visitor intentionally scrolls down.
     if (
-      !isScrollEvent &&
+      (!isScrollEvent || !scrollAllowed) &&
       !this.hasOrganicScroll &&
       !inAnchorJump &&
       measurement.scrollY <= SHORT_PAGE_OVERFLOW_TOLERANCE_PX &&
@@ -565,7 +650,7 @@ export class ContentEngagementTracker {
       return;
     }
 
-    if (!isScrollEvent || inAnchorJump || scrollDelta === 0) {
+    if (!isScrollEvent || !scrollAllowed || inAnchorJump || scrollDelta === 0) {
       return;
     }
 
@@ -704,6 +789,7 @@ export interface SitePageTrackerOptions {
   sectionIds: readonly string[];
   emit: GuideEventEmitter;
   trackScrollDepth?: boolean;
+  requireScrollIntent?: boolean;
   sectionDwellMs?: number;
   idleTimeoutMs?: number;
   anchorJumpWindowMs?: number;

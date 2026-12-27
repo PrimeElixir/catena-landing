@@ -19,6 +19,9 @@ import {
 import {
   handleSamePageAnchorClick,
   hasOpenModalDialog,
+  isSamePageAnchorTarget,
+  isScrollbarPointerEvent,
+  isUserScrollKeyEvent,
 } from "@/lib/site-telemetry";
 
 function resolveCurrentGuideSource() {
@@ -187,6 +190,7 @@ export function GuideArticleTelemetry({
         emit: (eventName, props = {}, options) => {
           trackSiteEvent(eventName, props, options);
         },
+        requireScrollIntent: true,
         initialNowMs: now,
         initialVisible: document.visibilityState === "visible",
         initialFocused:
@@ -225,11 +229,29 @@ export function GuideArticleTelemetry({
     };
 
     const handleManualScrollIntent = () => {
-      tracker?.clearAnchorJump(Date.now());
+      tracker?.recordScrollIntent(Date.now());
     };
 
     const handleActivity = () => {
       tracker?.recordActivity(Date.now());
+    };
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      const now = Date.now();
+      if (isUserScrollKeyEvent(event)) {
+        tracker?.recordScrollIntent(now);
+      } else {
+        tracker?.recordActivity(now);
+      }
+    };
+
+    const handlePointerDown = (event: PointerEvent) => {
+      const now = Date.now();
+      if (isScrollbarPointerEvent(event)) {
+        tracker?.recordScrollIntent(now);
+      } else {
+        tracker?.recordActivity(now);
+      }
     };
 
     const handleVisibilityChange = () => {
@@ -253,10 +275,7 @@ export function GuideArticleTelemetry({
 
     const handleDocumentClick = (event: MouseEvent) => {
       const target = event.target as HTMLElement | null;
-      const anchor = target?.closest?.('a[href^="#"]') as
-        | HTMLAnchorElement
-        | null;
-      if (anchor) {
+      if (isSamePageAnchorTarget(target)) {
         tracker?.notifyAnchorJump(Date.now());
       }
       tracker?.recordActivity(Date.now());
@@ -321,8 +340,10 @@ export function GuideArticleTelemetry({
     window.addEventListener("pageshow", handlePageShow);
     document.addEventListener("visibilitychange", handleVisibilityChange);
     document.addEventListener("click", handleDocumentClick, true);
-    document.addEventListener("pointerdown", handleActivity, { passive: true });
-    document.addEventListener("keydown", handleActivity, { passive: true });
+    document.addEventListener("pointerdown", handlePointerDown, {
+      passive: true,
+    });
+    document.addEventListener("keydown", handleKeyDown, { passive: true });
     document.addEventListener("touchstart", handleActivity, { passive: true });
 
     return () => {
@@ -344,8 +365,8 @@ export function GuideArticleTelemetry({
       window.removeEventListener("pageshow", handlePageShow);
       document.removeEventListener("visibilitychange", handleVisibilityChange);
       document.removeEventListener("click", handleDocumentClick, true);
-      document.removeEventListener("pointerdown", handleActivity);
-      document.removeEventListener("keydown", handleActivity);
+      document.removeEventListener("pointerdown", handlePointerDown);
+      document.removeEventListener("keydown", handleKeyDown);
       document.removeEventListener("touchstart", handleActivity);
 
       // Client-side navigation exit summary before clearing guide context

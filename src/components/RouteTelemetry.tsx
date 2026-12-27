@@ -17,25 +17,11 @@ import {
 import {
   handleSamePageAnchorClick,
   hasOpenModalDialog,
+  isSamePageAnchorTarget,
+  isScrollbarPointerEvent,
+  isUserScrollKeyEvent,
   measureCommercialViewport,
 } from "@/lib/site-telemetry";
-
-function isSamePageAnchorClick(target: HTMLElement | null): boolean {
-  const anchor = target?.closest?.("a[href]") as HTMLAnchorElement | null;
-  if (!anchor) return false;
-  const rawHref = anchor.getAttribute("href") ?? "";
-  if (rawHref.startsWith("#") && rawHref.length > 1) return true;
-  try {
-    const resolved = new URL(anchor.href, window.location.href);
-    return (
-      resolved.origin === window.location.origin &&
-      resolved.pathname === window.location.pathname &&
-      resolved.hash.length > 1
-    );
-  } catch {
-    return false;
-  }
-}
 
 function isSeparatePlaybackActive(): boolean {
   const players = document.querySelectorAll(
@@ -105,6 +91,7 @@ export function RouteTelemetry({ route }: { route: string }) {
             trackSiteEvent(eventName, props, options);
           },
           trackScrollDepth: metadata.trackScrollDepth,
+          requireScrollIntent: true,
           initialNowMs: now,
           initialVisible: document.visibilityState === "visible",
           initialFocused:
@@ -188,13 +175,33 @@ export function RouteTelemetry({ route }: { route: string }) {
     const handleManualScrollIntent = () => {
       const now = Date.now();
       syncOverlayAndMediaState(now);
-      tracker?.clearAnchorJump(now);
+      tracker?.recordScrollIntent(now);
     };
 
     const handleActivity = () => {
       const now = Date.now();
       syncOverlayAndMediaState(now);
       tracker?.recordActivity(now);
+    };
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      const now = Date.now();
+      syncOverlayAndMediaState(now);
+      if (isUserScrollKeyEvent(event)) {
+        tracker?.recordScrollIntent(now);
+      } else {
+        tracker?.recordActivity(now);
+      }
+    };
+
+    const handlePointerDown = (event: PointerEvent) => {
+      const now = Date.now();
+      syncOverlayAndMediaState(now);
+      if (isScrollbarPointerEvent(event)) {
+        tracker?.recordScrollIntent(now);
+      } else {
+        tracker?.recordActivity(now);
+      }
     };
 
     const handleVisibilityChange = () => {
@@ -220,7 +227,7 @@ export function RouteTelemetry({ route }: { route: string }) {
       const now = Date.now();
       const target = event.target as HTMLElement | null;
       if (
-        isSamePageAnchorClick(target) ||
+        isSamePageAnchorTarget(target) ||
         Boolean(target?.closest?.(".rtd-jump-btn, .rtd-return-btn"))
       ) {
         tracker?.notifyAnchorJump(now);
@@ -330,8 +337,10 @@ export function RouteTelemetry({ route }: { route: string }) {
     window.addEventListener("pageshow", handlePageShow);
     document.addEventListener("visibilitychange", handleVisibilityChange);
     document.addEventListener("click", handleDocumentClick, true);
-    document.addEventListener("pointerdown", handleActivity, { passive: true });
-    document.addEventListener("keydown", handleActivity, { passive: true });
+    document.addEventListener("pointerdown", handlePointerDown, {
+      passive: true,
+    });
+    document.addEventListener("keydown", handleKeyDown, { passive: true });
     document.addEventListener("touchstart", handleActivity, { passive: true });
 
     if (metadata?.playbackSeparated) {
@@ -362,8 +371,8 @@ export function RouteTelemetry({ route }: { route: string }) {
       window.removeEventListener("pageshow", handlePageShow);
       document.removeEventListener("visibilitychange", handleVisibilityChange);
       document.removeEventListener("click", handleDocumentClick, true);
-      document.removeEventListener("pointerdown", handleActivity);
-      document.removeEventListener("keydown", handleActivity);
+      document.removeEventListener("pointerdown", handlePointerDown);
+      document.removeEventListener("keydown", handleKeyDown);
       document.removeEventListener("touchstart", handleActivity);
 
       if (metadata?.playbackSeparated) {

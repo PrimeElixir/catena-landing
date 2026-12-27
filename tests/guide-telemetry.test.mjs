@@ -14,6 +14,7 @@ import {
   setGuideContext,
   trackSiteEvent,
 } from "../src/lib/posthog.ts";
+import { isUserScrollKeyEvent } from "../src/lib/site-telemetry.ts";
 
 function createMockBus(context) {
   const events = [];
@@ -706,4 +707,208 @@ test("posthog context wiring attaches guide context to index, article, and heade
     globalThis.document = prevDocument;
     globalThis.sessionStorage = prevSessionStorage;
   }
+});
+
+test("GuideArticleTracker with requireScrollIntent ignores automatic bottom-to-top route reset and credits deliberate keyboard/wheel/touch scroll without a time cutoff", () => {
+  const ctx = {
+    guide_surface: "article",
+    guide_id: GUIDE_1_META.slug,
+    guide_version: GUIDE_1_META.version,
+    guide_view_id: createGuideViewId(),
+  };
+  const { events, emit } = createMockBus(ctx);
+  const sectionIds = GUIDE_1_META.sections.map((s) => s.id);
+  const t0 = 9_000_000;
+
+  const tracker = new GuideArticleTracker({
+    sectionIds,
+    emit,
+    requireScrollIntent: true,
+    initialNowMs: t0,
+  });
+
+  // Simulate arriving from a scrolled-down footer and automatically resetting to y=0
+  tracker.observeViewport(
+    {
+      scrollY: 7000,
+      viewportHeight: 900,
+      articleTop: 300 - 7000,
+      articleHeight: 8000,
+      visibleSections: [
+        { id: "staff-checklist", visiblePx: 600, visibleRatio: 0.8 },
+      ],
+    },
+    t0,
+    { isScrollEvent: false },
+  );
+
+  for (const [y, ms, secId] of [
+    [5600, 200, "completed-scorecard"],
+    [4200, 400, "worked-example"],
+    [2800, 600, "handoff-decisions"],
+    [1400, 800, "scorecard"],
+    [0, 960, "why-demand-preparation-stalls"],
+  ]) {
+    tracker.observeViewport(
+      {
+        scrollY: y,
+        viewportHeight: 900,
+        articleTop: 300 - y,
+        articleHeight: 8000,
+        visibleSections: [{ id: secId, visiblePx: 500, visibleRatio: 0.65 }],
+      },
+      t0 + ms,
+      { isScrollEvent: true },
+    );
+  }
+
+  assert.deepEqual(
+    events.filter((e) => e.event === "guide_scroll_depth"),
+    [],
+    "Automatic route-change scroll reset must not emit guide_scroll_depth milestones",
+  );
+  assert.deepEqual(
+    events.filter((e) => e.event === "guide_section_viewed"),
+    [],
+    "Transient sections during automatic scroll reset must not qualify dwell",
+  );
+
+  // Deliberate user scroll immediately after settling credits 25/50/75/100 cleanly
+  tracker.recordScrollIntent(t0 + 1100);
+  let now = t0 + 1200;
+  for (let y = 600; y <= 7600; y += 600) {
+    now += 150;
+    tracker.observeViewport(
+      {
+        scrollY: y,
+        viewportHeight: 900,
+        articleTop: 300 - y,
+        articleHeight: 8000,
+        visibleSections: [
+          {
+            id: y >= 7000 ? "staff-checklist" : "scorecard",
+            visiblePx: 500,
+            visibleRatio: 0.65,
+          },
+        ],
+      },
+      now,
+      { isScrollEvent: true },
+    );
+  }
+  tracker.tick(now + 2200);
+  tracker.emitExitSummary(now + 2400);
+
+  assert.deepEqual(
+    events
+      .filter((e) => e.event === "guide_scroll_depth")
+      .map((e) => e.props.percent),
+    [25, 50, 75, 100],
+  );
+  assert.deepEqual(
+    events
+      .filter((e) => e.event === "guide_section_viewed")
+      .map((e) => e.props.section_id),
+    ["staff-checklist"],
+  );
+  const summary = events.find((e) => e.event === "guide_read_summary");
+  assert.ok(summary);
+  assert.equal(summary.props.max_percent, 100);
+  assert.equal(summary.props.last_section, "staff-checklist");
+});
+
+test("GuideArticleTracker credits Space and PageDown identically when a focused ordinary link scrolls the viewport, and zero depth when viewport does not move", () => {
+  const sectionIds = GUIDE_1_META.sections.map((s) => s.id);
+  const linkTarget = {
+    closest: (sel) => (sel.includes("a[href]") ? {} : null),
+  };
+
+  const runKey = (key, moveViewport) => {
+    const ctx = {
+      guide_surface: "article",
+      guide_id: GUIDE_1_META.slug,
+      guide_version: GUIDE_1_META.version,
+      guide_view_id: createGuideViewId(),
+    };
+    const { events, emit } = createMockBus(ctx);
+    const t0 = 9_500_000;
+    const tracker = new GuideArticleTracker({
+      sectionIds,
+      emit,
+      requireScrollIntent: true,
+      initialNowMs: t0,
+    });
+
+    tracker.observeViewport(
+      {
+        scrollY: 0,
+        viewportHeight: 911,
+        articleTop: 268,
+        articleHeight: 4200,
+        visibleSections: [
+          {
+            id: "why-demand-preparation-stalls",
+            visiblePx: 450,
+            visibleRatio: 0.7,
+          },
+        ],
+      },
+      t0,
+      { isScrollEvent: false },
+    );
+
+    const keyEvent = {
+      key,
+      code: key === " " ? "Space" : key,
+      defaultPrevented: false,
+      ctrlKey: false,
+      metaKey: false,
+      altKey: false,
+      target: linkTarget,
+    };
+    assert.equal(isUserScrollKeyEvent(keyEvent), true);
+    tracker.recordScrollIntent(t0 + 400);
+
+    if (moveViewport) {
+      for (let step = 1; step <= 12; step += 1) {
+        const y = (1200 * step) / 12;
+        tracker.observeViewport(
+          {
+            scrollY: y,
+            viewportHeight: 911,
+            articleTop: 268 - y,
+            articleHeight: 4200,
+            visibleSections: [
+              { id: "scorecard", visiblePx: 500, visibleRatio: 0.65 },
+            ],
+          },
+          t0 + 400 + step * 30,
+          { isScrollEvent: true },
+        );
+      }
+    } else {
+      tracker.tick(t0 + 2500);
+    }
+
+    tracker.emitExitSummary(t0 + 3000);
+    return {
+      depths: events
+        .filter((e) => e.event === "guide_scroll_depth")
+        .map((e) => e.props.percent),
+      summary: events.find((e) => e.event === "guide_read_summary"),
+    };
+  };
+
+  const spaceMoved = runKey(" ", true);
+  const pageDownMoved = runKey("PageDown", true);
+  const spaceNoMove = runKey(" ", false);
+
+  assert.deepEqual(spaceMoved.depths, [25]);
+  assert.deepEqual(pageDownMoved.depths, [25]);
+  assert.equal(
+    spaceMoved.summary?.props.max_percent,
+    pageDownMoved.summary?.props.max_percent,
+  );
+  assert.deepEqual(spaceNoMove.depths, []);
+  assert.equal(spaceNoMove.summary?.props.max_percent, 0);
 });
