@@ -17,6 +17,7 @@ import {
 } from "@/data/sample-matters";
 import { CONTACT_EMAIL } from "@/lib/booking";
 import { trackSiteEvent } from "@/lib/posthog";
+import { focusAnchorTarget } from "@/lib/site-telemetry";
 
 type BinderTab = "letter" | "chronology" | "specials" | "exhibits" | "scope";
 type TimelineMode = "attorney" | "exhibit";
@@ -98,6 +99,16 @@ const AUG28_CHRONOLOGY_ROWS = [
     internalOnly: false,
   },
   {
+    id: "aug28-chron-0529-0605",
+    date: "05/29–06/05",
+    provider: "Alder Creek Orthopedics",
+    summary: "Established orthopedic re-evaluation (05/29, $330) and pre-procedure evaluation and consent review (06/05, $215).",
+    notesRef: "Ex. B-N6–N7",
+    billRef: "Ex. B-B1 ($545 of $4,200)",
+    amount: "$545*",
+    internalOnly: false,
+  },
+  {
     id: "aug28-chron-0612",
     date: "06/12",
     provider: "Alder Creek Orthopedics",
@@ -111,10 +122,10 @@ const AUG28_CHRONOLOGY_ROWS = [
     id: "aug28-chron-0626-0728",
     date: "06/26–07/28",
     provider: "Alder Creek Orthopedics",
-    summary: "Post-injection reassessments (06/26, 07/14) and July 28 discharge with home exercise program.",
+    summary: "Post-injection follow-up (06/26, $330), pre-discharge re-evaluation (07/14, $330), and final orthopedic discharge with home exercise program (07/28, $215).",
     notesRef: "Ex. B-N10–N12",
-    billRef: "Ex. B-B1 (bal. of $4,200)",
-    amount: "$1,420*",
+    billRef: "Ex. B-B1 ($875 of $4,200)",
+    amount: "$875*",
     internalOnly: false,
   },
   {
@@ -226,6 +237,9 @@ export function DemandBinder({
   const [returnContext, setReturnContext] = useState<{
     claimId: ClaimTraceEntry["id"];
     contextLabel: string;
+    returnOrigin?: "hero" | "letter";
+    returnElementId?: string;
+    returnButtonLabel?: string;
   } | null>(null);
   const wrapperRef = useRef<HTMLDivElement | null>(null);
   const letterTabRef = useRef<HTMLButtonElement | null>(null);
@@ -237,13 +251,30 @@ export function DemandBinder({
       tab: Exclude<BinderTab, "scope">,
       targetId: string,
       contextLabel: string,
-      source = telemetrySource,
+      options: {
+        source?: string;
+        returnOrigin?: "hero" | "letter";
+        returnElementId?: string;
+        returnButtonLabel?: string;
+      } = {},
     ) => {
+      const {
+        source = telemetrySource,
+        returnOrigin = "letter",
+        returnElementId,
+        returnButtonLabel =
+          returnOrigin === "hero"
+            ? "Back to August 28 excerpt"
+            : "Back to Draft letter",
+      } = options;
       setActiveTab(tab);
       setHighlightedTargetId(targetId);
       setReturnContext({
         claimId: "briarwood-pt",
         contextLabel,
+        returnOrigin,
+        returnElementId,
+        returnButtonLabel,
       });
       trackSiteEvent("binder_tab_selected", {
         tab,
@@ -269,12 +300,56 @@ export function DemandBinder({
               behavior: reduced ? "auto" : "smooth",
               block: "center",
             });
+            focusAnchorTarget(targetEl);
           }
         });
       });
     },
     [telemetrySource],
   );
+
+  const handleReturnFromAug28Evidence = useCallback(() => {
+    const origin = returnContext?.returnOrigin ?? "letter";
+    const returnId = returnContext?.returnElementId;
+    setHighlightedTargetId(null);
+    setReturnContext(null);
+
+    if (origin === "hero") {
+      window.requestAnimationFrame(() => {
+        const originEl = returnId ? document.getElementById(returnId) : null;
+        if (originEl) {
+          const reduced = window.matchMedia(
+            "(prefers-reduced-motion: reduce)",
+          ).matches;
+          originEl.scrollIntoView({
+            behavior: reduced ? "auto" : "smooth",
+            block: "center",
+          });
+          focusAnchorTarget(originEl);
+        }
+      });
+      return;
+    }
+
+    setActiveTab("letter");
+    window.requestAnimationFrame(() => {
+      window.requestAnimationFrame(() => {
+        const originEl = returnId
+          ? document.getElementById(returnId)
+          : letterTabRef.current;
+        if (originEl) {
+          const reduced = window.matchMedia(
+            "(prefers-reduced-motion: reduce)",
+          ).matches;
+          originEl.scrollIntoView({
+            behavior: reduced ? "auto" : "smooth",
+            block: "center",
+          });
+          focusAnchorTarget(originEl);
+        }
+      });
+    });
+  }, [returnContext]);
 
   const openLetterAndScroll = useCallback(() => {
     setActiveTab("letter");
@@ -311,6 +386,7 @@ export function DemandBinder({
           event as CustomEvent<{
             tab?: Exclude<BinderTab, "scope">;
             targetId?: string;
+            returnElementId?: string;
           }>
         ).detail;
         const tab = detail?.tab ?? "letter";
@@ -321,7 +397,12 @@ export function DemandBinder({
             : targetId === "aug28-spec-briarwood"
               ? "Briarwood Physical Therapy calculation ($2,715 - $75 - $220 = $2,420)"
               : "Simulated Matter #2048 evidence";
-        jumpToAug28Evidence(tab, targetId, label, telemetrySource);
+        jumpToAug28Evidence(tab, targetId, label, {
+          source: telemetrySource,
+          returnOrigin: "hero",
+          returnElementId: detail?.returnElementId,
+          returnButtonLabel: "Back to August 28 excerpt",
+        });
       };
       window.addEventListener("catena:demand-binder-jump", onDemandJump);
       return () => {
@@ -460,7 +541,7 @@ export function DemandBinder({
                 <div
                   className="rtd-return-bar"
                   role="region"
-                  aria-label="Return to draft letter"
+                  aria-label="Return to originating excerpt or draft citation"
                 >
                   <span>
                     Inspecting source evidence:{" "}
@@ -469,14 +550,10 @@ export function DemandBinder({
                   <button
                     type="button"
                     className="rtd-return-btn"
-                    onClick={() => {
-                      setActiveTab("letter");
-                      setHighlightedTargetId(null);
-                      setReturnContext(null);
-                      letterTabRef.current?.focus({ preventScroll: true });
-                    }}
+                    onClick={handleReturnFromAug28Evidence}
                   >
-                    &larr; Back to Draft letter
+                    &larr;{" "}
+                    {returnContext.returnButtonLabel ?? "Back to Draft letter"}
                   </button>
                 </div>
               )}
@@ -511,6 +588,7 @@ export function DemandBinder({
                       immobilization collar, and transported D.R. by ambulance
                       to Lindenwood Regional Medical Center (
                       <button
+                        id="dp3-letter-cite-ems"
                         type="button"
                         className="dp3-cite-btn rtd-jump-btn"
                         onClick={() =>
@@ -518,6 +596,7 @@ export function DemandBinder({
                             "specials",
                             "aug28-spec-ems",
                             "Ex. A · Redwood Valley EMS ($1,180)",
+                            { returnElementId: "dp3-letter-cite-ems" },
                           )
                         }
                       >
@@ -529,6 +608,7 @@ export function DemandBinder({
                       and administered acute parenteral analgesia before
                       discharging D.R. with orthopedic follow-up instructions (
                       <button
+                        id="dp3-letter-cite-ed"
                         type="button"
                         className="dp3-cite-btn rtd-jump-btn"
                         onClick={() =>
@@ -536,6 +616,7 @@ export function DemandBinder({
                             "specials",
                             "aug28-spec-ed",
                             "Ex. E · Lindenwood Regional ED ($3,420)",
+                            { returnElementId: "dp3-letter-cite-ed" },
                           )
                         }
                       >
@@ -553,6 +634,7 @@ export function DemandBinder({
                       lumbar pain; radiographs were obtained, a cervical collar
                       was dispensed, and a lumbar MRI was ordered (
                       <button
+                        id="dp3-letter-cite-0412"
                         type="button"
                         className="dp3-cite-btn rtd-jump-btn"
                         onClick={() =>
@@ -560,6 +642,7 @@ export function DemandBinder({
                             "chronology",
                             "aug28-chron-0412",
                             "Ex. B-N1–N3 · April 12 orthopedic evaluation",
+                            { returnElementId: "dp3-letter-cite-0412" },
                           )
                         }
                       >
@@ -570,6 +653,7 @@ export function DemandBinder({
                       L4–L5 posterior disc protrusion with mild bilateral neural
                       foraminal narrowing (
                       <button
+                        id="dp3-letter-cite-mri"
                         type="button"
                         className="dp3-cite-btn rtd-jump-btn"
                         onClick={() =>
@@ -577,6 +661,7 @@ export function DemandBinder({
                             "specials",
                             "aug28-spec-mri",
                             "Ex. C · Clearview Spine Imaging ($1,840)",
+                            { returnElementId: "dp3-letter-cite-mri" },
                           )
                         }
                       >
@@ -594,6 +679,7 @@ export function DemandBinder({
                       prescribed a flexible lumbar brace and referred D.R. for
                       physical therapy (
                       <button
+                        id="dp3-letter-cite-0508"
                         type="button"
                         className="dp3-cite-btn rtd-jump-btn"
                         onClick={() =>
@@ -601,6 +687,7 @@ export function DemandBinder({
                             "chronology",
                             "aug28-chron-0508",
                             "Ex. B-N4–N5 · May 8 lumbar brace and PT referral",
+                            { returnElementId: "dp3-letter-cite-0508" },
                           )
                         }
                       >
@@ -610,6 +697,7 @@ export function DemandBinder({
                       Physical Therapy on May 10 and ten documented
                       rehabilitation sessions through July 28 (
                       <button
+                        id="dp3-letter-cite-pt"
                         type="button"
                         className="dp3-cite-btn rtd-jump-btn"
                         onClick={() =>
@@ -617,6 +705,7 @@ export function DemandBinder({
                             "specials",
                             "aug28-spec-briarwood",
                             "Ex. D · Briarwood Physical Therapy ($2,420)",
+                            { returnElementId: "dp3-letter-cite-pt" },
                           )
                         }
                       >
@@ -626,6 +715,7 @@ export function DemandBinder({
                       fluoroscopy-guided lumbar facet injections at L4–L5 and
                       L5–S1 with triamcinolone medication (
                       <button
+                        id="dp3-letter-cite-0612"
                         type="button"
                         className="dp3-cite-btn rtd-jump-btn"
                         onClick={() =>
@@ -633,6 +723,7 @@ export function DemandBinder({
                             "chronology",
                             "aug28-chron-0612",
                             "Ex. B-N8–N9 · June 12 lumbar facet procedure notes",
+                            { returnElementId: "dp3-letter-cite-0612" },
                           )
                         }
                       >
@@ -641,6 +732,7 @@ export function DemandBinder({
                       ), followed by reassessments on June 26 and July 14 and
                       discharge on July 28 with a home exercise program (
                       <button
+                        id="dp3-letter-cite-ortho"
                         type="button"
                         className="dp3-cite-btn rtd-jump-btn"
                         onClick={() =>
@@ -648,6 +740,7 @@ export function DemandBinder({
                             "specials",
                             "aug28-spec-ortho",
                             "Ex. B · Alder Creek Orthopedics ($4,200 total)",
+                            { returnElementId: "dp3-letter-cite-ortho" },
                           )
                         }
                       >
@@ -677,6 +770,7 @@ export function DemandBinder({
                       send remain exclusively with your attorney.
                     </span>
                     <button
+                      id="dp3-letter-cite-decisions"
                       type="button"
                       className="rtd-jump-btn"
                       onClick={() =>
@@ -684,6 +778,7 @@ export function DemandBinder({
                           "exhibits",
                           "aug28-decisions-top",
                           "Gaps & decisions for counsel review",
+                          { returnElementId: "dp3-letter-cite-decisions" },
                         )
                       }
                     >
@@ -771,7 +866,22 @@ export function DemandBinder({
                             <td>
                               <strong>{row.provider}</strong>
                             </td>
-                            <td>{row.summary}</td>
+                            <td>
+                              {row.summary}
+                              {highlightedTargetId === row.id && returnContext ? (
+                                <div className="dp3-inline-return-wrap">
+                                  <button
+                                    type="button"
+                                    className="dp3-inline-return-btn rtd-return-btn"
+                                    onClick={handleReturnFromAug28Evidence}
+                                  >
+                                    &larr;{" "}
+                                    {returnContext.returnButtonLabel ??
+                                      "Back to Draft letter"}
+                                  </button>
+                                </div>
+                              ) : null}
+                            </td>
                             <td>
                               <span
                                 className={`dp3-exhibit-tag${row.internalOnly ? " is-note" : ""}`}
@@ -815,6 +925,19 @@ export function DemandBinder({
                           <summary>Clinical entry</summary>
                           <div className="dp3-mobile-details-body">
                             <p>{row.summary}</p>
+                            {highlightedTargetId === row.id && returnContext ? (
+                              <div className="dp3-inline-return-wrap">
+                                <button
+                                  type="button"
+                                  className="dp3-inline-return-btn rtd-return-btn"
+                                  onClick={handleReturnFromAug28Evidence}
+                                >
+                                  &larr;{" "}
+                                  {returnContext.returnButtonLabel ??
+                                    "Back to Draft letter"}
+                                </button>
+                              </div>
+                            ) : null}
                           </div>
                         </details>
                       </div>
@@ -823,9 +946,9 @@ export function DemandBinder({
 
                   <p className="timeline-chart-note">
                     *Orthopedic encounter subtotals ($995 on 04/12, $470 on
-                    05/08, $1,315 on 06/12, and $1,420 across follow-ups) are
-                    counted once inside the $4,200 Alder Creek Orthopedics total
-                    on Ex. B-B1.
+                    05/08, $545 on 05/29–06/05, $1,315 on 06/12, and $875 on
+                    06/26–07/28) are counted once inside the $4,200 Alder Creek
+                    Orthopedics total on Ex. B-B1.
                   </p>
                 </div>
               )}
@@ -886,7 +1009,22 @@ export function DemandBinder({
                                 {row.exhibit}
                               </span>
                             </td>
-                            <td>{row.detail}</td>
+                            <td>
+                              {row.detail}
+                              {highlightedTargetId === row.id && returnContext ? (
+                                <div className="dp3-inline-return-wrap">
+                                  <button
+                                    type="button"
+                                    className="dp3-inline-return-btn rtd-return-btn"
+                                    onClick={handleReturnFromAug28Evidence}
+                                  >
+                                    &larr;{" "}
+                                    {returnContext.returnButtonLabel ??
+                                      "Back to Draft letter"}
+                                  </button>
+                                </div>
+                              ) : null}
+                            </td>
                             <td className="dp3-amt-cell">
                               <strong>{row.verified}</strong>
                             </td>
@@ -925,6 +1063,19 @@ export function DemandBinder({
                           <summary>Verification detail</summary>
                           <div className="dp3-mobile-details-body">
                             <p>{row.detail}</p>
+                            {highlightedTargetId === row.id && returnContext ? (
+                              <div className="dp3-inline-return-wrap">
+                                <button
+                                  type="button"
+                                  className="dp3-inline-return-btn rtd-return-btn"
+                                  onClick={handleReturnFromAug28Evidence}
+                                >
+                                  &larr;{" "}
+                                  {returnContext.returnButtonLabel ??
+                                    "Back to Draft letter"}
+                                </button>
+                              </div>
+                            ) : null}
                           </div>
                         </details>
                       </div>
@@ -1031,6 +1182,20 @@ export function DemandBinder({
                       </ul>
                     </div>
                   </div>
+                  {highlightedTargetId === "aug28-decisions-top" &&
+                  returnContext ? (
+                    <div className="dp3-inline-return-wrap">
+                      <button
+                        type="button"
+                        className="dp3-inline-return-btn rtd-return-btn"
+                        onClick={handleReturnFromAug28Evidence}
+                      >
+                        &larr;{" "}
+                        {returnContext.returnButtonLabel ??
+                          "Back to Draft letter"}
+                      </button>
+                    </div>
+                  ) : null}
                 </div>
               )}
             </div>

@@ -15,10 +15,14 @@ export function DemandHeroExcerpt() {
     });
   };
 
-  const openBinderSection = (tab: "chronology" | "specials", targetId?: string) => {
+  const openBinderSection = (
+    tab: "chronology" | "specials",
+    targetId: string,
+    returnElementId: string,
+  ) => {
     window.dispatchEvent(
       new CustomEvent("catena:demand-binder-jump", {
-        detail: { tab, targetId },
+        detail: { tab, targetId, returnElementId },
       }),
     );
   };
@@ -92,21 +96,31 @@ export function DemandHeroExcerpt() {
             </dl>
             <div className="dp3-cite-actions">
               <a
+                id="dp3-hero-jump-referral"
                 href="#demand-prep-binder"
                 className="dp3-cite-jump"
                 onClick={(e) => {
                   e.preventDefault();
-                  openBinderSection("chronology", "aug28-chron-0508");
+                  openBinderSection(
+                    "chronology",
+                    "aug28-chron-0508",
+                    "dp3-hero-jump-referral",
+                  );
                 }}
               >
                 Inspect May 8 referral (Ex. B-N4–N5) in chronology &rarr;
               </a>
               <a
+                id="dp3-hero-jump-briarwood"
                 href="#demand-prep-binder"
                 className="dp3-cite-jump"
                 onClick={(e) => {
                   e.preventDefault();
-                  openBinderSection("specials", "aug28-spec-briarwood");
+                  openBinderSection(
+                    "specials",
+                    "aug28-spec-briarwood",
+                    "dp3-hero-jump-briarwood",
+                  );
                 }}
               >
                 See full $2,715 &minus; $75 &minus; $220 calculation &rarr;
@@ -119,8 +133,8 @@ export function DemandHeroExcerpt() {
           <div>
             <strong>Settlement demand · [Amount set by counsel]</strong>
             <span>
-              The $13,060 medical total is never the settlement demand. Your
-              attorney sets the amount, edits, and release.
+              The $13,060 covers documented medical expenses. Your attorney sets
+              the demand amount and decides when to send.
             </span>
           </div>
           <span className="dp3-counsel-pill">Counsel decides</span>

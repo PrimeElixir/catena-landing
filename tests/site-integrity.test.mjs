@@ -1639,8 +1639,13 @@ test("SEO r2/v3 commercial search pages meet revised order, five-matter offer, M
       demandHeroSrc.includes("Ex. D-B1") &&
       demandHeroSrc.includes("Ex. D-S1–S11") &&
       demandHeroSrc.includes("Ex. B-N4–N5") &&
-      demandHeroSrc.includes("Settlement demand · [Amount set by counsel]"),
-    "DemandHeroExcerpt must render August 28 plain-language adaptation, default-open Ex. D citation, and counsel-set settlement demand field",
+      demandHeroSrc.includes("Settlement demand · [Amount set by counsel]") &&
+      demandHeroSrc
+        .replace(/\s+/g, " ")
+        .includes(
+          "The $13,060 covers documented medical expenses. Your attorney sets the demand amount and decides when to send.",
+        ),
+    "DemandHeroExcerpt must render August 28 plain-language adaptation, default-open Ex. D citation, and exact simplified counsel-set settlement demand note",
   );
   assert.ok(
     demandSrc.includes('<a href="#demand-prep-binder" className="btn-primary">') &&
@@ -1659,17 +1664,28 @@ test("SEO r2/v3 commercial search pages meet revised order, five-matter offer, M
       demandSrc.includes("personal injury demand letter service"),
     "demand prep v3 must include dated August 10 -> 20 -> 28 reconciliation, arithmetic verification, and natural firm-facing search phrasing",
   );
+  assert.equal(
+    demandSrc.includes("$2,715"),
+    false,
+    "demand prep v3 dark section must keep the detailed $2,715 - $75 - $220 calculation inside the audit evidence view rather than repeating it in Band 3",
+  );
+  assert.equal(
+    (demandSrc.match(/7–10 days/g) || []).length,
+    1,
+    "demand prep v3 must state the 7-10 day baseline inventory timing exactly once",
+  );
   assert.ok(
     demandSrc.includes("Assign during treatment") &&
-      demandSrc.includes("See the baseline inventory 7–10 days after admission") &&
+      demandSrc.includes("See the baseline inventory") &&
       demandSrc.includes("Prepare a draft as evidence and counsel's direction allow"),
     "demand prep v3 must present the 3 compact readiness columns",
   );
   assert.ok(
     demandSrc.includes("Book a 15-minute walkthrough") &&
+      demandSrc.includes("Inspect the August 10 interim binder") &&
       demandSrc.indexOf("Book a 15-minute walkthrough") <
-        demandSrc.lastIndexOf("Inspect the simulated demand package"),
-    "demand prep v3 closing CTAs must lead with Book a 15-minute walkthrough before sample inspection",
+        demandSrc.lastIndexOf("Inspect the August 10 interim binder"),
+    "demand prep v3 closing CTAs must lead with Book a 15-minute walkthrough before the clearly labeled August 10 interim binder link",
   );
   assert.equal(
     /outward-draft hygiene|Gap 01|Why Notes|Compare Flow|free-text/i.test(
@@ -1678,15 +1694,60 @@ test("SEO r2/v3 commercial search pages meet revised order, five-matter offer, M
     false,
     "demand prep v3 must exclude internal labels, sketch chrome, and free-text jargon",
   );
+  // Cross-check August 28 orthopedic encounter subtotals against single-source ALDER_CREEK_14_LINES by date and exhibit
+  const sumOrthoDates = (dates) =>
+    ALDER_CREEK_14_LINES.filter((l) => dates.includes(l.date)).reduce(
+      (s, l) => s + l.cents,
+      0,
+    );
+  const orthoBuckets = [
+    { id: "aug28-chron-0412", date: "04/12", dates: ["04/12"], exhibit: "Ex. B-N1–N3", expected: 99500, label: "$995" },
+    { id: "aug28-chron-0508", date: "05/08", dates: ["05/08"], exhibit: "Ex. B-N4–N5", expected: 47000, label: "$470" },
+    { id: "aug28-chron-0529-0605", date: "05/29–06/05", dates: ["05/29", "06/05"], exhibit: "Ex. B-N6–N7", expected: 54500, label: "$545" },
+    { id: "aug28-chron-0612", date: "06/12", dates: ["06/12"], exhibit: "Ex. B-N8–N9", expected: 131500, label: "$1,315" },
+    { id: "aug28-chron-0626-0728", date: "06/26–07/28", dates: ["06/26", "07/14", "07/28"], exhibit: "Ex. B-N10–N12", expected: 87500, label: "$875" },
+  ];
+  const coveredDates = new Set(orthoBuckets.flatMap((b) => b.dates));
+  for (const line of ALDER_CREEK_14_LINES) {
+    assert.ok(
+      coveredDates.has(line.date),
+      `ALDER_CREEK_14_LINES date ${line.date} is not assigned to an August 28 chronology bucket`,
+    );
+  }
+  assert.equal(
+    orthoBuckets.reduce((s, b) => s + sumOrthoDates(b.dates), 0),
+    420000,
+    "All five dated orthopedic buckets must reconcile exactly to $4,200.00",
+  );
+  for (const bucket of orthoBuckets) {
+    const actualCents = sumOrthoDates(bucket.dates);
+    assert.equal(actualCents, bucket.expected, `ALDER_CREEK_14_LINES mismatch for ${bucket.date}`);
+    const rowBlockMatch = binderSrc.match(
+      new RegExp(`id:\\s*"${bucket.id}"[\\s\\S]*?internalOnly:\\s*false`),
+    );
+    assert.ok(rowBlockMatch, `Missing August 28 chronology row ${bucket.id}`);
+    const rowBlock = rowBlockMatch[0];
+    assert.ok(
+      rowBlock.includes(`date: "${bucket.date}"`) &&
+        rowBlock.includes(`notesRef: "${bucket.exhibit}"`) &&
+        rowBlock.includes(`billRef: "Ex. B-B1 (${bucket.label} of $4,200)"`) &&
+        rowBlock.includes(`amount: "${bucket.label}*"`),
+      `DemandBinder August 28 row ${bucket.id} must match ${bucket.date} / ${bucket.exhibit} / ${bucket.label}`,
+    );
+  }
+  assert.equal(
+    binderSrc.includes("$1,420"),
+    false,
+    "DemandBinder August 28 chronology must not misallocate $545 (May 29/June 5) into June 26-July 28 as $1,420",
+  );
   assert.ok(
     binderSrc.includes("handoff_aug28") &&
       binderSrc.includes("telemetrySource") &&
-      binderSrc.includes("Ex. B-N8–N9") &&
-      binderSrc.includes("Ex. B-N4–N5") &&
+      binderSrc.includes("focusAnchorTarget") &&
       binderSrc.includes("cervical collar") &&
       binderSrc.includes("flexible lumbar brace") &&
       binderSrc.includes("interrupting sleep"),
-    "DemandBinder August 28 mode must reconcile clinical dates, exhibit citations, sleep/lifting/driving impact, and demand_preparation telemetry",
+    "DemandBinder August 28 mode must reconcile clinical dates, exhibit citations, sleep/lifting/driving impact, focus transfer, and demand_preparation telemetry",
   );
 
   // /records-to-demand discoverability while preserving existing Guides bridge & anchors

@@ -32,8 +32,8 @@ const READINESS_COLUMNS = [
   },
   {
     step: "Step 2",
-    title: "See the baseline inventory 7–10 days after admission",
-    body: "We deliver the baseline inventory 7–10 days after each matter is admitted, showing records and bills on hand, open requests, gaps, owners, and next steps.",
+    title: "See the baseline inventory",
+    body: "Shows records and bills on hand, open provider requests, missing items, owners, and next steps so nothing stays hidden before drafting.",
     isFinal: false,
   },
   {
@@ -167,7 +167,7 @@ export default function PersonalInjuryDemandPreparationPage() {
 
             <div className="dp3-dated-grid">
               <div className="dp3-dated-card">
-                <span className="dp3-dated-kicker">August 10</span>
+                <span className="dp3-dated-kicker">Interim snapshot</span>
                 <h3>August 10 · $9,640 verified.</h3>
                 <p>
                   Counsel requested an interim draft and held release while the
@@ -176,7 +176,7 @@ export default function PersonalInjuryDemandPreparationPage() {
               </div>
 
               <div className="dp3-dated-card">
-                <span className="dp3-dated-kicker">August 20</span>
+                <span className="dp3-dated-kicker">Follow-up closed</span>
                 <h3>August 20 · $220 remained excluded.</h3>
                 <p>
                   Three follow-ups produced no signed note. Catena closed the
@@ -186,7 +186,7 @@ export default function PersonalInjuryDemandPreparationPage() {
               </div>
 
               <div className="dp3-dated-card is-final">
-                <span className="dp3-dated-kicker">August 28</span>
+                <span className="dp3-dated-kicker">Attorney handoff</span>
                 <h3>August 28 · $13,060 verified.</h3>
                 <p>
                   The hospital chart and $3,420 bill cleared August 27 and
@@ -198,9 +198,7 @@ export default function PersonalInjuryDemandPreparationPage() {
 
             <p className="dp3-math-strip">
               <strong>Verified August 28 total:</strong> $1,180 + $4,200 +
-              $1,840 + $2,420 + $3,420 = <strong>$13,060</strong> ·{" "}
-              <strong>Briarwood PT:</strong> $2,715 &minus; $75 &minus; $220 ={" "}
-              $2,420.
+              $1,840 + $2,420 + $3,420 = <strong>$13,060</strong>.
             </p>
 
             <div className="subpage-dark-cta-row">
@@ -210,7 +208,7 @@ export default function PersonalInjuryDemandPreparationPage() {
                 ctaName="demand_prep_trace_sample"
                 eventName="brief_inspection_clicked"
               >
-                Inspect the full simulated brief
+                Inspect the August 10 interim binder
               </TrackedLink>
               <Link
                 href="/records-to-demand#request-sample-pdf"
@@ -234,10 +232,11 @@ export default function PersonalInjuryDemandPreparationPage() {
               </p>
               <h2>When to assign a matter and what stays visible</h2>
               <p>
-                Unlike a standalone personal injury demand letter service that
-                waits for your team to finish chasing records, Catena enters
-                while treatment or provider requests are still open. Only the
-                baseline inventory carries the 7–10-day timing.
+                We deliver the baseline inventory 7–10 days after each matter is
+                admitted; only the inventory carries that timing. Unlike a
+                standalone personal injury demand letter service that waits for
+                your team to finish chasing records, Catena enters while
+                treatment or provider requests are still open.
               </p>
             </div>
 
@@ -413,7 +412,7 @@ export default function PersonalInjuryDemandPreparationPage() {
                 ctaName="demand_prep_bottom_sample"
                 eventName="brief_inspection_clicked"
               >
-                Inspect the simulated demand package
+                Inspect the August 10 interim binder
               </TrackedLink>
               <Link
                 href="/managed-pre-litigation-services"
