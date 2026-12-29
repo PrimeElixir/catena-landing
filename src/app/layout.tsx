@@ -1,26 +1,22 @@
 import type { Metadata } from "next";
-import { Newsreader, IBM_Plex_Sans, JetBrains_Mono } from "next/font/google";
+import { Newsreader, Plus_Jakarta_Sans } from "next/font/google";
 import { SiteHeader, SiteFooter } from "@/components/Site";
+import { SOCIAL_CARD_IMAGE } from "@/lib/seo";
 import "./globals.css";
+import "./redesign.css";
 
 const newsreader = Newsreader({
   subsets: ["latin"],
   weight: ["400", "500"],
+  style: ["normal", "italic"],
   variable: "--font-serif",
   display: "swap",
 });
 
-const ibmPlexSans = IBM_Plex_Sans({
+const plusJakartaSans = Plus_Jakarta_Sans({
   subsets: ["latin"],
-  weight: ["400", "600"],
+  weight: ["400", "500", "600", "700"],
   variable: "--font-sans",
-  display: "swap",
-});
-
-const jetbrainsMono = JetBrains_Mono({
-  subsets: ["latin"],
-  weight: ["400", "500"],
-  variable: "--font-mono",
   display: "swap",
 });
 
@@ -33,7 +29,7 @@ export const metadata: Metadata = {
     template: "%s | Catena",
   },
   description:
-    "Catena runs the pre-lit work. You choose the matters. From treatment continuity through itemized billing verification to an attorney-ready demand package in your firm's format.",
+    "Managed pre-litigation operations for plaintiff injury firms. Catena handles treatment follow-up, records, itemized bills, and cited draft demands.",
   alternates: { canonical: "/" },
   openGraph: {
     type: "website",
@@ -42,17 +38,16 @@ export const metadata: Metadata = {
     url: "https://www.catenaos.com",
     title: "Catena | Pre-Litigation Operations for Plaintiff Personal Injury Firms",
     description:
-      "Catena runs the pre-lit work you entrust to us: treatment continuity, itemized bill reconciliation, and attorney-ready demand preparation alongside your existing stack.",
-    images: [
-      {
-        url: "/catena-social.png",
-        width: 1200,
-        height: 630,
-        alt: "Catena Pre-Litigation Operations Platform for Plaintiff PI Firms",
-      },
-    ],
+      "Managed pre-litigation operations for plaintiff injury firms. Your pre-lit files keep moving. Only the decisions reach your desk.",
+    images: [SOCIAL_CARD_IMAGE],
   },
-  twitter: { card: "summary_large_image" },
+  twitter: {
+    card: "summary_large_image",
+    title: "Catena | Pre-Litigation Operations for Plaintiff Personal Injury Firms",
+    description:
+      "Managed pre-litigation operations for plaintiff injury firms. Your pre-lit files keep moving. Only the decisions reach your desk.",
+    images: [SOCIAL_CARD_IMAGE.url],
+  },
   robots: isPublicRelease
     ? { index: true, follow: true }
     : { index: false, follow: false },
@@ -66,7 +61,8 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${newsreader.variable} ${ibmPlexSans.variable} ${jetbrainsMono.variable}`}
+      data-scroll-behavior="smooth"
+      className={`${newsreader.variable} ${plusJakartaSans.variable}`}
       suppressHydrationWarning
     >
       <body suppressHydrationWarning>

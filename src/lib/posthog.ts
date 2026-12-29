@@ -1,10 +1,16 @@
 "use client";
 
 import posthog from "posthog-js";
+import type {
+  GuideTelemetryContext,
+  SiteTelemetryContext,
+} from "@/lib/guide-telemetry";
 
 const ENABLE_META_PIXEL = false;
 const STORAGE_KEY = "catena_attribution_v1";
 const ATTRIBUTION_KEYS = [
+  "r",
+  "ref",
   "qr_batch",
   "qr_firm",
   "utm_source",
@@ -13,8 +19,79 @@ const ATTRIBUTION_KEYS = [
   "utm_content",
 ] as const;
 
+function sanitizeTag(raw: string): string {
+  return raw.trim().replace(/[^a-zA-Z0-9._-]/g, "").slice(0, 64);
+}
+
+export function sanitizeRecipientTag(
+  raw: string | null | undefined,
+): string | undefined {
+  if (!raw) return undefined;
+  const cleaned = sanitizeTag(raw);
+  if (!cleaned || !/^[a-zA-Z0-9._-]{1,64}$/.test(cleaned)) {
+    return undefined;
+  }
+  return cleaned;
+}
+
+export function readUrlRecipientTag(): string | undefined {
+  if (typeof window === "undefined") return undefined;
+  const params = new URLSearchParams(window.location.search);
+  return sanitizeRecipientTag(params.get("r") || params.get("ref"));
+}
+
 let initialized = false;
 let currentRouteTag = "unknown";
+let activeGuideContext: GuideTelemetryContext | null = null;
+let activeSiteContext: SiteTelemetryContext | null = null;
+
+export function setGuideContext(context: GuideTelemetryContext): void {
+  activeSiteContext = null;
+  activeGuideContext = { ...context };
+}
+
+export function clearGuideContext(expectedViewId?: string): void {
+  if (
+    expectedViewId &&
+    activeGuideContext &&
+    activeGuideContext.guide_view_id !== expectedViewId
+  ) {
+    return;
+  }
+  activeGuideContext = null;
+}
+
+export function getActiveGuideContext(): GuideTelemetryContext | null {
+  return activeGuideContext ? { ...activeGuideContext } : null;
+}
+
+export function setSiteContext(context: SiteTelemetryContext): void {
+  activeGuideContext = null;
+  activeSiteContext = { ...context };
+}
+
+export function clearSiteContext(expectedViewId?: string): void {
+  if (
+    expectedViewId &&
+    activeSiteContext &&
+    activeSiteContext.site_view_id !== expectedViewId
+  ) {
+    return;
+  }
+  activeSiteContext = null;
+}
+
+export function getActiveSiteContext(): SiteTelemetryContext | null {
+  return activeSiteContext ? { ...activeSiteContext } : null;
+}
+
+/**
+ * Keep commercial reading (`site_*`) and Guides (`guide_*`) telemetry strictly
+ * PostHog-only so they are never forwarded to Meta Pixel or external ad pixels.
+ */
+export function isPostHogOnlyEvent(eventName: string): boolean {
+  return eventName.startsWith("site_") || eventName.startsWith("guide_");
+}
 
 declare global {
   interface Window {
@@ -29,7 +106,10 @@ function readQueryAttribution(): Record<string, string> {
   const incoming: Record<string, string> = {};
   for (const key of ATTRIBUTION_KEYS) {
     const val = params.get(key);
-    if (val) incoming[key] = val;
+    if (val) {
+      const cleaned = key === "r" || key === "ref" ? sanitizeTag(val) : val.trim().slice(0, 128);
+      if (cleaned) incoming[key] = cleaned;
+    }
   }
   return incoming;
 }
@@ -55,12 +135,24 @@ export function getAttribution(): Record<string, string> {
   return merged;
 }
 
+const PRODUCTION_TELEMETRY_HOSTS = new Set([
+  "www.catenaos.com",
+  "catenaos.com",
+]);
+
+export function isProductionTelemetryHost(): boolean {
+  if (typeof window === "undefined") return false;
+  return PRODUCTION_TELEMETRY_HOSTS.has(window.location.hostname.toLowerCase());
+}
+
 /**
  * Lazily initialize PostHog on the client through the first-party `/ingest` proxy.
- * Safely returns false when `NEXT_PUBLIC_POSTHOG_KEY` is unset or on the server.
+ * Safely returns false when `NEXT_PUBLIC_POSTHOG_KEY` is unset, on preview/local hosts,
+ * or on the server (preventing preview traffic from polluting production analytics).
  */
 export function initDemoPostHog(recipientTag?: string): boolean {
   if (typeof window === "undefined") return false;
+  if (!isProductionTelemetryHost()) return false;
   const key = process.env.NEXT_PUBLIC_POSTHOG_KEY?.trim();
   if (!key) return false;
 
@@ -109,9 +201,11 @@ export function initDemoPostHog(recipientTag?: string): boolean {
     ) {
       posthog.reset();
     }
-    posthog.identify(targetId, {
-      recipient_tag: recipientTag,
-    });
+    if (currentId !== targetId) {
+      posthog.identify(targetId, {
+        recipient_tag: recipientTag,
+      });
+    }
     posthog.register({ recipient_tag: recipientTag });
   }
 
@@ -143,6 +237,7 @@ export function captureDemoEvent(
 export function trackSiteEvent(
   eventName: string,
   props: Record<string, unknown> = {},
+  options?: { beacon?: boolean },
 ): Record<string, unknown> {
   if (typeof window === "undefined") {
     return { event: eventName, ...props };
@@ -150,11 +245,16 @@ export function trackSiteEvent(
   const routeTag =
     document.body?.dataset?.route || currentRouteTag || window.location.pathname;
   const attribution = getAttribution();
+  const guideProps = activeGuideContext ? { ...activeGuideContext } : {};
+  const siteProps =
+    !activeGuideContext && activeSiteContext ? { ...activeSiteContext } : {};
   const payload: Record<string, unknown> = {
     event: eventName,
     route: routeTag,
     timestamp: new Date().toISOString(),
     ...attribution,
+    ...guideProps,
+    ...siteProps,
     ...props,
   };
 
@@ -163,25 +263,46 @@ export function trackSiteEvent(
   }
   window.__catenaTelemetry.push(payload);
 
-  captureDemoEvent(eventName, payload);
+  captureDemoEvent(eventName, payload, options);
 
-  if (ENABLE_META_PIXEL && typeof window.fbq === "function") {
+  if (
+    ENABLE_META_PIXEL &&
+    !isPostHogOnlyEvent(eventName) &&
+    typeof window.fbq === "function"
+  ) {
     window.fbq("trackCustom", eventName, { route: routeTag });
   }
 
   return payload;
 }
 
-export function initSitePostHog(routeTag: string): void {
+export function initSitePostHog(
+  routeTag: string,
+  extraPageProps: Record<string, unknown> = {},
+  options: {
+    preserveGuideContext?: boolean;
+    preserveSiteContext?: boolean;
+    recipientTag?: string;
+  } = {},
+): void {
   if (typeof window === "undefined") return;
+  if (!options.preserveGuideContext) {
+    clearGuideContext();
+  }
+  if (!options.preserveSiteContext) {
+    clearSiteContext();
+  }
   currentRouteTag = routeTag;
   if (document.body) {
     document.body.dataset.route = routeTag;
   }
-  initDemoPostHog();
+  initDemoPostHog(options.recipientTag);
   const attribution = getAttribution();
   if (Object.keys(attribution).length > 0 && initialized) {
     posthog.register(attribution);
   }
-  trackSiteEvent("page_viewed", { path: window.location.pathname });
+  trackSiteEvent("page_viewed", {
+    path: window.location.pathname,
+    ...extraPageProps,
+  });
 }

@@ -2,13 +2,18 @@
 
 import React, { useEffect, useRef } from "react";
 import type { DemoScene } from "@/lib/demos";
-import { captureDemoEvent, initDemoPostHog } from "@/lib/posthog";
+import {
+  captureDemoEvent,
+  initDemoPostHog,
+  sanitizeRecipientTag,
+} from "@/lib/posthog";
 
 interface BareDemoPlayerProps {
   demoSlug: string;
   title: string;
   videoSrc: string;
   posterSrc: string;
+  captionsSrc?: string;
   scenes: DemoScene[];
 }
 
@@ -17,15 +22,6 @@ interface PendingPause {
   videoTimeSec: number;
   sceneId: string;
   timerId: number;
-}
-
-function sanitizeRecipientTag(raw: string | null): string | undefined {
-  if (!raw) return undefined;
-  const cleaned = raw.trim().replace(/[^a-zA-Z0-9._-]/g, "").slice(0, 64);
-  if (!cleaned || !/^[a-zA-Z0-9._-]{1,64}$/.test(cleaned)) {
-    return undefined;
-  }
-  return cleaned;
 }
 
 function getDeviceEnv(): {
@@ -88,6 +84,7 @@ export function BareDemoPlayer({
   title,
   videoSrc,
   posterSrc,
+  captionsSrc,
   scenes,
 }: BareDemoPlayerProps) {
   const videoRef = useRef<HTMLVideoElement | null>(null);
@@ -117,7 +114,7 @@ export function BareDemoPlayer({
     let landscapeUsed = getDeviceEnv().orientation === "landscape";
     let pauseCount = 0;
     let replayCount = 0;
-    let nextHeartbeatThreshold = 30;
+    let nextHeartbeatThreshold = 15;
     let pendingPause: PendingPause | null = null;
     let endedSent = false;
     let lastHiddenSentUnique = -1;
@@ -175,9 +172,9 @@ export function BareDemoPlayer({
       if (!opened) return;
       const durationSec = Number.isFinite(v.duration)
         ? Math.round(v.duration)
-        : 181;
+        : 90;
       const uniqueWatched = uniqueSeconds.size;
-      const completionTarget = Math.max(150, Math.floor(durationSec * 0.85));
+      const completionTarget = Math.max(1, Math.floor(durationSec * 0.85));
 
       captureDemoEvent(
         "demo_session_heartbeat",
@@ -272,7 +269,7 @@ export function BareDemoPlayer({
 
         if (uniqueSeconds.size >= nextHeartbeatThreshold) {
           while (uniqueSeconds.size >= nextHeartbeatThreshold) {
-            nextHeartbeatThreshold += 30;
+            nextHeartbeatThreshold += 15;
           }
           emitHeartbeat("interval");
         }
@@ -415,12 +412,22 @@ export function BareDemoPlayer({
         ref={videoRef}
         controls
         preload="metadata"
+        data-playback-separate="true"
         width="1920"
         height="1080"
         poster={posterSrc}
         aria-label={title}
       >
         <source src={videoSrc} type="video/mp4" />
+        {captionsSrc && (
+          <track
+            kind="captions"
+            src={captionsSrc}
+            srcLang="en"
+            label="English"
+            default
+          />
+        )}
       </video>
     </div>
   );

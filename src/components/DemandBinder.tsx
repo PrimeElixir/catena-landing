@@ -1,627 +1,52 @@
 "use client";
 
-import Link from "next/link";
-import { useState, type KeyboardEvent } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { BriarwoodPtStrip } from "@/components/proof/BriarwoodPtStrip";
+import { DraftDemandLetterView } from "@/components/proof/DraftDemandLetterView";
+import { ScopeBoundariesView } from "@/components/proof/ScopeBoundariesView";
+import { SpecialsAuditBridge } from "@/components/proof/SpecialsAuditBridge";
+import { TreatmentTimelineChart } from "@/components/proof/TreatmentTimelineChart";
 import { COMMERCIAL } from "@/data/commercial";
 import {
   MATTER_2048_BINDER,
+  MATTER_2048_CLAIM_TRACES,
+  MATTER_2048_PROOF,
   SAMPLE_TAG,
-  type ChronologyRow,
-  type MatterLineItem,
+  type ClaimTraceEntry,
+  type ClaimTraceJump,
 } from "@/data/sample-matters";
+import { CONTACT_EMAIL } from "@/lib/booking";
 import { trackSiteEvent } from "@/lib/posthog";
 
-type BinderTab = "letter" | "chronology" | "specials" | "exhibits";
+type BinderTab = "letter" | "chronology" | "specials" | "exhibits" | "scope";
 type TimelineMode = "attorney" | "exhibit";
 
 const TABS: ReadonlyArray<{ id: BinderTab; label: string }> = [
-  { id: "letter", label: "Draft Demand Letter" },
-  { id: "chronology", label: "Page-Cited Chronology" },
-  { id: "specials", label: "Specials & Bill-to-Visit Audit" },
-  { id: "exhibits", label: "Exhibits & Gaps List" },
+  { id: "letter", label: "Letter" },
+  { id: "chronology", label: "Chronology" },
+  { id: "specials", label: "Specials" },
+  { id: "exhibits", label: "Gaps" },
+  { id: "scope", label: "Scope" },
 ];
 
-function VerificationPane({
-  item,
-  isLineItem,
-  theme,
-  billOpen,
-  onToggleBill,
+export function InspectInterimDraftLink({
+  className = "btn-primary",
+  children = "Inspect August 10 interim draft",
 }: {
-  item: MatterLineItem | ChronologyRow;
-  isLineItem: boolean;
-  theme: "dark" | "light";
-  billOpen: boolean;
-  onToggleBill: () => void;
+  className?: string;
+  children?: string;
 }) {
-  const isAlert =
-    String(item.status || "").toLowerCase().includes("flag") ||
-    (typeof item.pendingCents === "number" && item.pendingCents > 0);
-  const statusColor = isAlert ? "var(--status-alert)" : "var(--status-verified)";
-  const lineItem = isLineItem ? (item as MatterLineItem) : null;
-
   return (
-    <div className="binder-citation-pane">
-      <div>
-        {lineItem && (
-          <div className="specials-link-box">
-            <div
-              style={{
-                display: "flex",
-                justifyContent: "space-between",
-                gap: "0.5rem",
-                alignItems: "baseline",
-              }}
-            >
-              <span style={{ fontSize: "var(--text-sm)", fontWeight: 600 }}>
-                Reconciled Specials Line
-              </span>
-              <span className="data-mono" style={{ color: statusColor }}>
-                {lineItem.pendingCents > 0
-                  ? `${lineItem.amount} billed (${lineItem.verifiedAmount} verified)`
-                  : lineItem.verifiedAmount}
-              </span>
-            </div>
-            <div
-              className="muted"
-              style={{ fontSize: "var(--text-sm)", marginTop: "0.25rem" }}
-            >
-              {lineItem.provider} ·{" "}
-              <span className="data-mono">{lineItem.codes}</span>
-            </div>
-          </div>
-        )}
-
-        <div
-          style={{
-            display: "flex",
-            justifyContent: "space-between",
-            gap: "0.5rem",
-            alignItems: "baseline",
-            marginTop: isLineItem ? "0.85rem" : "0",
-          }}
-        >
-          <strong>{item.excerptTitle}</strong>
-          <span className="data-mono" style={{ color: statusColor }}>
-            {item.status}
-          </span>
-        </div>
-
-        <p
-          className="muted"
-          style={{ marginTop: "0.5rem", fontSize: "var(--text-sm)" }}
-        >
-          {item.excerptBody}
-        </p>
-
-        {lineItem?.supportingBill && (
-          <div style={{ marginTop: "0.85rem" }}>
-            <button
-              type="button"
-              className="glance-drill-trigger"
-              aria-expanded={billOpen}
-              onClick={onToggleBill}
-            >
-              {billOpen ? "Hide supporting bill" : "Open supporting bill"}
-            </button>
-            {billOpen && (
-              <div className="supporting-bill-card">
-                <div
-                  style={{
-                    display: "flex",
-                    justifyContent: "space-between",
-                    gap: "0.5rem",
-                    alignItems: "baseline",
-                  }}
-                >
-                  <strong>{lineItem.supportingBill.formType}</strong>
-                  <span className="data-mono">
-                    {lineItem.supportingBill.serviceWindow}
-                  </span>
-                </div>
-                <p
-                  className="muted"
-                  style={{ marginTop: "0.4rem", fontSize: "var(--text-sm)" }}
-                >
-                  {lineItem.supportingBill.billedLines}
-                </p>
-                <p
-                  style={{
-                    marginTop: "0.4rem",
-                    fontSize: "var(--text-sm)",
-                    color: statusColor,
-                  }}
-                >
-                  {lineItem.supportingBill.auditStamp}
-                </p>
-              </div>
-            )}
-          </div>
-        )}
-      </div>
-
-      <div
-        style={{
-          borderTop: "1px solid var(--border-hairline)",
-          paddingTop: "0.85rem",
-          display: "flex",
-          flexWrap: "wrap",
-          gap: "0.75rem",
-          justifyContent: "space-between",
-          alignItems: "center",
-        }}
-      >
-        <span className="data-mono">Verified source: {item.citation}</span>
-        {theme === "dark" ? (
-          <Link href="/records-to-demand" className="text-link-quiet">
-            Inspect full 3-matter brief
-          </Link>
-        ) : (
-          <span className="muted" style={{ fontSize: "var(--text-sm)" }}>
-            Source page verified
-          </span>
-        )}
-      </div>
-    </div>
-  );
-}
-
-function VisualTreatmentTimeline({
-  timelineMode,
-  visibleChron,
-  activeChronId,
-  onToggleMode,
-  onSelectChron,
-}: {
-  timelineMode: TimelineMode;
-  visibleChron: ChronologyRow[];
-  activeChronId: string;
-  onToggleMode: (mode: TimelineMode) => void;
-  onSelectChron: (id: string) => void;
-}) {
-  const isAttorney = timelineMode === "attorney";
-  const maxCents = 964000;
-  const xStart = 64;
-  const xEnd = 860;
-  const totalDays = 110;
-  const dayToX = (day: number) =>
-    Math.round(xStart + (day / totalDays) * (xEnd - xStart));
-  const centsToY = (cents: number) => Math.round(162 - (cents / maxCents) * 108);
-
-  const handleNodeKeyDown = (
-    e: KeyboardEvent<SVGGElement>,
-    chronId: string,
-  ) => {
-    if (e.key === "Enter" || e.key === " ") {
-      e.preventDefault();
-      onSelectChron(chronId);
-    }
-  };
-
-  const monthTicks = [
-    { day: 0, label: "Apr 9" },
-    { day: 22, label: "May 1" },
-    { day: 53, label: "Jun 1" },
-    { day: 83, label: "Jul 1" },
-    { day: 110, label: "Jul 28" },
-  ];
-
-  const p1x = dayToX(0);
-  const p1y = centsToY(118000);
-  const p2x = dayToX(3);
-  const p2y = centsToY(538000);
-  const p3x = dayToX(24);
-  const p3y = centsToY(722000);
-  const p4xStart = dayToX(31);
-  const p4xEnd = dayToX(110);
-  const p4y = centsToY(964000);
-  const p5x = dayToX(101);
-  const p5y = 148;
-
-  const attorneyPts = `${p1x},176 ${p1x},${p1y} ${p2x},${p1y} ${p2x},${p2y} ${p3x},${p2y} ${p3x},${p3y} ${p4xStart},${p3y} ${p4xStart},${p4y} ${p4xEnd},${p4y}`;
-
-  const exhibitXs = [120, 345, 570, 800];
-  const exhibitNodes = visibleChron.map((c, idx) => ({
-    ...c,
-    cx: exhibitXs[idx] ?? 800,
-    cy: centsToY(c.cumulativeVerifiedCents),
-    isSel: c.id === activeChronId,
-  }));
-  const exhibitPts = exhibitNodes.map((n) => `${n.cx},${n.cy}`).join(" ");
-
-  const legendText = isAttorney
-    ? `Proportional calendar axis highlights care spans and audit flags (${MATTER_2048_BINDER.totals.reconciledHeadline}). Click any node to inspect its source page.`
-    : `Outward adjuster and mediator exhibit: verified, page-cited clinical escalation and cumulative specials (${MATTER_2048_BINDER.totals.verified} verified). Internal audit flags excluded.`;
-
-  return (
-    <div className="chron-timeline-box">
-      <div className="chron-timeline-head">
-        <div>
-          <strong>
-            Visual Treatment Timeline · {MATTER_2048_BINDER.matterId}
-          </strong>
-        </div>
-        <div
-          className="segmented-control"
-          role="tablist"
-          aria-label="Visual timeline audience view"
-        >
-          <button
-            type="button"
-            role="tab"
-            aria-selected={isAttorney}
-            onClick={() => onToggleMode("attorney")}
-          >
-            Attorney Readiness View
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={!isAttorney}
-            onClick={() => onToggleMode("exhibit")}
-          >
-            Adjuster / Mediator Exhibit
-          </button>
-        </div>
-      </div>
-
-      <div className="chron-timeline-scroll">
-        <svg
-          className="timeline-svg"
-          viewBox="0 0 920 218"
-          role="img"
-          aria-label="Sample Matter #2048 visual treatment timeline"
-        >
-          {isAttorney ? (
-            <>
-              {monthTicks.map((t) => {
-                const tx = dayToX(t.day);
-                return (
-                  <g key={t.day}>
-                    <line
-                      x1={tx}
-                      y1={22}
-                      x2={tx}
-                      y2={186}
-                      stroke="#E2E6EC"
-                      strokeWidth="1"
-                    />
-                    <text
-                      x={tx}
-                      y={206}
-                      textAnchor={
-                        t.day === 0 ? "start" : t.day === 110 ? "end" : "middle"
-                      }
-                      className="tl-axis-label"
-                    >
-                      {t.label}
-                    </text>
-                  </g>
-                );
-              })}
-              <line
-                x1="52"
-                y1="186"
-                x2="872"
-                y2="186"
-                stroke="#BFC6CF"
-                strokeWidth="1.5"
-              />
-              <polyline
-                fill="none"
-                stroke="#94A0B0"
-                strokeWidth="2"
-                points={attorneyPts}
-              />
-
-              {/* Node 4: Metro PT 11 verified sessions span */}
-              <g
-                className={`tl-node ${activeChronId === "chron-4" ? "is-selected" : ""}`}
-                tabIndex={0}
-                role="button"
-                aria-label="Metro PT 11 verified sessions May 10 to July 28"
-                onClick={() => onSelectChron("chron-4")}
-                onKeyDown={(e) => handleNodeKeyDown(e, "chron-4")}
-              >
-                <rect
-                  x={p4xStart - 8}
-                  y={p4y - 34}
-                  width={p4xEnd - p4xStart + 16}
-                  height="48"
-                  fill="transparent"
-                />
-                <rect
-                  x={p4xStart}
-                  y={p4y - 7}
-                  width={p4xEnd - p4xStart}
-                  height="14"
-                  rx="3"
-                  fill={activeChronId === "chron-4" ? "#0E1116" : "#146C43"}
-                  opacity={activeChronId === "chron-4" ? "1" : "0.9"}
-                />
-                <text
-                  x={Math.round((p4xStart + p4xEnd) / 2)}
-                  y={p4y - 16}
-                  textAnchor="middle"
-                  className="tl-node-title"
-                >
-                  Metro PT · 11 verified sessions ($9,640 verified · Ex. D)
-                </text>
-              </g>
-
-              {/* Node 1: Grady EMS */}
-              <g
-                className={`tl-node ${activeChronId === "chron-1" ? "is-selected" : ""}`}
-                tabIndex={0}
-                role="button"
-                aria-label="04/09 Grady EMS"
-                onClick={() => onSelectChron("chron-1")}
-                onKeyDown={(e) => handleNodeKeyDown(e, "chron-1")}
-              >
-                <rect
-                  x={p1x - 12}
-                  y="8"
-                  width="185"
-                  height="152"
-                  fill="transparent"
-                />
-                <line
-                  x1={p1x}
-                  y1={p1y}
-                  x2={p1x}
-                  y2="44"
-                  stroke="#8C95A2"
-                  strokeWidth="1"
-                  strokeDasharray="2 2"
-                />
-                <circle
-                  cx={p1x}
-                  cy={p1y}
-                  r={activeChronId === "chron-1" ? 7.5 : 5.5}
-                  fill={activeChronId === "chron-1" ? "#0E1116" : "#FFFFFF"}
-                  stroke="#0E1116"
-                  strokeWidth="2"
-                />
-                <text
-                  x={p1x}
-                  y="22"
-                  textAnchor="start"
-                  className="tl-node-title"
-                >
-                  04/09 Grady EMS · $1,180
-                </text>
-                <text x={p1x} y="37" textAnchor="start" className="tl-node-meta">
-                  Ex. A · p. 2
-                </text>
-              </g>
-
-              {/* Node 3: Lumbar MRI */}
-              <g
-                className={`tl-node ${activeChronId === "chron-3" ? "is-selected" : ""}`}
-                tabIndex={0}
-                role="button"
-                aria-label="05/03 Lumbar MRI"
-                onClick={() => onSelectChron("chron-3")}
-                onKeyDown={(e) => handleNodeKeyDown(e, "chron-3")}
-              >
-                <rect
-                  x={p3x - 10}
-                  y={p3y - 16}
-                  width="200"
-                  height="44"
-                  fill="transparent"
-                />
-                <circle
-                  cx={p3x}
-                  cy={p3y}
-                  r={activeChronId === "chron-3" ? 7.5 : 5.5}
-                  fill={activeChronId === "chron-3" ? "#0E1116" : "#FFFFFF"}
-                  stroke="#146C43"
-                  strokeWidth="2.5"
-                />
-                <text
-                  x={p3x + 12}
-                  y={p3y + 2}
-                  textAnchor="start"
-                  className="tl-node-title"
-                >
-                  05/03 Lumbar MRI · $7,220
-                </text>
-                <text
-                  x={p3x + 12}
-                  y={p3y + 17}
-                  textAnchor="start"
-                  className="tl-node-meta"
-                >
-                  Ex. C · p. 6
-                </text>
-              </g>
-
-              {/* Node 2: Peachtree Ortho */}
-              <g
-                className={`tl-node ${activeChronId === "chron-2" ? "is-selected" : ""}`}
-                tabIndex={0}
-                role="button"
-                aria-label="04/12 Peachtree Orthopedics"
-                onClick={() => onSelectChron("chron-2")}
-                onKeyDown={(e) => handleNodeKeyDown(e, "chron-2")}
-              >
-                <rect
-                  x={p2x - 10}
-                  y={p2y - 10}
-                  width="215"
-                  height="62"
-                  fill="transparent"
-                />
-                <line
-                  x1={p2x}
-                  y1={p2y}
-                  x2={p2x}
-                  y2="128"
-                  stroke="#8C95A2"
-                  strokeWidth="1"
-                  strokeDasharray="2 2"
-                />
-                <circle
-                  cx={p2x}
-                  cy={p2y}
-                  r={activeChronId === "chron-2" ? 7.5 : 5.5}
-                  fill={activeChronId === "chron-2" ? "#0E1116" : "#FFFFFF"}
-                  stroke="#0E1116"
-                  strokeWidth="2"
-                />
-                <text
-                  x={p2x + 12}
-                  y="132"
-                  textAnchor="start"
-                  className="tl-node-title"
-                >
-                  04/12 Peachtree Ortho · $5,380
-                </text>
-                <text
-                  x={p2x + 12}
-                  y="147"
-                  textAnchor="start"
-                  className="tl-node-meta"
-                >
-                  Ex. B · p. 14
-                </text>
-              </g>
-
-              {/* Node 5: Internal Audit Flag */}
-              <g
-                className={`tl-node ${activeChronId === "chron-5" ? "is-selected" : ""}`}
-                tabIndex={0}
-                role="button"
-                aria-label="07/19 Audit Flag missing note"
-                onClick={() => onSelectChron("chron-5")}
-                onKeyDown={(e) => handleNodeKeyDown(e, "chron-5")}
-              >
-                <rect
-                  x={p5x - 245}
-                  y={p5y - 22}
-                  width="262"
-                  height="58"
-                  fill="transparent"
-                />
-                <line
-                  x1={p5x}
-                  y1={p5y}
-                  x2={p5x}
-                  y2="186"
-                  stroke="#B42318"
-                  strokeWidth="1.5"
-                />
-                <polygon
-                  points={`${p5x},${p5y - 8} ${p5x + 8},${p5y} ${p5x},${p5y + 8} ${p5x - 8},${p5y}`}
-                  fill={activeChronId === "chron-5" ? "#0E1116" : "#B42318"}
-                  stroke="#B42318"
-                  strokeWidth="1.5"
-                />
-                <text
-                  x={p5x - 14}
-                  y={p5y - 2}
-                  textAnchor="end"
-                  className="tl-node-alert"
-                >
-                  07/19 Gap 01 · $220.00 missing note
-                </text>
-                <text
-                  x={p5x - 14}
-                  y={p5y + 13}
-                  textAnchor="end"
-                  className="tl-node-meta"
-                >
-                  Held out of verified total · p. 9
-                </text>
-              </g>
-            </>
-          ) : (
-            <>
-              <line
-                x1="64"
-                y1="186"
-                x2="860"
-                y2="186"
-                stroke="#BFC6CF"
-                strokeWidth="1.5"
-              />
-              <polyline
-                fill="none"
-                stroke="#146C43"
-                strokeWidth="2.5"
-                points={exhibitPts}
-              />
-              {exhibitNodes.map((n) => (
-                <g
-                  key={n.id}
-                  className={`tl-node ${n.isSel ? "is-selected" : ""}`}
-                  tabIndex={0}
-                  role="button"
-                  aria-label={`${n.date} ${n.shortLabel}`}
-                  onClick={() => onSelectChron(n.id)}
-                  onKeyDown={(e) => handleNodeKeyDown(e, n.id)}
-                >
-                  <rect
-                    x={n.cx - 86}
-                    y={n.cy - 44}
-                    width="172"
-                    height={195 - (n.cy - 44)}
-                    fill="transparent"
-                  />
-                  <line
-                    x1={n.cx}
-                    y1={n.cy}
-                    x2={n.cx}
-                    y2="186"
-                    stroke="#D8DDE3"
-                    strokeWidth="1"
-                  />
-                  <circle
-                    cx={n.cx}
-                    cy={n.cy}
-                    r={n.isSel ? 7.5 : 6}
-                    fill={n.isSel ? "#0E1116" : "#146C43"}
-                    stroke="#FFFFFF"
-                    strokeWidth="2"
-                  />
-                  <text
-                    x={n.cx}
-                    y={n.cy - 32}
-                    textAnchor="middle"
-                    className="tl-node-title"
-                  >
-                    {n.shortLabel}
-                  </text>
-                  <text
-                    x={n.cx}
-                    y={n.cy - 17}
-                    textAnchor="middle"
-                    className="tl-node-meta"
-                  >
-                    {n.cumulativeVerifiedFormatted} · {n.exhibit}
-                  </text>
-                  <text
-                    x={n.cx}
-                    y="206"
-                    textAnchor="middle"
-                    className="tl-axis-label"
-                  >
-                    {n.date}
-                  </text>
-                </g>
-              ))}
-            </>
-          )}
-        </svg>
-      </div>
-      <p
-        className="muted"
-        style={{ marginTop: "0.6rem", fontSize: "var(--text-sm)" }}
-      >
-        {legendText}
-      </p>
-    </div>
+    <a
+      href="#rtd-demand-binder"
+      className={className}
+      onClick={(event) => {
+        event.preventDefault();
+        window.dispatchEvent(new CustomEvent("catena:open-interim-draft"));
+      }}
+    >
+      {children}
+    </a>
   );
 }
 
@@ -630,7 +55,7 @@ export function DemandBinder({
   theme = "dark",
   showBoundaryStrip = true,
   showPrintAction = false,
-  showPriceLabel = true,
+  showPriceLabel = false,
 }: {
   id?: string;
   theme?: "dark" | "light";
@@ -640,26 +65,122 @@ export function DemandBinder({
 }) {
   const [activeTab, setActiveTab] = useState<BinderTab>("letter");
   const [timelineMode, setTimelineMode] = useState<TimelineMode>("attorney");
-  const [selectedLineId, setSelectedLineId] = useState(
-    MATTER_2048_BINDER.lineItems[1].id,
+  const [selectedClaimId, setSelectedClaimId] =
+    useState<ClaimTraceEntry["id"]>("briarwood-pt");
+  const [highlightedTargetId, setHighlightedTargetId] = useState<string | null>(
+    null,
   );
-  const [selectedChronId, setSelectedChronId] = useState(
-    MATTER_2048_BINDER.chronology[2].id,
-  );
-  const [billOpen, setBillOpen] = useState(false);
+  const [returnContext, setReturnContext] = useState<{
+    claimId: ClaimTraceEntry["id"];
+    contextLabel: string;
+  } | null>(null);
+  const wrapperRef = useRef<HTMLDivElement | null>(null);
+  const letterTabRef = useRef<HTMLButtonElement | null>(null);
+  const traceSectionRef = useRef<HTMLDivElement | null>(null);
+  const claimButtonRefs = useRef<Record<string, HTMLButtonElement | null>>({});
 
-  const activeLine =
-    MATTER_2048_BINDER.lineItems.find((l) => l.id === selectedLineId) ||
-    MATTER_2048_BINDER.lineItems[0];
+  const openLetterAndScroll = useCallback(() => {
+    setActiveTab("letter");
+    setHighlightedTargetId(null);
+    setReturnContext(null);
+    trackSiteEvent("binder_tab_selected", {
+      tab: "letter",
+      source: "inspect_interim_draft_cta",
+    });
+    if (window.location.hash !== "#rtd-demand-binder") {
+      window.history.replaceState(null, "", "#rtd-demand-binder");
+    }
+    window.requestAnimationFrame(() => {
+      window.requestAnimationFrame(() => {
+        const targetEl = wrapperRef.current;
+        if (targetEl) {
+          const reduced = window.matchMedia(
+            "(prefers-reduced-motion: reduce)",
+          ).matches;
+          targetEl.scrollIntoView({
+            behavior: reduced ? "auto" : "smooth",
+            block: "start",
+          });
+        }
+        letterTabRef.current?.focus({ preventScroll: true });
+      });
+    });
+  }, []);
+
+  useEffect(() => {
+    const onInspectDraft = () => openLetterAndScroll();
+    const onHashChange = () => {
+      if (
+        window.location.hash === "#rtd-demand-binder" ||
+        window.location.hash === "#rtd-full-outward-draft"
+      ) {
+        setActiveTab("letter");
+        setHighlightedTargetId(null);
+        setReturnContext(null);
+      }
+    };
+    window.addEventListener("catena:open-interim-draft", onInspectDraft);
+    window.addEventListener("hashchange", onHashChange);
+    return () => {
+      window.removeEventListener("catena:open-interim-draft", onInspectDraft);
+      window.removeEventListener("hashchange", onHashChange);
+    };
+  }, [openLetterAndScroll]);
+
+  const selectedTrace =
+    MATTER_2048_CLAIM_TRACES.find((t) => t.id === selectedClaimId) ??
+    MATTER_2048_CLAIM_TRACES[0];
+
+  const handleJumpToSource = (jump: ClaimTraceJump) => {
+    setReturnContext({
+      claimId: selectedTrace.id,
+      contextLabel: jump.contextLabel,
+    });
+    setActiveTab(jump.tab);
+    setHighlightedTargetId(jump.targetId);
+    trackSiteEvent("binder_tab_selected", {
+      tab: jump.tab,
+      source: "claim_trace_jump",
+      claim_id: selectedTrace.id,
+    });
+    window.requestAnimationFrame(() => {
+      window.requestAnimationFrame(() => {
+        const el = document.getElementById(jump.targetId);
+        if (el) {
+          const reduced = window.matchMedia(
+            "(prefers-reduced-motion: reduce)",
+          ).matches;
+          el.scrollIntoView({
+            behavior: reduced ? "auto" : "smooth",
+            block: "center",
+          });
+        }
+      });
+    });
+  };
+
+  const handleReturnToClaim = () => {
+    const claimId = returnContext?.claimId ?? selectedClaimId;
+    setSelectedClaimId(claimId);
+    setActiveTab("letter");
+    setHighlightedTargetId(null);
+    setReturnContext(null);
+    window.requestAnimationFrame(() => {
+      const reduced = window.matchMedia(
+        "(prefers-reduced-motion: reduce)",
+      ).matches;
+      traceSectionRef.current?.scrollIntoView({
+        behavior: reduced ? "auto" : "smooth",
+        block: "start",
+      });
+      claimButtonRefs.current[claimId]?.focus({ preventScroll: true });
+    });
+  };
 
   const visibleChron =
     timelineMode === "exhibit"
-      ? MATTER_2048_BINDER.chronology.filter((c) => !c.internalOnly)
-      : MATTER_2048_BINDER.chronology;
-
-  const activeChron =
-    visibleChron.find((c) => c.id === selectedChronId) ||
-    visibleChron[visibleChron.length - 1];
+      ? MATTER_2048_PROOF.drawerChronology.filter((c) => !c.internalOnly)
+      : MATTER_2048_PROOF.drawerChronology;
 
   const metaColor =
     theme === "dark"
@@ -667,356 +188,567 @@ export function DemandBinder({
       : "var(--status-verified)";
 
   const pkg = COMMERCIAL.demandPackageDeliverable;
+  const briarwoodLine = MATTER_2048_BINDER.lineItems.find(
+    (l) => l.id === "briarwood-pt",
+  );
 
   return (
-    <div id={id} className={`binder-wrapper ${theme === "light" ? "is-light" : ""}`}>
-      <div className="binder-controls">
-        <div
-          className="segmented-control"
-          role="tablist"
-          aria-label="Attorney-Ready Demand Package sections"
-        >
-          {TABS.map((t) => (
-            <button
-              key={t.id}
-              type="button"
-              role="tab"
-              aria-selected={t.id === activeTab}
-              onClick={() => {
-                setActiveTab(t.id);
-                setBillOpen(false);
-                trackSiteEvent("binder_tab_selected", { tab: t.id });
-              }}
-            >
-              {t.label}
-            </button>
-          ))}
-        </div>
-        <span className="data-mono" style={{ color: metaColor }}>
-          {MATTER_2048_BINDER.binderMeta}
-        </span>
-      </div>
-
-      <div className={`binder-sheet ${theme === "light" ? "is-light" : ""}`}>
-        <div className="binder-sheet-header">
-          <div>
-            <strong>
-              {MATTER_2048_BINDER.matterId} · {MATTER_2048_BINDER.caseType}
-            </strong>
-            <span
-              className="muted"
-              style={{ marginLeft: "0.75rem", fontSize: "var(--text-sm)" }}
-            >
-              {MATTER_2048_BINDER.ownerLine} · {SAMPLE_TAG}
-            </span>
-          </div>
+    <div
+      ref={wrapperRef}
+      id={id}
+      className={`binder-wrapper ${theme === "light" ? "is-light" : ""}`}
+    >
+      <div className="binder-screen-only">
+        <div className="binder-controls">
           <div
-            style={{
-              display: "flex",
-              flexWrap: "wrap",
-              gap: "0.85rem",
-              alignItems: "baseline",
-            }}
+            className="segmented-control"
+            role="tablist"
+            aria-label="Attorney-Ready Demand Package sections"
           >
-            <span className="data-mono">
-              {MATTER_2048_BINDER.totals.reconciledHeadline}
-            </span>
+            {TABS.map((t) => (
+              <button
+                key={t.id}
+                ref={t.id === "letter" ? letterTabRef : undefined}
+                type="button"
+                role="tab"
+                aria-selected={t.id === activeTab}
+                  onClick={() => {
+                    setActiveTab(t.id);
+                    setHighlightedTargetId(null);
+                    setReturnContext(null);
+                    trackSiteEvent("binder_tab_selected", {
+                      tab: t.id,
+                      source: "records_to_demand",
+                    });
+                  }}
+              >
+                {t.label}
+              </button>
+            ))}
           </div>
+          <span className="data-mono" style={{ color: metaColor }}>
+            {MATTER_2048_BINDER.binderMeta}
+          </span>
         </div>
 
-        {activeTab === "letter" && (
-          <div className="binder-grid">
-            <div className="binder-letter-pane">
-              <div className="letterhead-row">
-                <div>
-                  <div className="letterhead-firm">
-                    {MATTER_2048_BINDER.draftLetter.letterheadFirm}
+        <div className={`binder-sheet ${theme === "light" ? "is-light" : ""}`}>
+          <div className="binder-sheet-header">
+            <div style={{ display: "grid", gap: "0.25rem" }}>
+              <div>
+                <strong>{MATTER_2048_BINDER.publicCaption}</strong>
+              </div>
+              <span className="muted" style={{ fontSize: "var(--text-sm)" }}>
+                {MATTER_2048_BINDER.ownerLine} · {SAMPLE_TAG}
+              </span>
+            </div>
+            <div>
+              <span className="data-mono">
+                {MATTER_2048_BINDER.totals.reconciledHeadline}
+              </span>
+            </div>
+          </div>
+
+          <div className="rtd-binder-body">
+            {returnContext && activeTab !== "letter" && (
+              <div className="rtd-return-bar" role="region" aria-label="Return to claim trace">
+                <span>
+                  Viewing source from claim trace:{" "}
+                  <strong>{returnContext.contextLabel}</strong>
+                </span>
+                <button
+                  type="button"
+                  className="rtd-return-btn"
+                  onClick={handleReturnToClaim}
+                >
+                  &larr; Back to selected claim
+                </button>
+              </div>
+            )}
+
+            {activeTab === "letter" && (
+              <div>
+                <div
+                  ref={traceSectionRef}
+                  className="rtd-trace-panel"
+                  aria-label="Claim-to-source verification preview for Simulated Matter #2048"
+                >
+                  <div className="rtd-trace-head">
+                    <div>
+                      <span className="rtd-trace-kicker">
+                        Claim-to-source trace · Aug 10 interim web draft
+                      </span>
+                      <h2>Select a draft claim to inspect its source and audit trail</h2>
+                    </div>
+                    <a
+                      href="#rtd-full-outward-draft"
+                      className="text-link rtd-trace-full-link"
+                    >
+                      Read complete Aug 10 draft ↓
+                    </a>
                   </div>
-                  <div className="muted" style={{ fontSize: "var(--text-sm)" }}>
-                    {MATTER_2048_BINDER.draftLetter.letterheadSub}
+
+                  <div className="rtd-trace-grid">
+                    <div
+                      className="rtd-trace-claims"
+                      role="group"
+                      aria-label="Selectable draft claims"
+                    >
+                      {MATTER_2048_CLAIM_TRACES.map((trace) => {
+                        const isSelected = trace.id === selectedTrace.id;
+                        return (
+                          <button
+                            key={trace.id}
+                            ref={(node) => {
+                              claimButtonRefs.current[trace.id] = node;
+                            }}
+                            type="button"
+                            className={`rtd-claim-btn ${isSelected ? "is-selected" : ""}`}
+                            aria-pressed={isSelected}
+                            onClick={() => setSelectedClaimId(trace.id)}
+                          >
+                            <div className="rtd-claim-btn-meta">
+                              <span className="rtd-claim-pill">{trace.pill}</span>
+                              <span className="rtd-claim-loc">
+                                {trace.draftLocation}
+                              </span>
+                            </div>
+                            <blockquote className="rtd-claim-quote">
+                              &ldquo;{trace.exactQuote}&rdquo;
+                            </blockquote>
+                            {trace.quoteNote && (
+                              <span className="rtd-claim-subnote">
+                                {trace.quoteNote}
+                              </span>
+                            )}
+                          </button>
+                        );
+                      })}
+                    </div>
+
+                    <div
+                      className="rtd-trace-source"
+                      aria-live="polite"
+                      aria-label={`Source evidence and audit notes for ${selectedTrace.label}`}
+                    >
+                      <div className="rtd-evidence-card">
+                        <span className="rtd-panel-kicker is-provider">
+                          {selectedTrace.providerEvidence.heading}
+                        </span>
+                        <p className="rtd-panel-summary">
+                          {selectedTrace.providerEvidence.summary}
+                        </p>
+                        <dl className="rtd-evidence-rows">
+                          {selectedTrace.providerEvidence.rows.map((row) => (
+                            <div
+                              key={row.sourceId}
+                              className={`rtd-evidence-row ${row.tone ? `is-${row.tone}` : ""}`}
+                            >
+                              <dt>{row.sourceId}</dt>
+                              <dd>
+                                <span className="rtd-ev-detail">{row.detail}</span>
+                                <strong className="rtd-ev-amt">{row.amount}</strong>
+                              </dd>
+                            </div>
+                          ))}
+                        </dl>
+                      </div>
+
+                      <div className="rtd-audit-card">
+                        <span className="rtd-panel-kicker is-audit">
+                          {selectedTrace.catenaAnalysis.heading}
+                        </span>
+                        <p className="rtd-audit-math">
+                          {selectedTrace.catenaAnalysis.mathLine}
+                        </p>
+                        <ul className="rtd-audit-points">
+                          <li>{selectedTrace.catenaAnalysis.interimStatus}</li>
+                          <li>{selectedTrace.catenaAnalysis.laterStatus}</li>
+                          <li>{selectedTrace.catenaAnalysis.firmFollowUp}</li>
+                        </ul>
+                      </div>
+
+                      <div className="rtd-jump-row">
+                        {selectedTrace.jumps.map((jump) => (
+                          <button
+                            key={jump.targetId}
+                            type="button"
+                            className="rtd-jump-btn"
+                            onClick={() => handleJumpToSource(jump)}
+                          >
+                            {jump.label} &rarr;
+                          </button>
+                        ))}
+                      </div>
+                    </div>
                   </div>
                 </div>
-                <span className="data-mono muted">
-                  {MATTER_2048_BINDER.matterId}
-                </span>
-              </div>
-              <div className="letter-re-line data-mono">
-                {MATTER_2048_BINDER.draftLetter.reLine}
-              </div>
-              <div className="letter-prose">
-                {MATTER_2048_BINDER.draftLetter.paragraphs.map((para) => (
-                  <p key={para.lead} className="letter-paragraph">
-                    <strong>{para.lead}</strong>{" "}
-                    {para.runs.map((run, idx) =>
-                      run.type === "cite" ? (
-                        <button
-                          key={`${run.lineId}-${idx}`}
-                          type="button"
-                          className={`inline-cite-btn ${run.lineId === activeLine.id ? "is-active" : ""}`}
-                          onClick={() => {
-                            setSelectedLineId(run.lineId);
-                            setBillOpen(false);
-                            trackSiteEvent("binder_citation_inspected", {
-                              provider: run.lineId,
-                              source: "letter",
-                            });
-                          }}
-                        >
-                          {run.label}
-                        </button>
-                      ) : (
-                        <span key={idx}>{run.value}</span>
-                      ),
-                    )}
-                  </p>
-                ))}
-              </div>
-              <div className="demand-figure-lock">
-                <span className="data-mono muted">
-                  {MATTER_2048_BINDER.draftLetter.demandFigureBox.label}
-                </span>
-                <strong>
-                  {MATTER_2048_BINDER.draftLetter.demandFigureBox.value}
-                </strong>
-              </div>
-            </div>
 
-            <VerificationPane
-              item={activeLine}
-              isLineItem
-              theme={theme}
-              billOpen={billOpen}
-              onToggleBill={() => {
-                setBillOpen((prev) => {
-                  const next = !prev;
-                  trackSiteEvent("binder_supporting_bill_toggled", {
-                    open: next,
-                    provider: selectedLineId,
-                  });
-                  return next;
-                });
-              }}
-            />
-          </div>
-        )}
+                <div id="rtd-full-outward-draft" className="rtd-full-draft-wrap">
+                  <DraftDemandLetterView showPartBanner subheadingAs="h3" />
+                </div>
+              </div>
+            )}
 
-        {activeTab === "chronology" && (
-          <>
-            <VisualTreatmentTimeline
-              timelineMode={timelineMode}
-              visibleChron={visibleChron}
-              activeChronId={activeChron.id}
-              onToggleMode={(mode) => {
-                setTimelineMode(mode);
-                if (mode === "exhibit" && selectedChronId === "chron-5") {
-                  setSelectedChronId("chron-4");
-                }
-                trackSiteEvent("timeline_view_toggled", { mode });
-              }}
-              onSelectChron={(chronId) => {
-                setSelectedChronId(chronId);
-                setBillOpen(false);
-                trackSiteEvent("timeline_node_selected", {
-                  entry: chronId,
-                  mode: timelineMode,
-                });
-              }}
-            />
-
-            <div
-              className="binder-grid"
-              style={{ borderTop: "1px solid var(--border-hairline)" }}
-            >
-              <div className="binder-table-wrap">
-                {visibleChron.map((entry) => {
-                  const isAlert = entry.status.toLowerCase().includes("flag");
-                  const color = isAlert
-                    ? "var(--status-alert)"
-                    : "var(--status-verified)";
-                  return (
+            {activeTab === "chronology" && (
+              <div>
+                <div className="chronology-toolbar">
+                  <span className="proof-meta-inline">
+                    Aug 10 interim timeline · {MATTER_2048_PROOF.totals.verified}{" "}
+                    verified (4 providers)
+                  </span>
+                  <div
+                    className="segmented-toggle"
+                    role="group"
+                    aria-label="Chronology audience view"
+                  >
                     <button
-                      key={entry.id}
                       type="button"
-                      className="binder-row-btn binder-chron-btn"
-                      aria-pressed={entry.id === activeChron.id}
+                      className={`seg-btn ${timelineMode === "attorney" ? "is-active" : ""}`}
                       onClick={() => {
-                        setSelectedChronId(entry.id);
-                        setBillOpen(false);
-                        trackSiteEvent("binder_chronology_inspected", {
-                          entry: entry.id,
+                        setTimelineMode("attorney");
+                        trackSiteEvent("timeline_view_toggled", {
+                          mode: "attorney",
+                          source: "records_to_demand",
                         });
                       }}
                     >
-                      <span className="data-mono">{entry.date}</span>
-                      <span>
-                        <strong>{entry.provider}</strong>
-                        <br />
-                        <span
-                          className="muted"
-                          style={{ fontSize: "var(--text-sm)" }}
-                        >
-                          {entry.event}
-                        </span>
-                      </span>
-                      <span className="data-mono" style={{ color }}>
-                        {entry.citation}
-                      </span>
+                      Attorney Readiness View
                     </button>
-                  );
-                })}
-              </div>
-
-              <VerificationPane
-                item={activeChron}
-                isLineItem={false}
-                theme={theme}
-                billOpen={billOpen}
-                onToggleBill={() => {}}
-              />
-            </div>
-          </>
-        )}
-
-        {activeTab === "specials" && (
-          <div className="binder-grid">
-            <div className="binder-table-wrap">
-              {MATTER_2048_BINDER.lineItems.map((line) => {
-                const isAlert = line.pendingCents > 0;
-                const color = isAlert
-                  ? "var(--status-alert)"
-                  : "var(--status-verified)";
-                return (
-                  <button
-                    key={line.id}
-                    type="button"
-                    className="binder-row-btn"
-                    aria-pressed={line.id === activeLine.id}
-                    onClick={() => {
-                      setSelectedLineId(line.id);
-                      setBillOpen(false);
-                      trackSiteEvent("binder_citation_inspected", {
-                        provider: line.id,
-                        source: "specials",
-                      });
-                    }}
-                  >
-                    <span>
-                      <strong>{line.provider}</strong>
-                      <br />
-                      <span className="data-mono muted">{line.codes}</span>
-                    </span>
-                    <span className="data-mono">{line.amount}</span>
-                    <span className="data-mono" style={{ color }}>
-                      {line.citation}
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-
-            <VerificationPane
-              item={activeLine}
-              isLineItem
-              theme={theme}
-              billOpen={billOpen}
-              onToggleBill={() => {
-                setBillOpen((prev) => {
-                  const next = !prev;
-                  trackSiteEvent("binder_supporting_bill_toggled", {
-                    open: next,
-                    provider: selectedLineId,
-                  });
-                  return next;
-                });
-              }}
-            />
-          </div>
-        )}
-
-        {activeTab === "exhibits" && (
-          <div className="binder-exhibits-split">
-            <div className="binder-table-wrap">
-              <div className="binder-col-title">Exhibits Index</div>
-              {MATTER_2048_BINDER.exhibits.map((ex) => {
-                const isGap = ex.status.toLowerCase().includes("flagged");
-                return (
-                  <div key={ex.code} className="binder-list-item">
-                    <div
-                      style={{
-                        display: "flex",
-                        justifyContent: "space-between",
-                        gap: "0.75rem",
-                        alignItems: "baseline",
+                    <button
+                      type="button"
+                      className={`seg-btn ${timelineMode === "exhibit" ? "is-active" : ""}`}
+                      onClick={() => {
+                        setTimelineMode("exhibit");
+                        trackSiteEvent("timeline_view_toggled", {
+                          mode: "exhibit",
+                          source: "records_to_demand",
+                        });
                       }}
                     >
-                      <span className="data-mono">
-                        {ex.code} · {ex.pages}
-                      </span>
-                      <span
-                        className="data-mono"
-                        style={{
-                          color: isGap
-                            ? "var(--status-alert)"
-                            : "var(--status-verified)",
-                        }}
-                      >
-                        {ex.status}
-                      </span>
-                    </div>
-                    <div style={{ marginTop: "0.25rem" }}>
-                      <strong>{ex.title}</strong>
-                    </div>
+                      Adjuster Exhibit View
+                    </button>
                   </div>
-                );
-              })}
-            </div>
-
-            <div style={{ backgroundColor: "var(--bg-paper)" }}>
-              <div className="binder-col-title">
-                Explicit Gaps List (Open prior to send)
-              </div>
-              {MATTER_2048_BINDER.gaps.map((gap) => (
-                <div key={gap.code} className="binder-list-item">
-                  <div
-                    className="data-mono"
-                    style={{ color: "var(--status-alert)" }}
-                  >
-                    {gap.code}
-                  </div>
-                  <div style={{ marginTop: "0.2rem" }}>
-                    <strong>{gap.title}</strong>
-                  </div>
-                  <p
-                    className="muted"
-                    style={{ marginTop: "0.2rem", fontSize: "var(--text-sm)" }}
-                  >
-                    {gap.action}
-                  </p>
                 </div>
-              ))}
-            </div>
+
+                <TreatmentTimelineChart active />
+
+                <div className="chronology-list">
+                  {visibleChron.map((row) => (
+                    <div
+                      key={row.id}
+                      className={`chron-row ${row.internalOnly ? "chron-internal" : ""}`}
+                    >
+                      <span>{row.date}</span>
+                      <div>
+                        <strong>{row.title}</strong>
+                        <p>{row.detail}</p>
+                      </div>
+                      {row.internalOnly ? (
+                        <span>{row.amount}</span>
+                      ) : (
+                        <strong>{row.amount}</strong>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {activeTab === "specials" && (
+              <SpecialsAuditBridge
+                showPartBanner
+                highlightedId={highlightedTargetId}
+              />
+            )}
+
+            {activeTab === "exhibits" && (
+              <div>
+                <div className="part-banner part-banner-internal">
+                  <strong>
+                    Part II · Gaps &amp; Dispositions · Internal audit notes ·
+                    not for sending
+                  </strong>
+                  <span>Aug 10 Interim</span>
+                </div>
+
+                <div className="gap-cards">
+                  <div
+                    id="gap-bv07"
+                    className={`gap-card highlightable-row ${highlightedTargetId === "gap-bv07" ? "is-highlighted" : ""}`}
+                  >
+                    <strong>
+                      Gap 01 · Briarwood PT #BV-07 ($220.00 held out on 07/19)
+                    </strong>
+                    <BriarwoodPtStrip autoScrollToGap />
+                    <p>
+                      Raw ledger (Ex. D-B1) totaled $2,715.00. Catena excluded
+                      the $75.00 missed-visit admin fee (06/18 ADMIN-NS),
+                      verified 11 signed daily SOAP notes (Ex. D-S1 to S11 =
+                      $2,420.00), and held out $220.00 (07/19 CPT 97110 x 2)
+                      while pursuing the missing signed note opened August 5.
+                    </p>
+                    <p>
+                      <strong>Aug 10 Status &amp; Policy Path:</strong> Held
+                      outside {MATTER_2048_PROOF.totals.verified} interim
+                      specials while follow-ups run. In the completed August 28
+                      sample PDF, three follow-ups exhaust August 19 and Catena
+                      closes the exclusion under Firm Policy Card on August 20,
+                      routing the combined $295.00 question to Maya Torres
+                      (excluded charges do not establish client debt; counsel
+                      override remains optional).
+                    </p>
+                  </div>
+
+                  <div className="gap-card">
+                    <strong>
+                      Gap 02 · Lindenwood Regional ED Chart &amp; UB-04 (Ex. E ·
+                      Open Aug 10)
+                    </strong>
+                    <p>
+                      Retrieval remains open on the August 10 interim draft (
+                      {MATTER_2048_PROOF.totals.verified}) while HIM supervisor
+                      follow-ups continue. In the on-demand August 28 sample
+                      PDF, HIM Director escalation unlocks Ex. E-R1 to R5 and
+                      UB-04 Ex. E-B1 ($3,420.00) on August 27, bringing verified
+                      specials to {MATTER_2048_PROOF.aug28.verifiedFinal}.
+                    </p>
+                  </div>
+
+                  <div className="gap-card">
+                    <strong>
+                      Disbursement · Health-Plan Subrogation Itemization
+                    </strong>
+                    <p>
+                      Preliminary notice logged and routed to Maya Torres for
+                      lien verification and resolution prior to settlement
+                      disbursement (reserved strictly to the firm).
+                    </p>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {activeTab === "scope" && <ScopeBoundariesView />}
           </div>
-        )}
+        </div>
+
+        <div
+          className={`binder-below-bar ${theme === "light" ? "is-light" : ""}`}
+        >
+          <p style={{ fontSize: "var(--text-sm)" }}>
+            {pkg.draftingToolAlternative}
+          </p>
+          {showPrintAction && (
+            <button
+              type="button"
+              className="btn-secondary no-print"
+              onClick={() => {
+                trackSiteEvent("brief_printed");
+                window.print();
+              }}
+            >
+              Print this brief
+            </button>
+          )}
+        </div>
       </div>
 
-      <div className={`binder-below-bar ${theme === "light" ? "is-light" : ""}`}>
-        <p style={{ fontSize: "var(--text-sm)" }}>{pkg.draftingToolAlternative}</p>
-        {showPrintAction && (
-          <button
-            type="button"
-            className="btn-secondary no-print"
-            onClick={() => {
-              trackSiteEvent("brief_printed");
-              window.print();
-            }}
-          >
-            Print this brief
-          </button>
-        )}
-      </div>
+      {/* Complete Printable Matter #2048 Brief (Screen-hidden, printed in @media print) */}
+      {showPrintAction && (
+        <div className="print-only-binder-sections" aria-hidden="true">
+          <div className="print-block">
+            <div className="print-masthead">
+              <strong>{COMMERCIAL.contractingParty}</strong> ·
+              https://www.catenaos.com · {CONTACT_EMAIL}
+            </div>
+            <p className="data-mono print-sim-banner">{SAMPLE_TAG}</p>
+            <h2 className="print-brief-title">
+              Sample Matter #2048 · August 10 Interim Draft &amp; Internal Audit
+              Brief
+            </h2>
+            <p>{MATTER_2048_BINDER.publicCaption}</p>
+            <p className="data-mono" style={{ marginTop: "0.4rem" }}>
+              {MATTER_2048_BINDER.ownerLine} ·{" "}
+              {MATTER_2048_BINDER.totals.reconciledHeadline}
+            </p>
+          </div>
+
+          <div className="print-block">
+            <h3>Part I · August 10 Interim Draft Letter (Outward)</h3>
+            <p className="data-mono">
+              {MATTER_2048_PROOF.outwardLetter.firmName} ·{" "}
+              {MATTER_2048_PROOF.outwardLetter.reLine}
+            </p>
+            {MATTER_2048_PROOF.outwardLetter.sections.map((section) => (
+              <p key={section.heading} style={{ marginTop: "0.5rem" }}>
+                <strong>{section.heading}</strong> {section.body}
+              </p>
+            ))}
+            <p style={{ marginTop: "0.5rem" }}>
+              <strong>
+                {MATTER_2048_PROOF.outwardLetter.counselReviewBox.heading}:
+              </strong>{" "}
+              {MATTER_2048_PROOF.outwardLetter.counselReviewBox.detail}
+            </p>
+          </div>
+
+          <div className="print-block">
+            <h3>
+              Part II · Page-Cited Medical Chronology (April 9 to July 28 · Aug
+              10 Interim)
+            </h3>
+            <table className="editorial-table">
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>Provider</th>
+                  <th>Clinical Event &amp; Audit Note</th>
+                  <th>Service $</th>
+                  <th>Cum. Verified</th>
+                  <th>Source ID</th>
+                </tr>
+              </thead>
+              <tbody>
+                {MATTER_2048_BINDER.chronology.map((c) => (
+                  <tr key={c.id}>
+                    <td className="data-mono">{c.date}</td>
+                    <td>{c.provider}</td>
+                    <td>{c.event}</td>
+                    <td className="data-mono">{c.serviceFormatted}</td>
+                    <td className="data-mono">
+                      {c.cumulativeVerifiedFormatted}
+                    </td>
+                    <td className="data-mono">{c.citation}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+
+          <div className="print-block print-keep-together">
+            <h3>
+              Part III · Specials &amp; Bill-to-Visit Reconciliation (Aug 10
+              Interim)
+            </h3>
+            <table className="editorial-table">
+              <thead>
+                <tr>
+                  <th>Provider (Exhibit)</th>
+                  <th>Raw</th>
+                  <th>Admin</th>
+                  <th>Clinical</th>
+                  <th>Held Out</th>
+                  <th>Verified $</th>
+                  <th>Source Citation</th>
+                </tr>
+              </thead>
+              <tbody>
+                {MATTER_2048_BINDER.lineItems.map((line) => (
+                  <tr key={line.id}>
+                    <td>
+                      {line.provider} ({line.exhibitCode})
+                    </td>
+                    <td className="data-mono">{line.rawAmount}</td>
+                    <td className="data-mono">{line.adminAmount}</td>
+                    <td className="data-mono">{line.amount}</td>
+                    <td className="data-mono">
+                      {line.pendingCents > 0
+                        ? `-${line.pendingAmount}`
+                        : "$0.00"}
+                    </td>
+                    <td className="data-mono">{line.verifiedAmount}</td>
+                    <td className="data-mono">{line.citation}</td>
+                  </tr>
+                ))}
+                <tr>
+                  <td>
+                    <strong>TOTAL (AUG 10 INTERIM)</strong>
+                  </td>
+                  <td className="data-mono">
+                    <strong>{MATTER_2048_BINDER.totals.raw}</strong>
+                  </td>
+                  <td className="data-mono">
+                    <strong>-{MATTER_2048_BINDER.totals.adminExcl}</strong>
+                  </td>
+                  <td className="data-mono">
+                    <strong>{MATTER_2048_BINDER.totals.billed}</strong>
+                  </td>
+                  <td className="data-mono">
+                    <strong>-{MATTER_2048_BINDER.totals.pending}</strong>
+                  </td>
+                  <td className="data-mono">
+                    <strong>{MATTER_2048_BINDER.totals.verified}</strong>
+                  </td>
+                  <td className="data-mono">Lindenwood ED pending ($0.00)</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          {briarwoodLine?.supportingBill.ledgerExcerpt && (
+            <div className="print-block">
+              <h3>Briarwood PT Ledger Excerpt (Ex. D-B1 · #BV-07)</h3>
+              <table className="editorial-table">
+                <thead>
+                  <tr>
+                    <th>DOS</th>
+                    <th>CPT / Code</th>
+                    <th>Description</th>
+                    <th>Billed</th>
+                    <th>Audit Note</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {briarwoodLine.supportingBill.ledgerExcerpt.map((row) => (
+                    <tr key={`${row.dos}-${row.code}`}>
+                      <td className="data-mono">{row.dos}</td>
+                      <td className="data-mono">{row.code}</td>
+                      <td>{row.description}</td>
+                      <td className="data-mono">{row.billed}</td>
+                      <td>{row.noteStatus}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+
+          <div className="print-block print-keep-together">
+            <h3>Part IV · Exhibits Index &amp; Explicit Gaps (As of August 10)</h3>
+            <table className="editorial-table">
+              <thead>
+                <tr>
+                  <th>Exhibit</th>
+                  <th>Document &amp; Contents</th>
+                  <th>Reference IDs</th>
+                  <th>Aug 10 Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                {MATTER_2048_BINDER.exhibits.map((ex) => (
+                  <tr key={ex.code}>
+                    <td className="data-mono">{ex.code}</td>
+                    <td>{ex.title}</td>
+                    <td className="data-mono">{ex.pages}</td>
+                    <td className="data-mono">{ex.status}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            {MATTER_2048_BINDER.gaps.map((g) => (
+              <p key={g.code} style={{ marginTop: "0.45rem" }}>
+                <strong>
+                  {g.code} · {g.title}:
+                </strong>{" "}
+                {g.action}
+              </p>
+            ))}
+          </div>
+        </div>
+      )}
 
       {showBoundaryStrip && (
-        <div className="deliverable-boundary-strip">
+        <div className="deliverable-boundary-strip no-print">
           <div className="boundary-col">
             <h3>
               {showPriceLabel

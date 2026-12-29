@@ -26,7 +26,7 @@ export default function NotFound() {
               Back to Catena Home
             </Link>
             <Link href="/records-to-demand" className="text-link-quiet">
-              Inspect Sample Demand Package
+              Inspect a simulated demand package
             </Link>
           </div>
         </div>

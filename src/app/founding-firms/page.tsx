@@ -3,399 +3,563 @@ import Link from "next/link";
 import { GapInventory } from "@/components/GapInventory";
 import { RouteTelemetry, TrackedLink } from "@/components/RouteTelemetry";
 import { COMMERCIAL } from "@/data/commercial";
+import { buildBreadcrumbJsonLd, buildPageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Founding Program | Five Backlogged or Stalled Matters",
+export const metadata: Metadata = buildPageMetadata({
+  path: "/founding-firms",
+  title: "Founding Program | Start With Five Matters",
   description:
-    "Start with five backlogged or stalled pre-suit matters at $1,000 fixed per matter on 30/30/40 delivery-earned milestones with zero automatic renewal.",
-  alternates: { canonical: "/founding-firms" },
-};
+    `Start with five tort-state pre-suit matters at a fixed base fee of ${COMMERCIAL.fixedBaseFeeFormatted} each, from claim opening through attorney-ready demand preparation, on 30/30/40 delivery milestones with no automatic renewal.`,
+});
+
+const breadcrumbJsonLd = buildBreadcrumbJsonLd([
+  { name: "Home", path: "/" },
+  { name: "Founding Program", path: "/founding-firms" },
+]);
+
+const FOUNDING_CATENA_RESPONSIBILITIES = [
+  {
+    title: "Claim opening and treatment follow-up",
+    detail:
+      "Letters of representation, check-ins and gap tracking under your firm's rules.",
+  },
+  {
+    title: "Records and bills",
+    detail:
+      "We follow up with providers, obtain itemized bills and check charges against clinical notes.",
+  },
+  {
+    title: "Demand preparation",
+    detail:
+      "A cited draft in your format or a reconciled packet for your drafting tool.",
+  },
+] as const;
 
 export default function FoundingFirmsPage() {
   const b = COMMERCIAL.scopeBounds;
   const d = COMMERCIAL.demandPackageDeliverable;
-  const scopeRows = [
-    [
-      "Standard scope per matter",
-      `${b.claimants}, ${b.incidents}, ${b.providersIncluded}, ${b.pagesIncluded}, ${b.durationIncluded}.`,
-    ],
-    [
-      "Extended scope bounds",
-      `${b.extraProviderFee}; ${b.continuationFee}.`,
-    ],
-    [
-      "Copy fees and rework",
-      `${b.passThroughFees} ${b.reworkCost}`,
-    ],
-    [
-      `${COMMERCIAL.optionalUpstreamIntake.name} (${COMMERCIAL.optionalUpstreamIntake.fee})`,
-      COMMERCIAL.optionalUpstreamIntake.note,
-    ],
-  ];
 
   return (
     <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
+      />
       <RouteTelemetry route="founding-cohort" />
       <main id="main-content" tabIndex={-1}>
-        <section className="hero-section">
-          <div
-            className="container split-grid"
-            style={{ alignItems: "center" }}
-          >
-            <div className="hero-left">
-              <h1>Start with five backlogged or stalled matters.</h1>
-              <p className="hero-subcopy">
-                Cohort 1 carries five pre-suit files from treatment
-                follow-through to evidence-backed demand readiness and a
-                complete Attorney-Ready Demand Package at{" "}
-                <span className="data-mono">$1,000</span> fixed per matter.
-              </p>
-              <div className="hero-cta-group">
-                <TrackedLink
-                  href="/conversation?intent=five-matters"
-                  className="btn-primary"
-                  ctaName="founding_discuss"
-                >
-                  Discuss five matters
-                </TrackedLink>
-                <span className="cta-friction-note">
-                  Bring five candidate files. Know within 10 days what was
-                  missed.
-                </span>
-                <div
-                  style={{
-                    display: "flex",
-                    flexWrap: "wrap",
-                    gap: "1.25rem",
-                    marginTop: "0.25rem",
-                  }}
-                >
+        <section
+          className="hero-section subpage-hero"
+          data-site-section="founding-hero-terms"
+        >
+          <div className="container">
+            <div className="subpage-hero-grid">
+              <div className="hero-left">
+                <p className="hero-category">
+                  Cohort 1 · Founding five-matter engagement
+                </p>
+                <h1>
+                  Start with five matters at a fixed base fee of{" "}
+                  {COMMERCIAL.fixedBaseFeeFormatted} each.
+                </h1>
+                <p className="hero-subcopy">
+                  Catena opens the claim, follows up on treatment, retrieves
+                  records and reconciles itemized bills. We prepare a draft
+                  demand in your firm&apos;s format or a reconciled packet for
+                  your drafting tool.
+                </p>
+                <div className="hero-cta-group">
                   <TrackedLink
-                    href="/conversation?intent=sample"
-                    className="text-link-quiet"
-                    ctaName="founding_sample"
+                    href="/conversation?intent=five-matters"
+                    className="btn-primary"
+                    ctaName="founding_discuss"
+                    eventName="walkthrough_cta_clicked"
                   >
-                    Request Sample Deliverable
+                    Discuss five matters
                   </TrackedLink>
-                  <TrackedLink
-                    href="/conversation?intent=loi"
-                    className="text-link-quiet"
-                    ctaName="founding_loi"
-                  >
-                    Request 1-Page Founding LOI
-                  </TrackedLink>
+                  <div className="subpage-inline-links">
+                    <TrackedLink
+                      href="/records-to-demand"
+                      className="text-link"
+                      ctaName="founding_inspect_brief"
+                      eventName="brief_inspection_clicked"
+                    >
+                      Inspect a simulated demand package
+                    </TrackedLink>
+                    <span className="link-dot" aria-hidden="true">
+                      ·
+                    </span>
+                    <TrackedLink
+                      href="/conversation?intent=loi"
+                      className="text-link"
+                      ctaName="founding_loi"
+                      eventName="loi_cta_clicked"
+                    >
+                      Request 1-Page Founding LOI
+                    </TrackedLink>
+                  </div>
                 </div>
               </div>
-            </div>
 
-            <div className="panel-surface">
-              <h3>Cohort 1 engagement terms</h3>
-              <table className="editorial-table" style={{ marginTop: "0.75rem" }}>
-                <tbody>
-                  <tr>
-                    <td>Batch size</td>
-                    <td className="data-mono">
-                      {COMMERCIAL.foundingBatchCount} matters (
-                      {COMMERCIAL.foundingBatchTotalFormatted} total)
-                    </td>
-                  </tr>
-                  <tr>
-                    <td>Base fee</td>
-                    <td className="data-mono">
-                      {COMMERCIAL.fixedBaseFeeFormatted} / matter (
-                      {COMMERCIAL.postCohort1FeeFormatted}
-                      {"\u00A0"}post{"\u2011"}Cohort{"\u00A0"}1)
-                      <br />
-                      <span
-                        style={{
-                          fontFamily: "var(--font-sans)",
-                          color: "var(--ink-primary)",
-                        }}
-                      >
-                        Complete draft demand included
+              <div className="subpage-terms-card">
+                <div className="subpage-terms-head" id="pricing">
+                  <h2>Cohort 1 pricing &amp; engagement terms</h2>
+                  <span>Paid founding batch · {b.renewalPolicy}</span>
+                </div>
+                <dl className="subpage-terms-list">
+                  <div className="subpage-term-row">
+                    <dt>Batch size &amp; scope</dt>
+                    <dd>
+                      <strong>
+                        {COMMERCIAL.foundingBatchCount} matters (
+                        {COMMERCIAL.foundingBatchTotalFormatted} base)
+                      </strong>
+                      <span>
+                        Tort-state pre-suit bodily injury · One claimant and one
+                        incident per matter
                       </span>
-                    </td>
-                  </tr>
-                  <tr>
-                    <td>Reorder protection</td>
-                    <td className="data-mono">
-                      {COMMERCIAL.reorderLockMonths}-month{" "}
-                      {COMMERCIAL.fixedBaseFeeFormatted} rate lock
-                    </td>
-                  </tr>
-                  <tr>
-                    <td>Billing structure</td>
-                    <td className="data-mono">30 / 30 / 40 delivery milestones</td>
-                  </tr>
-                  <tr>
-                    <td>Renewal policy</td>
-                    <td>No automatic renewal. Paid founding engagement.</td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-          </div>
-        </section>
-
-        {/* Qualifying Matters & Buyer Offset Math */}
-        <section className="band-paper-alt">
-          <div className="container split-grid">
-            <div>
-              <h2>Which five files qualify</h2>
-              <p style={{ marginTop: "1.15rem" }}>
-                Select single-claimant, single-incident bodily injury files
-                currently sitting behind paralegal turnover, delayed medical
-                records, or unverified billing summaries. Forward them cleanly
-                with zero case management migration.
-              </p>
-              <div
-                className="two-col-rule-list"
-                style={{ gridTemplateColumns: "1fr", marginTop: "1.5rem" }}
-              >
-                {scopeRows.map(([title, desc]) => (
-                  <div
-                    key={title}
-                    className="rule-row"
-                    style={{ borderRight: 0, paddingLeft: 0 }}
-                  >
-                    <h3>{title}</h3>
-                    <p>{desc}</p>
+                    </dd>
                   </div>
-                ))}
+                  <div className="subpage-term-row">
+                    <dt>Base fee</dt>
+                    <dd>
+                      <strong className="founding-fee-primary">
+                        {COMMERCIAL.fixedBaseFeeFormatted} per matter{" "}
+                        <span className="founding-fee-post">
+                          ({COMMERCIAL.postCohort1FeeFormatted} per matter after
+                          Cohort{"\u00A0"}1)
+                        </span>
+                      </strong>
+                      <span>
+                        Claim opening through attorney-ready demand preparation
+                      </span>
+                    </dd>
+                  </div>
+                  <div className="subpage-term-row">
+                    <dt>Reorder protection</dt>
+                    <dd>
+                      <strong>
+                        {COMMERCIAL.reorderLockMonths}-month{" "}
+                        {COMMERCIAL.fixedBaseFeeFormatted} rate lock
+                      </strong>
+                      <span>Begins at first live matter admission</span>
+                    </dd>
+                  </div>
+                  <div className="subpage-term-row">
+                    <dt>Billing</dt>
+                    <dd>
+                      <strong>30 / 30 / 40 delivery milestones</strong>
+                      <span>
+                        Pay as each milestone is earned · No share of legal fees
+                      </span>
+                    </dd>
+                  </div>
+                  <div className="subpage-term-row">
+                    <dt>Rework &amp; cancellation</dt>
+                    <dd>
+                      <strong>{b.reworkCost}</strong>
+                      <span>{COMMERCIAL.cancellationRule}</span>
+                    </dd>
+                  </div>
+                </dl>
+                <div
+                  className="founding-optional-block"
+                  aria-label="Add-on services"
+                >
+                  <div className="founding-optional-head">
+                    Add-on services
+                  </div>
+                  <dl className="founding-optional-list">
+                    {COMMERCIAL.optionalGroups.map((group) => (
+                      <div
+                        key={group.name}
+                        className={`founding-optional-row ${
+                          group.arrangedSeparately ? "is-separate" : ""
+                        }`}
+                      >
+                        <dt>
+                          <span>{group.name}</span>
+                          <span className="founding-opt-pill">
+                            {group.status}
+                          </span>
+                        </dt>
+                        <dd>{group.wording}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                  <p className="founding-optional-boundary">
+                    {COMMERCIAL.separateServicesBoundary}
+                  </p>
+                </div>
+                <p className="subpage-terms-footnote">
+                  {COMMERCIAL.selectionTimingNote}
+                </p>
               </div>
             </div>
 
-            <div>
-              <h2>The standalone demand offset math</h2>
-              <p style={{ marginTop: "1.15rem" }}>
-                {COMMERCIAL.buyerOffset.summary}
-              </p>
-              <table className="editorial-table">
-                <colgroup>
-                  <col style={{ width: "38%" }} />
-                  <col style={{ width: "31%" }} />
-                  <col style={{ width: "31%" }} />
-                </colgroup>
-                <thead>
-                  <tr>
-                    <th>Comparison term</th>
-                    <th>Standalone demand tool</th>
-                    <th>Catena Cohort 1</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr>
-                    <td>Base fee per matter</td>
-                    <td className="data-mono">$500 to $800</td>
-                    <td className="data-mono">$1,000 fixed</td>
-                  </tr>
-                  <tr>
-                    <td>Records &amp; itemized bill chasing</td>
-                    <td>Left to firm paralegals</td>
-                    <td>Included end{"\u2011"}to{"\u2011"}end</td>
-                  </tr>
-                  <tr>
-                    <td>Unverified balance summary audit</td>
-                    <td>Drafts on uploaded folder</td>
-                    <td>Rejected before counting</td>
-                  </tr>
-                  <tr>
-                    <td>Client treatment check{"\u2011"}ins</td>
-                    <td>None</td>
-                    <td>Zero{"\u2011"}PHI dynamic capture</td>
-                  </tr>
-                </tbody>
-              </table>
+            <div
+              className="hiring-terms-panel founding-scope-strip"
+              aria-label="Per-matter scope limits and additional charges"
+            >
+              <dl className="hiring-terms-grid founding-scope-grid">
+                {COMMERCIAL.scopeHighlights.map((item) => (
+                  <div key={item.label} className="hiring-term-item">
+                    <dt>{item.label}</dt>
+                    <dd>{item.value}</dd>
+                  </div>
+                ))}
+              </dl>
+              <div className="hiring-terms-foot">
+                <a href="#commercial-terms" className="text-link">
+                  View full commercial terms ↓
+                </a>
+              </div>
             </div>
           </div>
         </section>
 
-        {/* Days 7 to 10 Five-File Baseline Gap Inventory */}
-        <section className="band-paper">
+        {/* Visual 30/30/40 Milestones Strip (Founding-only) + Drafting Offset + Disclosures */}
+        <section className="band-paper-alt">
           <div className="container">
-            <h2>What arrives in Days 7 to 10 on your first five files</h2>
-            <p className="muted" style={{ marginTop: "1rem" }}>
-              Before Milestone 1 clears, your office receives a Baseline
-              Requirement and Gap Inventory across all five matters exposing
-              incomplete vendor records, silent provider denials, missing
-              CMS-1500 itemization, and treatment gaps.
-            </p>
-            <div className="glance-well">
+            <div
+              className="founding-milestone-panel"
+              data-site-section="founding-milestones"
+              aria-label="30 / 30 / 40 per-matter milestone billing"
+            >
+              <p className="founding-milestone-kicker">
+                Milestone billing · 30 / 30 / 40 per matter
+              </p>
+              <h2>What earns each payment?</h2>
+
+              <ol className="founding-milestone-strip">
+                {COMMERCIAL.milestones.map((m, idx) => (
+                  <li
+                    key={m.index}
+                    className={`founding-milestone-stage ${idx === 2 ? "is-final" : ""}`}
+                  >
+                    <div className="founding-stage-value">
+                      <strong>{m.amount}</strong>
+                      <span>{m.share}</span>
+                    </div>
+                    <h3>{m.title}</h3>
+                    {idx === 0 && (
+                      <p className="founding-stage-timing">{m.timing}</p>
+                    )}
+                  </li>
+                ))}
+              </ol>
+
+              <div className="founding-milestone-foot">
+                <p className="founding-milestone-rule">
+                  <strong>{COMMERCIAL.milestoneTwoRule}</strong>{" "}
+                  <span>
+                    Segment widths represent per-matter fee share, not elapsed
+                    time.
+                  </span>
+                </p>
+
+                <details className="founding-milestone-details">
+                  <summary>
+                    <span>See full milestone deliverables and conditions</span>
+                    <span className="topic-chevron" aria-hidden="true" />
+                  </summary>
+                  <div className="founding-milestone-details-body">
+                    <dl className="founding-milestone-cond-list">
+                      {COMMERCIAL.milestones.map((m) => (
+                        <div key={m.index} className="founding-milestone-cond">
+                          <dt>
+                            {m.amount} ({m.share}) · {m.title}
+                            {m.index === 1 ? ` · ${m.timing}` : ""}
+                          </dt>
+                          <dd>
+                            <p>{m.deliverable}</p>
+                            <p className="founding-cond-note">{m.rule}</p>
+                          </dd>
+                        </div>
+                      ))}
+                    </dl>
+                    <p className="founding-cond-invoicing">
+                      {b.reworkCost} Line-item invoicing aligns with ABA Formal
+                      Op. 512 and Texas Op. 706 with no share of legal fees.
+                    </p>
+                  </div>
+                </details>
+              </div>
+            </div>
+
+            <div
+              className="subpage-split-offset"
+              data-site-section="founding-comparison-terms"
+            >
+              <div className="offset-card">
+                <h3>Why drafting buyers inspect the actual letter</h3>
+                <p>{COMMERCIAL.buyerOffset.summary}</p>
+                <p className="offset-sub">
+                  Read the August 10 outward draft beside its verified specials
+                  ledger before committing a batch so counsel can judge prose
+                  quality, page citations, and audit separation.{" "}
+                  <TrackedLink
+                    href="/records-to-demand"
+                    className="text-link"
+                    ctaName="founding_offset_inspect"
+                    eventName="brief_inspection_clicked"
+                  >
+                    Inspect a simulated demand package
+                  </TrackedLink>
+                </p>
+
+                <table className="subpage-compare-table">
+                  <thead>
+                    <tr>
+                      <th>Comparison term</th>
+                      <th>Standalone demand tool</th>
+                      <th>Catena Cohort 1</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td data-label="Term">Base fee per matter</td>
+                      <td data-label="Standalone tool" className="is-num">
+                        $500 to $800
+                      </td>
+                      <td data-label="Catena Cohort 1" className="is-num is-accent">
+                        {COMMERCIAL.fixedBaseFeeFormatted} fixed
+                      </td>
+                    </tr>
+                    <tr>
+                      <td data-label="Term">Records &amp; itemized bill chasing</td>
+                      <td data-label="Standalone tool">
+                        Left to firm paralegals
+                      </td>
+                      <td data-label="Catena Cohort 1" className="is-accent">
+                        Included end{"\u2011"}to{"\u2011"}end
+                      </td>
+                    </tr>
+                    <tr>
+                      <td data-label="Term">Bare balance summaries</td>
+                      <td data-label="Standalone tool">
+                        Drafts on uploaded folder
+                      </td>
+                      <td data-label="Catena Cohort 1" className="is-accent">
+                        Rejected before counting
+                      </td>
+                    </tr>
+                    <tr>
+                      <td data-label="Term">Client treatment check{"\u2011"}ins</td>
+                      <td data-label="Standalone tool">None</td>
+                      <td data-label="Catena Cohort 1" className="is-accent">
+                        Zero{"\u2011"}PHI secure capture
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <div className="subpage-disclosures" id="commercial-terms">
+                <h3>Commercial &amp; onboarding details</h3>
+                <p className="subpage-disclosures-lead">
+                  Open any clause below for exact scope bounds, Month 6 rules,
+                  and non-binding LOI terms.
+                </p>
+
+                <details className="subpage-disclosure">
+                  <summary>
+                    <span>How file one moves &amp; CMS coexistence</span>
+                    <span className="topic-chevron" aria-hidden="true" />
+                  </summary>
+                  <div className="subpage-disclosure-body">
+                    <p>{COMMERCIAL.fileOneHandoffNote}</p>
+                    <p>
+                      Works alongside Clio, Filevine, Litify, SmartAdvocate,
+                      CASEpeer, Neos, or shared folders through agreed intake
+                      handoffs, status updates, and portable folder returns.
+                      Direct connectors are scoped with founding firms before
+                      go-live.
+                    </p>
+                  </div>
+                </details>
+
+                <details className="subpage-disclosure">
+                  <summary>
+                    <span>
+                      Scope bounds, additional providers, copy fees &amp; add-on
+                      services
+                    </span>
+                    <span className="topic-chevron" aria-hidden="true" />
+                  </summary>
+                  <div className="subpage-disclosure-body">
+                    <p>
+                      <strong>Standard engagement.</strong> The{" "}
+                      {COMMERCIAL.fixedBaseFeeFormatted} base fee includes claim
+                      opening, letters of representation, treatment follow-up,
+                      records and itemized-bill retrieval, reconciliation and
+                      attorney-ready demand preparation. Each matter covers one
+                      claimant and one incident, up to five providers, 1,500
+                      relevant pages and six months. Catena stops at accepted
+                      handover under the five-matter engagement.
+                    </p>
+                    <p>
+                      <strong>Case Assessment add-on.</strong>{" "}
+                      {COMMERCIAL.optionalUpstreamIntake.note}
+                    </p>
+                    <p>
+                      <strong>
+                        Demand Follow-Up &amp; Offers and Liens &amp; Closing
+                        add-ons.
+                      </strong>{" "}
+                      Arranged separately. You decide which matters each service
+                      covers, and we agree a start date. Ask us about timing.{" "}
+                      {COMMERCIAL.separateServicesBoundary}
+                    </p>
+                    <p>
+                      <strong>Additional provider &amp; continuation:</strong>{" "}
+                      Additional provider: {b.extraProviderFee}. Optional
+                      continuation after month six: {b.continuationFee}.
+                    </p>
+                    <p>
+                      <strong>Copy fees and rework:</strong>{" "}
+                      {b.passThroughFees} {b.reworkCost} {b.renewalPolicy}
+                    </p>
+                  </div>
+                </details>
+
+                <details className="subpage-disclosure">
+                  <summary>
+                    <span>{COMMERCIAL.endingAndMonth6Rule.headline}</span>
+                    <span className="topic-chevron" aria-hidden="true" />
+                  </summary>
+                  <div className="subpage-disclosure-body">
+                    <p>{COMMERCIAL.endingAndMonth6Rule.body}</p>
+                  </div>
+                </details>
+
+                <details className="subpage-disclosure">
+                  <summary>
+                    <span>Founder-led Cohort 1 &amp; non-binding LOI notice</span>
+                    <span className="topic-chevron" aria-hidden="true" />
+                  </summary>
+                  <div className="subpage-disclosure-body">
+                    <p>
+                      Every Cohort 1 engagement is led directly by Brian McLeod
+                      ({COMMERCIAL.contractingParty}), former Director of
+                      Engineering in Payments at Disney Streaming with prior
+                      engineering leadership at Payspan healthcare payment
+                      networks, bringing payment-grade auditability to
+                      pre-litigation case readiness.
+                    </p>
+                    <p>
+                      {COMMERCIAL.loiDisclosure} {COMMERCIAL.loiReadinessNote}
+                    </p>
+                  </div>
+                </details>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* 7-10 Day Baseline Inventory */}
+        <section
+          className="band-paper"
+          data-site-section="founding-baseline-inventory"
+        >
+          <div className="container">
+            <div className="subpage-band-head">
+              <h2>What arrives 7–10 days after we admit each matter</h2>
+              <p>{COMMERCIAL.inventoryCommitment.primary}</p>
+              <p className="founding-inventory-boundary">
+                {COMMERCIAL.inventoryCommitment.boundary}
+              </p>
+            </div>
+            <div className="subpage-well">
               <GapInventory />
             </div>
           </div>
         </section>
 
-        {/* Dark Anchor Band: 30 / 30 / 40 Milestones & Ending Rules */}
-        <section className="band-obsidian">
+        {/* Responsibilities: 3x3 Split (Catena handles vs. Your firm exclusively) */}
+        <section
+          className="band-paper-alt founding-responsibilities-band"
+          data-site-section="founding-responsibilities"
+        >
           <div className="container">
-            <h2>
-              What is included in the $1,000 fixed base fee vs. where Catena
-              stops
-            </h2>
-            <p className="muted" style={{ marginTop: "1rem" }}>
-              {d.canonicalSummary}
-            </p>
-            <div
-              className="three-col-ledger two-col-obsidian-ledger"
-              style={{
-                borderTopColor: "var(--border-obsidian)",
-                borderBottomColor: "var(--border-obsidian)",
-              }}
-            >
-              <div
-                className="three-col-cell"
-                style={{
-                  borderRightColor: "var(--border-obsidian)",
-                  paddingLeft: 0,
-                }}
-              >
-                <h3>{d.includedHeadline}</h3>
-                <ul className="deliverable-component-list">
-                  {d.components.map((c) => (
-                    <li key={c.title}>
-                      <strong style={{ color: "var(--ink-on-dark)" }}>
-                        {c.title}:
-                      </strong>{" "}
-                      <span className="muted">{c.detail}</span>
-                    </li>
-                  ))}
-                </ul>
-                <p
-                  className="muted"
-                  style={{ marginTop: "0.75rem", fontSize: "var(--text-sm)" }}
-                >
-                  {d.draftingToolAlternative}
-                </p>
-              </div>
-              <div className="three-col-cell" style={{ borderRight: 0 }}>
-                <h3>{d.attorneyStoppingLineHeadline}</h3>
-                <ul className="deliverable-component-list">
-                  {d.attorneyStoppingPoints.map((p) => (
-                    <li key={p.title}>
-                      <strong style={{ color: "var(--ink-on-dark)" }}>
-                        {p.title}:
-                      </strong>{" "}
-                      <span className="muted">{p.detail}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
+            <div className="subpage-band-head">
+              <p className="hero-category">Responsibilities</p>
+              <h2>Who handles what?</h2>
             </div>
 
-            <h2 style={{ marginTop: "3.5rem" }}>
-              Earned across 30 / 30 / 40 verified milestones
-            </h2>
-            <p className="muted" style={{ marginTop: "1rem" }}>
-              Calendar time alone earns nothing. Catena collects milestones only
-              as verified deliverables clear, with any Catena-caused rework
-              repaired at no cost and ABA Op. 512 / Texas Op. 706 line-item
-              billing.
-            </p>
-            <table className="editorial-table">
-              <thead>
-                <tr>
-                  <th>Milestone</th>
-                  <th>Trigger</th>
-                  <th>Verified deliverable</th>
-                  <th>Protection rule</th>
-                </tr>
-              </thead>
-              <tbody>
-                {COMMERCIAL.milestones.map((m) => (
-                  <tr key={m.index}>
-                    <td className="data-mono">
-                      {m.share} ({m.amount})
-                    </td>
-                    <td>
-                      <strong>{m.title}</strong>
-                      <br />
-                      <span
-                        className="muted"
-                        style={{ fontSize: "var(--text-sm)" }}
+            <div className="founding-resp-split">
+              <article className="founding-resp-col is-catena">
+                <h3>Catena handles</h3>
+                <dl className="founding-resp-list">
+                  {FOUNDING_CATENA_RESPONSIBILITIES.map((item) => (
+                    <div key={item.title} className="founding-resp-item">
+                      <dt>{item.title}</dt>
+                      <dd>{item.detail}</dd>
+                    </div>
+                  ))}
+                </dl>
+
+                <details className="founding-draft-details">
+                  <summary>
+                    <span>See what comes with the draft</span>
+                    <span className="topic-chevron" aria-hidden="true" />
+                  </summary>
+                  <div className="founding-draft-details-body">
+                    <ol className="founding-deliverables-list">
+                      {d.components.map((c) => (
+                        <li key={c.title}>
+                          <strong>{c.title}:</strong> {c.detail}
+                        </li>
+                      ))}
+                    </ol>
+                    <p className="founding-draft-alt">
+                      {d.draftingToolAlternative}
+                    </p>
+                    <p className="founding-draft-link-row">
+                      <TrackedLink
+                        href="/records-to-demand"
+                        className="text-link"
+                        ctaName="founding_draft_details_inspect"
+                        eventName="brief_inspection_clicked"
                       >
-                        {m.timing}
-                      </span>
-                    </td>
-                    <td>{m.deliverable}</td>
-                    <td
-                      className="muted"
-                      style={{ fontSize: "var(--text-sm)" }}
-                    >
-                      {m.rule}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+                        Inspect simulated Matter #2048 deliverables &rarr;
+                      </TrackedLink>
+                    </p>
+                  </div>
+                </details>
+              </article>
 
-            <div
-              style={{
-                marginTop: "2.25rem",
-                padding: "1.5rem",
-                border: "1px solid var(--border-obsidian)",
-                backgroundColor: "var(--bg-obsidian-raised)",
-                borderRadius: "var(--radius-sharp)",
-              }}
-            >
-              <h3 style={{ color: "var(--ink-on-dark)" }}>
-                {COMMERCIAL.endingAndMonth6Rule.headline}
-              </h3>
-              <p
-                className="muted"
-                style={{ marginTop: "0.65rem", maxWidth: "72ch" }}
-              >
-                {COMMERCIAL.endingAndMonth6Rule.body}
-              </p>
+              <article className="founding-resp-col is-firm">
+                <h3>Your firm exclusively</h3>
+                <dl className="founding-resp-list">
+                  {d.attorneyStoppingPoints.map((p) => (
+                    <div key={p.title} className="founding-resp-item">
+                      <dt>{p.title}</dt>
+                      <dd>{p.detail}</dd>
+                    </div>
+                  ))}
+                </dl>
+              </article>
             </div>
 
-            <div
-              style={{
-                marginTop: "2rem",
-                paddingTop: "1.5rem",
-                borderTop: "1px solid var(--border-obsidian)",
-              }}
-            >
-              <h3 style={{ color: "var(--ink-on-dark)" }}>
-                Founder-led Cohort 1
-              </h3>
-              <p
-                className="muted"
-                style={{ marginTop: "0.5rem", maxWidth: "74ch" }}
-              >
-                Every Cohort 1 engagement is led directly by Brian McLeod,
-                former Director of Engineering in Payments at Disney Streaming
-                with prior engineering leadership at Payspan healthcare payment
-                networks, bringing payment-grade auditability to pre-litigation
-                case readiness.
-              </p>
-            </div>
-
-            <div
-              style={{
-                marginTop: "2.25rem",
-                display: "flex",
-                flexWrap: "wrap",
-                gap: "1.25rem",
-                alignItems: "center",
-              }}
-            >
+            <div className="subpage-light-cta-row">
               <TrackedLink
                 href="/conversation?intent=loi"
                 className="btn-primary"
                 ctaName="founding_bottom_loi"
+                eventName="loi_cta_clicked"
               >
                 Request 1-Page Founding LOI
               </TrackedLink>
               <TrackedLink
-                href="/conversation?intent=sample"
-                className="text-link-quiet"
-                ctaName="founding_bottom_sample"
+                href="/records-to-demand"
+                className="text-link"
+                ctaName="founding_bottom_inspect"
+                eventName="brief_inspection_clicked"
               >
-                Inspect Sample Deliverable first
+                Inspect a simulated demand package
               </TrackedLink>
-              <Link href="/demo/catenamonday" className="text-link-quiet">
-                Watch: Ninety seconds on Monday
+              <Link href="/demo/catenamonday" className="text-link">
+                Watch 3-min walkthrough: Ninety seconds on Monday
               </Link>
             </div>
           </div>
