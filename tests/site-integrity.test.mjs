@@ -180,9 +180,17 @@ test("Homepage JSON-LD includes Organization, Service, and verbatim 11-item FAQP
   }
 });
 
-test("sitemap includes /guides, Guide 1, /demo/shell-make-time, and /demo/catenamonday (12 indexed URLs) and excludes counsel draft comparison pages", () => {
+test("draft sitemap includes both PR #3 commercial pages alongside all 12 live routes (14 URLs) and excludes counsel draft comparison pages", () => {
   const urls = sitemap().map((entry) => entry.url);
-  assert.equal(urls.length, 12);
+  assert.equal(urls.length, 14);
+  assert.ok(
+    urls.includes("https://www.catenaos.com/managed-pre-litigation-services"),
+  );
+  assert.ok(
+    urls.includes(
+      "https://www.catenaos.com/personal-injury-demand-preparation",
+    ),
+  );
   assert.ok(urls.includes("https://www.catenaos.com/guides"));
   assert.ok(
     urls.includes(
@@ -676,7 +684,7 @@ test("QR and mailer attribution keys (qr_batch, qr_firm, r, ref) survive route n
 
 test("SEO metadata, sitemap timestamps, subpage breadcrumbs, and /llms.txt stay crawler-ready and clean", () => {
   const entries = sitemap();
-  assert.equal(entries.length, 12);
+  assert.equal(entries.length, 14);
   for (const entry of entries) {
     assert.ok(entry.lastModified instanceof Date, `${entry.url} must define lastModified`);
     assert.ok(entry.changeFrequency, `${entry.url} must define changeFrequency`);
@@ -697,6 +705,8 @@ test("SEO metadata, sitemap timestamps, subpage breadcrumbs, and /llms.txt stay 
     "src/app/coexistence/page.tsx",
     "src/app/security/page.tsx",
     "src/app/records-to-demand/page.tsx",
+    "src/app/managed-pre-litigation-services/page.tsx",
+    "src/app/personal-injury-demand-preparation/page.tsx",
     "src/app/conversation/page.tsx",
     "src/app/privacy/page.tsx",
   ];
@@ -1340,4 +1350,83 @@ test("Pre-Litigation Guides (/guides) and Guide 1 r7 preview meet editorial, num
       guide1Src.includes("separate from the client&rsquo;s decision on"),
     "Worked example must define 'verified' and keep sending the letter separate from the client's settlement decision",
   );
+});
+
+test("SEO r1 PR #3 commercial search pages meet buyer-differentiation, Matter #2048 accuracy, hygiene, and discoverability checks", () => {
+  const managedSrc = readRepoFile(
+    "src/app/managed-pre-litigation-services/page.tsx",
+  );
+  const demandSrc = readRepoFile(
+    "src/app/personal-injury-demand-preparation/page.tsx",
+  );
+  const rtdSrc = readRepoFile("src/app/records-to-demand/page.tsx");
+
+  for (const [label, src] of [
+    ["managed-pre-litigation-services", managedSrc],
+    ["personal-injury-demand-preparation", demandSrc],
+  ]) {
+    assert.equal(src.includes("\u2014"), false, `${label} contains em-dash`);
+    assert.equal(/Work-Product/i.test(src), false, `${label} contains Work-Product`);
+    assert.equal(/Catena OS/i.test(src), false, `${label} contains Catena OS`);
+    assert.equal(
+      /automatically reject|auto-rejected/i.test(src),
+      false,
+      `${label} contains auto-reject overclaim`,
+    );
+    assert.equal(/07\/29|July 29/i.test(src), false, `${label} contains superseded date`);
+    assert.equal(
+      /href="[^"]*\.pdf"/i.test(src),
+      false,
+      `${label} must not link directly to a public .pdf`,
+    );
+    assert.ok(src.includes("buildPageMetadata("), `${label} must use buildPageMetadata`);
+    assert.ok(
+      src.includes("buildBreadcrumbJsonLd("),
+      `${label} must include BreadcrumbList JSON-LD`,
+    );
+    assert.ok(
+      src.includes('href="/records-to-demand#rtd-demand-binder"'),
+      `${label} must link deliberately to the simulated demand binder`,
+    );
+    assert.equal(
+      (src.match(/href="\/conversation\?intent=walkthrough"/g) || []).length,
+      1,
+      `${label} must include exactly one optional walkthrough CTA`,
+    );
+    assert.ok(
+      src.includes("Book or request a 15-minute walkthrough"),
+      `${label} must label the walkthrough CTA accurately for scheduling or email request`,
+    );
+    assert.ok(
+      src.includes("Catena handles") && src.includes("Your firm exclusively"),
+      `${label} must preserve canonical ownership grammar`,
+    );
+  }
+
+  // Managed page-specific requirements
+  assert.ok(managedSrc.includes("last three files that missed a demand date"));
+  assert.ok(managedSrc.includes("One-time records retrieval vendor"));
+  assert.ok(managedSrc.includes("Internal team or standalone drafting"));
+  assert.ok(managedSrc.includes("Managed pre-litigation operator (Catena)"));
+  assert.ok(managedSrc.includes("Who pursues the itemized bill?"));
+  assert.ok(managedSrc.includes("Who takes unresolved choices back to the firm?"));
+
+  // Demand prep page-specific requirements (Matter #2048 Briarwood PT & no standalone promise)
+  assert.ok(demandSrc.includes("part of its managed pre-litigation service"));
+  assert.ok(demandSrc.includes("$2,715.00"));
+  assert.ok(demandSrc.includes("$75.00"));
+  assert.ok(demandSrc.includes("06/18 ADMIN-NS"));
+  assert.ok(demandSrc.includes("12 billed therapy visits"));
+  assert.ok(demandSrc.includes("11 of 12 visits supported"));
+  assert.ok(demandSrc.includes("$2,420.00"));
+  assert.ok(demandSrc.includes("$220.00"));
+  assert.ok(demandSrc.includes("#BV-07"));
+
+  // /records-to-demand discoverability while preserving existing Guides bridge & anchors
+  assert.ok(rtdSrc.includes('href="/managed-pre-litigation-services"'));
+  assert.ok(rtdSrc.includes('href="/personal-injury-demand-preparation"'));
+  assert.ok(rtdSrc.includes('href="/guides/personal-injury-demand-letter-checklist"'));
+  assert.ok(rtdSrc.includes('href="/guides"'));
+  assert.ok(rtdSrc.includes('id="request-sample-pdf"'));
+  assert.ok(rtdSrc.includes('id="rtd-demand-binder"'));
 });

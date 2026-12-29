@@ -228,6 +228,24 @@ export default function RecordsToDemandPage() {
                 Request 10-page simulated PDF
               </a>
             </div>
+
+            <div className="subpage-inline-links no-print">
+              <Link
+                href="/managed-pre-litigation-services"
+                className="text-link"
+              >
+                Compare managed pre-litigation services
+              </Link>
+              <span className="link-dot" aria-hidden="true">
+                ·
+              </span>
+              <Link
+                href="/personal-injury-demand-preparation"
+                className="text-link"
+              >
+                Explore demand preparation services
+              </Link>
+            </div>
           </div>
         </section>
       </main>

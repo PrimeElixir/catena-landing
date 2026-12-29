@@ -178,6 +178,66 @@ export const COMMERCIAL_ROUTES: Readonly<
       { id: "privacy-disclosures", label: "Plain-language privacy disclosures" },
     ],
   },
+  "managed-pre-litigation-services": {
+    route: "managed-pre-litigation-services",
+    canonicalPath: "/managed-pre-litigation-services",
+    pageVersion: COMMERCIAL_PAGE_VERSION,
+    surface: "commercial",
+    trackEngagement: true,
+    trackScrollDepth: true,
+    notes:
+      "Helps a PI operations manager compare managed pre-litigation follow-up, one-time records retrieval, and internal drafting, leading deliberately to Simulated Matter #2048.",
+    sections: [
+      {
+        id: "managed-hero",
+        label: "Managed pre-litigation overview and three-file backlog check",
+      },
+      {
+        id: "managed-options-comparison",
+        label: "Compare retrieval, drafting, and managed operations",
+      },
+      {
+        id: "managed-incomplete-file-walkthrough",
+        label: "How to test a provider on one incomplete file",
+      },
+      {
+        id: "managed-firm-boundaries",
+        label: "What your firm retains and next steps",
+      },
+    ],
+  },
+  "personal-injury-demand-preparation": {
+    route: "personal-injury-demand-preparation",
+    canonicalPath: "/personal-injury-demand-preparation",
+    pageVersion: COMMERCIAL_PAGE_VERSION,
+    surface: "commercial",
+    trackEngagement: true,
+    trackScrollDepth: true,
+    notes:
+      "Shows a partner what reaches counsel inside Catena's managed service, how Simulated Matter #2048 separates admin exclusions from unsupported visits, and where attorney approval stays.",
+    sections: [
+      {
+        id: "demand-prep-hero",
+        label: "Demand preparation inside the managed service",
+      },
+      {
+        id: "demand-prep-deliverables",
+        label: "What reaches your attorney's desk",
+      },
+      {
+        id: "demand-prep-matter-2048-trace",
+        label: "Simulated Matter #2048 bill-to-visit trace",
+      },
+      {
+        id: "demand-prep-readiness",
+        label: "When to assign a matter and what stays open",
+      },
+      {
+        id: "demand-prep-attorney-boundary",
+        label: "Attorney approval boundary and next steps",
+      },
+    ],
+  },
   "demo-shell-make-time": {
     route: "demo-shell-make-time",
     canonicalPath: "/demo/shell-make-time",

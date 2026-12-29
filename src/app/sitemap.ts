@@ -13,6 +13,16 @@ const SITEMAP_ROUTES: ReadonlyArray<{
   { path: "", changeFrequency: "weekly", priority: 1.0 },
   { path: "/records-to-demand", changeFrequency: "monthly", priority: 0.9 },
   {
+    path: "/managed-pre-litigation-services",
+    changeFrequency: "monthly",
+    priority: 0.85,
+  },
+  {
+    path: "/personal-injury-demand-preparation",
+    changeFrequency: "monthly",
+    priority: 0.85,
+  },
+  {
     path: "/guides",
     changeFrequency: "weekly",
     priority: 0.9,

@@ -71,6 +71,12 @@ test("commercial telemetry registry matches every instrumented commercial and de
     ],
     hiring: ["src/app/hiring/page.tsx"],
     privacy: ["src/app/privacy/page.tsx"],
+    "managed-pre-litigation-services": [
+      "src/app/managed-pre-litigation-services/page.tsx",
+    ],
+    "personal-injury-demand-preparation": [
+      "src/app/personal-injury-demand-preparation/page.tsx",
+    ],
     "demo-shell-make-time": [
       "src/lib/demos.tsx",
       "src/components/BareDemoPlayer.tsx",
@@ -1934,5 +1940,196 @@ test("Scroll-intent input detectors distinguish genuine keyboard/scrollbar scrol
   } finally {
     globalThis.window = prevWindow;
     globalThis.document = prevDocument;
+  }
+});
+
+test("SEO r1 PR #3 commercial pages emit offline page_viewed, section dwell, intentional scroll depth, summary, and sample/walkthrough clicks without preview live ingest", () => {
+  const store = new Map();
+  const prevWindow = globalThis.window;
+  const prevDocument = globalThis.document;
+  const prevSessionStorage = globalThis.sessionStorage;
+
+  const mockWindow = {
+    location: {
+      hostname:
+        "catena-landing-git-search-pi-provider-discovery-20261209-prime-elixir.vercel.app",
+      pathname: "/managed-pre-litigation-services",
+      search: "",
+    },
+    __catenaTelemetry: [],
+  };
+  const mockDocument = { body: { dataset: {} } };
+
+  globalThis.window = mockWindow;
+  globalThis.document = mockDocument;
+  globalThis.sessionStorage = {
+    getItem: (k) => (store.has(k) ? store.get(k) : null),
+    setItem: (k, v) => store.set(k, String(v)),
+  };
+
+  try {
+    assert.equal(isProductionTelemetryHost(), false);
+
+    const routesToCheck = [
+      {
+        route: "managed-pre-litigation-services",
+        path: "/managed-pre-litigation-services",
+        sampleCta: "managed_prelit_inspect_sample",
+        walkthroughCta: "managed_prelit_walkthrough",
+      },
+      {
+        route: "personal-injury-demand-preparation",
+        path: "/personal-injury-demand-preparation",
+        sampleCta: "demand_prep_trace_sample",
+        walkthroughCta: "demand_prep_walkthrough",
+      },
+    ];
+
+    for (const item of routesToCheck) {
+      const meta = getCommercialRouteMetadata(item.route);
+      assert.ok(meta);
+      const sectionIds = meta.sections.map((s) => s.id);
+      mockWindow.location.pathname = item.path;
+
+      const viewId = createSiteViewId();
+      setSiteContext({ site_view_id: viewId, page_version: meta.pageVersion });
+      initSitePostHog(item.route, {}, { preserveSiteContext: true });
+
+      const tracker = new SitePageTracker({
+        sectionIds,
+        emit: (name, props, opts) => trackSiteEvent(name, props, opts),
+        requireScrollIntent: true,
+        initialNowMs: 100_000,
+      });
+
+      // Automatic route-change reset from prior footer scroll must emit 0 depth
+      tracker.observeViewport(
+        {
+          scrollY: 1800,
+          viewportHeight: 900,
+          articleTop: 72 - 1800,
+          articleHeight: 3600,
+          visibleSections: [
+            { id: sectionIds[sectionIds.length - 1], visiblePx: 500, visibleRatio: 0.7 },
+          ],
+        },
+        100_000,
+        { isScrollEvent: false },
+      );
+      for (const [y, ms] of [
+        [1200, 100_200],
+        [600, 100_400],
+        [0, 100_600],
+      ]) {
+        tracker.observeViewport(
+          {
+            scrollY: y,
+            viewportHeight: 900,
+            articleTop: 72 - y,
+            articleHeight: 3600,
+            visibleSections: [{ id: sectionIds[0], visiblePx: 500, visibleRatio: 0.7 }],
+          },
+          ms,
+          { isScrollEvent: true },
+        );
+      }
+
+      const beforeIntent = mockWindow.__catenaTelemetry.filter(
+        (e) => e.site_view_id === viewId && e.event === "site_scroll_depth",
+      );
+      assert.deepEqual(
+        beforeIntent,
+        [],
+        `${item.route} must emit 0 depth during automatic reset`,
+      );
+
+      // Settle on hero for 2.2s, then intentionally scroll down through all sections
+      tracker.tick(102_800);
+      tracker.recordScrollIntent(103_000);
+      let now = 103_000;
+      for (let i = 1; i <= 6; i += 1) {
+        now += 400;
+        const y = i * 480;
+        const secIdx = Math.min(
+          sectionIds.length - 1,
+          Math.floor((i / 6) * sectionIds.length),
+        );
+        tracker.observeViewport(
+          {
+            scrollY: y,
+            viewportHeight: 900,
+            articleTop: 72 - y,
+            articleHeight: 3600,
+            visibleSections: [
+              { id: sectionIds[secIdx], visiblePx: 520, visibleRatio: 0.7 },
+            ],
+          },
+          now,
+          { isScrollEvent: true },
+        );
+        now += 2100;
+        tracker.tick(now);
+      }
+
+      trackSiteEvent("brief_inspection_clicked", { cta: item.sampleCta });
+      trackSiteEvent("walkthrough_cta_clicked", { cta: item.walkthroughCta });
+      tracker.emitExitSummary(now + 400, { endReason: "route_change" });
+      clearSiteContext(viewId);
+      assert.equal(getActiveSiteContext(), null);
+
+      const evts = mockWindow.__catenaTelemetry.filter(
+        (e) => e.site_view_id === viewId,
+      );
+      assert.equal(
+        evts.filter((e) => e.event === "page_viewed").length,
+        1,
+      );
+      assert.deepEqual(
+        evts
+          .filter((e) => e.event === "site_scroll_depth")
+          .map((e) => e.percent),
+        [25, 50, 75, 100],
+      );
+      const viewed = evts
+        .filter((e) => e.event === "site_section_viewed")
+        .map((e) => e.section_id);
+      assert.ok(viewed.includes(sectionIds[0]));
+      assert.ok(viewed.includes(sectionIds[sectionIds.length - 1]));
+
+      const summary = evts.find((e) => e.event === "site_read_summary");
+      assert.ok(summary);
+      assert.equal(summary.max_percent, 100);
+      assert.equal(summary.last_section, sectionIds[sectionIds.length - 1]);
+      assert.equal(summary.end_reason, "route_change");
+      assert.ok(Number(summary.active_seconds) >= 12);
+
+      assert.equal(
+        evts.filter(
+          (e) =>
+            e.event === "brief_inspection_clicked" &&
+            e.cta === item.sampleCta,
+        ).length,
+        1,
+      );
+      assert.equal(
+        evts.filter(
+          (e) =>
+            e.event === "walkthrough_cta_clicked" &&
+            e.cta === item.walkthroughCta,
+        ).length,
+        1,
+      );
+      for (const e of evts) {
+        assert.equal(e.page_version, "v1");
+        for (const k of Object.keys(e)) {
+          assert.equal(k.startsWith("guide_"), false);
+        }
+      }
+    }
+  } finally {
+    clearSiteContext();
+    globalThis.window = prevWindow;
+    globalThis.document = prevDocument;
+    globalThis.sessionStorage = prevSessionStorage;
   }
 });
