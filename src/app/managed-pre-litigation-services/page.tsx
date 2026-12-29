@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { ManagedAuditShowcase } from "@/components/ManagedAuditShowcase";
 import { RouteTelemetry, TrackedLink } from "@/components/RouteTelemetry";
 import { COMMERCIAL } from "@/data/commercial";
-import { MATTER_2048_TOTALS } from "@/data/sample-matters";
 import { buildBreadcrumbJsonLd, buildPageMetadata } from "@/lib/seo";
+import "./managed.css";
 
 const PATH = "/managed-pre-litigation-services";
 
@@ -21,73 +22,120 @@ const breadcrumbJsonLd = buildBreadcrumbJsonLd([
   { name: "Managed Pre-Litigation Services", path: PATH },
 ]);
 
-const OPERATING_SUMMARY = [
-  {
-    term: "Provider chases",
-    headline: "Persistent records & itemized billing follow-up",
-    note: "Catena pursues missing charts, CMS-1500/UB-04 bills, and deficient returns on assigned files.",
-  },
-  {
-    term: "Return audit",
-    headline: "Every billed line checked against notes",
-    note: "Unsupported visits and bare balance summaries are flagged instead of carried into specials.",
-  },
-  {
-    term: "Day 7-10 inventory",
-    headline: "Full baseline inventory after admission",
-    note: "Shows providers, records and bills on hand, missing items, owners, and next steps (inventory only).",
-  },
-  {
-    term: "Firm authority",
-    headline: "Zero client calls from Catena",
-    note: "Your firm keeps all client calls, written replies, legal judgment, demand figure, sending, and negotiation.",
-  },
-] as const;
-
 const DELIVERABLE_STAGES = [
   {
-    eyebrow: "7-10 days after matter admission",
-    title: "Baseline inventory with owners and next steps",
-    detail: `${COMMERCIAL.inventoryCommitment.primary} ${COMMERCIAL.inventoryCommitment.boundary}`,
-    tone: "catena" as const,
+    label: "Step 1",
+    timing: "7–10 days after admission",
+    title: "Baseline inventory",
+    body: "Audits every known provider across admitted files and returns one clear inventory: what is on hand, what is missing, who owns each open item, and the next action.",
+    isFinal: false,
   },
   {
-    eyebrow: "Existing stack fit",
-    title: "Keep your current case management system",
-    detail:
-      "Works alongside Clio, Filevine, Litify, SmartAdvocate, CASEpeer, Neos, or shared folders. Open decisions and supporting records arrive through tools your team already uses, with no system migration.",
-    tone: "firm" as const,
+    label: "Step 2",
+    timing: "Active pre-suit lane",
+    title: "Ongoing operational follow-through",
+    body: "Catena actively chases missing charts and CMS-1500/UB-04 bills, rejects bare balance summaries, checks CPT lines against signed notes, runs agreed written check-ins, and routes fee or cutoff calls to your inbox. Works alongside Clio, Filevine, Litify, SmartAdvocate, CASEpeer, Neos, or shared folders with no system migration.",
+    isFinal: false,
   },
   {
-    eyebrow: "Attorney review package",
-    title: "Cited draft demand or reconciled evidence packet",
-    detail:
-      "Once treatment, provider returns, and counsel direction allow drafting, Catena delivers a firm-formatted draft demand letter, page-cited chronology, reconciled specials audit, and explicit gaps list, or the same clean reconciled evidence packet for your own drafting tool.",
-    tone: "firm" as const,
+    label: "Step 3",
+    timing: "When ready for drafting",
+    title: "Attorney review package",
+    body: "Once treatment, provider returns, and counsel direction allow drafting, Catena delivers a firm-formatted cited draft demand letter, page-cited chronology, reconciled specials audit, and explicit gaps list, or the same clean reconciled packet for your own drafting tool.",
+    isFinal: true,
   },
 ] as const;
 
-const SERVICE_OPTIONS = [
+const BASELINE_INVENTORY_ROWS = [
   {
-    label: "Option 1",
-    timing: "Retrieval alone",
-    title: "One-time records retrieval vendor",
-    body: "Fits when your paralegals have capacity to audit every returned PDF, reject bare balance summaries, verify CPT lines against signed clinical notes, and chase every open deficiency internally.",
-    isCatena: false,
+    matter: "Sample Matter #2048",
+    issue:
+      "Bare Ortho balance summary; missing Lindenwood ED chart/UB-04; 07/19 PT visit lacks signed note",
+    owner: "Catena",
+    ownerIsFirm: false,
+    nextAction:
+      "Itemized Ortho bill, ED chart/UB-04, and 07/19 PT note follow-ups active",
   },
   {
-    label: "Option 2",
-    timing: "Complete-file drafting",
-    title: "Drafting from a complete file",
-    body: "Fits when records and itemized bills are already complete and your attorney only needs a first draft from an internal team or drafting tool. Ongoing provider follow-up stays on your staff.",
-    isCatena: false,
+    matter: "Sample Matter #1982",
+    issue:
+      "Cedar Ridge ED sent notes without UB-04 facility bill; 3 silent pain-clinic portal denials",
+    owner: "Catena (auth check with Maya Torres)",
+    ownerIsFirm: false,
+    nextAction: "Hospital billing follow-up and corrected HIPAA auth resubmission",
   },
   {
-    label: "Option 3",
-    timing: "Ongoing follow-through",
-    title: "Managed pre-litigation operator (Catena)",
-    body: "Fits when one team should follow treatment, pursue missing records and itemized bills, verify each return against visits, route unresolved choices back to counsel, and prepare the cited draft package. Optional Firm-Vendor Mode also works alongside an existing retrieval vendor.",
-    isCatena: true,
+    matter: "Sample Matter #2012",
+    issue:
+      "4 August PT visits lack signed notes; treatment cutoff election pending",
+    owner: "Kate Mercer (cutoff) · Catena (notes)",
+    ownerIsFirm: true,
+    nextAction:
+      "Awaiting counsel direction on July 31 cutoff vs. waiting for August notes",
+  },
+  {
+    matter: "Sample Matter #1894",
+    issue:
+      "Cinderbrook Neurology quoted $380 full chart above firm limit ($65 subset available)",
+    owner: "Maya Torres, Paralegal",
+    ownerIsFirm: true,
+    nextAction:
+      "Routed with fee notice excerpt; request sends immediately on firm approval",
+  },
+  {
+    matter: "Sample Matter #2104",
+    issue:
+      "Mid-case staff turnover left an 18-day chiropractic gap and split UM policy threads",
+    owner: "Catena",
+    ownerIsFirm: false,
+    nextAction:
+      "Written treatment check-in active; Urgent Care and chiropractic follow-ups open",
+  },
+] as const;
+
+const COMPARISON_ROWS = [
+  {
+    task: "Missing charts & itemized bills",
+    retrieval:
+      "Typically handles initial document retrieval; bare summaries or follow-up on deficient returns often return to firm staff.",
+    drafting:
+      "Typically begins once the firm gathers complete records and bills; ongoing provider chases stay with your team.",
+    catena:
+      "Ongoing follow-up with clinics, hospitals, and billing departments until itemized bills and charts are verified or escalated.",
+  },
+  {
+    task: "CPT lines vs. signed clinical notes",
+    retrieval:
+      "Usually delivers returned PDFs without auditing whether each billed visit matches a signed clinical note.",
+    drafting:
+      "Often relies on records already supplied; missing-note verification and clinic re-requests typically stay internal.",
+    catena:
+      "Checks billed lines against signed notes, excludes non-clinical fees, and holds unsupported visits out for counsel.",
+  },
+  {
+    task: "Day 7–10 baseline gap inventory",
+    retrieval:
+      "Typically reports individual request status in a portal rather than a matter-wide gap inventory with owners.",
+    drafting:
+      "Not applicable until records and bills are already assembled and sent for drafting.",
+    catena:
+      "Delivers a baseline inventory 7–10 days after admission listing what is on hand, missing items, owners, and next steps.",
+  },
+  {
+    task: "Cited draft demand / packet",
+    retrieval:
+      "Not typically included; chronology, specials reconciliation, and drafting remain with staff or another tool.",
+    drafting:
+      "Produces a first draft once the firm delivers a complete file.",
+    catena:
+      "Prepares a firm-formatted cited draft demand package with gaps list, or a clean reconciled packet for your own drafting tool.",
+  },
+  {
+    task: "Client calls & legal decisions",
+    retrieval: "Stay with your firm.",
+    drafting: "Stay with your firm.",
+    catena:
+      "Stay with your firm exclusively. Catena does not call clients and never sets valuation, edits, or sends demands.",
   },
 ] as const;
 
@@ -102,258 +150,138 @@ export default function ManagedPreLitigationServicesPage() {
       />
       <RouteTelemetry route="managed-pre-litigation-services" />
       <main id="main-content" tabIndex={-1}>
-        {/* Band 1: Opening */}
+        {/* Band 1: Opening Hero + Simulated Matter #2048 Reconciliation Card */}
         <section
           className="hero-section subpage-hero"
           data-site-section="managed-hero"
         >
           <div className="container subpage-hero-grid">
             <div className="hero-left">
-              <p className="hero-category">
-                Managed pre-litigation · Plaintiff personal injury firms
-              </p>
-              <h1>Which pre-litigation work can your firm hand off?</h1>
+              <p className="hero-category">For plaintiff personal injury firms</p>
+              <h1>Managed pre-litigation for stalled files</h1>
               <p className="hero-subcopy">
-                Catena provides managed pre-litigation operations for plaintiff
-                personal injury firms. Assign a group of pre-suit matters and
-                Catena follows treatment, pursues missing medical records and
-                itemized bills, audits what returns, and prepares a cited draft
-                demand package for attorney review. Your team keeps every client
-                relationship and every legal decision.
+                Catena follows treatment, pursues missing records and itemized
+                bills, checks billed visits against signed notes, and prepares a
+                cited draft demand package for attorney review.
+              </p>
+              <p className="mp3-hero-promise">
+                Your firm keeps every client call and every legal decision.
               </p>
               <div className="hero-cta-group">
-                <TrackedLink
-                  href="/records-to-demand#rtd-demand-binder"
-                  className="btn-primary"
-                  ctaName="managed_prelit_inspect_sample"
-                  eventName="brief_inspection_clicked"
-                >
-                  Inspect the simulated demand package
-                </TrackedLink>
-                <div className="subpage-inline-links">
-                  <Link
-                    href="/personal-injury-demand-preparation"
-                    className="text-link"
-                  >
-                    See what demand preparation includes
-                  </Link>
+                <a href="#managed-proof" className="btn-primary">
+                  Inspect Simulated Matter #2048
+                </a>
+                <div className="mp3-jump-links">
+                  <a href="#managed-deliverables" className="text-link">
+                    Day 7–10 inventory
+                  </a>
                   <span className="link-dot" aria-hidden="true">
                     ·
                   </span>
-                  <Link href="/coexistence" className="text-link">
-                    CMS &amp; paralegal coexistence
-                  </Link>
+                  <a href="#managed-options-comparison" className="text-link">
+                    Compare service models
+                  </a>
+                  <span className="link-dot" aria-hidden="true">
+                    ·
+                  </span>
+                  <a
+                    href="#managed-how-to-start"
+                    className="text-link mp3-jump-offer"
+                  >
+                    Start with five matters
+                  </a>
                 </div>
                 <p className="hero-reassurance">
-                  Inspect Simulated Matter #2048 first with no meeting required.
+                  Simulated sample data below. No meeting required to inspect
+                  the work.
                 </p>
               </div>
             </div>
 
             <div
-              className="subpage-terms-card"
-              aria-label="Managed pre-litigation operating summary"
+              className="mp3-recon-card"
+              aria-label="Simulated Matter #2048 Briarwood Physical Therapy reconciliation card"
             >
-              <div className="subpage-terms-head">
-                <h2>What handing off provider follow-up covers</h2>
-                <span>Plaintiff PI pre-suit</span>
+              <div className="mp3-recon-head">
+                <h2 className="mp3-recon-title">
+                  Simulated Matter #2048 · Briarwood PT
+                </h2>
+                <span className="mp3-recon-badge">Aug 10 interim</span>
               </div>
-              <dl className="subpage-terms-list">
-                {OPERATING_SUMMARY.map((row) => (
-                  <div key={row.term} className="subpage-term-row">
-                    <dt>{row.term}</dt>
-                    <dd>
-                      <strong>{row.headline}</strong>
-                      <span>{row.note}</span>
-                    </dd>
+
+              <div className="mp3-recon-rows">
+                <div className="mp3-recon-row is-verified">
+                  <div className="mp3-recon-row-label">
+                    <strong>11 of 12 billed visits matched</strong>
+                    <span>Signed daily SOAP notes (Ex. D-S1 to S11)</span>
                   </div>
-                ))}
-              </dl>
-            </div>
-          </div>
-        </section>
-
-        {/* Band 2: Who does what */}
-        <section
-          className="band-paper-alt"
-          data-site-section="managed-firm-boundaries"
-        >
-          <div className="container">
-            <div className="subpage-band-head">
-              <p className="hero-category">
-                Clear division of labor · Attorney authority preserved
-              </p>
-              <h2>Who does what on every assigned matter</h2>
-              <p>
-                Catena executes the operational follow-through behind the scenes
-                while your office retains direct client communication and every
-                clinical or legal call.
-              </p>
-            </div>
-
-            <div className="ownership-split-2">
-              <div className="ownership-col ownership-col-catena">
-                <p className="ownership-col-label">Catena handles</p>
-                <ul className="ownership-list">
-                  <li>
-                    <strong>Provider follow-up &amp; itemized bills</strong>
-                    <span>
-                      Follows up persistently with providers for missing medical
-                      records and itemized CMS-1500 or UB-04 billing instead of
-                      accepting bare balance summaries.
-                    </span>
-                  </li>
-                  <li>
-                    <strong>Return checks &amp; cited draft preparation</strong>
-                    <span>
-                      Checks every returned record against billed visits, logs
-                      gaps with owners and next steps, and prepares the draft
-                      demand package in your firm&apos;s format (or a reconciled
-                      evidence packet for your drafting tool).
-                    </span>
-                  </li>
-                  <li>
-                    <strong>Agreed firm-branded written check-ins</strong>
-                    <span>
-                      May send agreed firm-branded written check-ins with no
-                      clinical details. Catena never calls clients.
-                    </span>
-                  </li>
-                </ul>
-              </div>
-
-              <div className="ownership-col ownership-col-firm">
-                <p className="ownership-col-label">Your firm exclusively</p>
-                <ul className="ownership-list">
-                  <li>
-                    <strong>All client phone calls &amp; written replies</strong>
-                    <span>
-                      Your staff handle every client phone call and every
-                      written client reply. Check-ins pause immediately and
-                      route a call brief when a client asks a question or goes
-                      quiet past your Firm Policy Card limits.
-                    </span>
-                  </li>
-                  <li>
-                    <strong>Treatment cutoff &amp; legal judgment</strong>
-                    <span>
-                      Counsel evaluates medical and legal issues, resolves open
-                      evidentiary choices, and decides when treatment is closed
-                      for drafting.
-                    </span>
-                  </li>
-                  <li>
-                    <strong>Edits, demand amount, sending &amp; negotiation</strong>
-                    <span>
-                      Counsel controls final edits, sets the demand figure,
-                      sends the demand letter, negotiates with insurers, and
-                      retains releases, lien resolution, and control of funds.
-                    </span>
-                  </li>
-                </ul>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* Band 3: What the team receives */}
-        <section className="band-paper" data-site-section="managed-deliverables">
-          <div className="container">
-            <div className="subpage-band-head">
-              <p className="hero-category">
-                Concrete deliverables · Clear timing boundaries
-              </p>
-              <h2>What your team receives as files move forward</h2>
-              <p>
-                Within 7-10 days after matter admission, your paralegal sees the
-                full provider and gap picture. Only the baseline inventory has
-                that timing; later deliverables depend on ongoing treatment,
-                provider responses, and counsel&apos;s instructions.
-              </p>
-            </div>
-
-            <div className="stack-map-list">
-              {DELIVERABLE_STAGES.map((stage) => (
-                <div
-                  key={stage.title}
-                  className={`stack-map-row is-${stage.tone}`}
-                >
-                  <span className="stack-map-eyebrow">{stage.eyebrow}</span>
-                  <h3>{stage.title}</h3>
-                  <p>{stage.detail}</p>
+                  <div className="mp3-recon-row-val">
+                    <strong>$2,420.00</strong>
+                    <small>Verified in specials</small>
+                  </div>
                 </div>
-              ))}
+
+                <div className="mp3-recon-row is-held">
+                  <div className="mp3-recon-row-label">
+                    <strong>1 unsupported visit held out</strong>
+                    <span>07/19 visit (#BV-07) · missing signed note</span>
+                  </div>
+                  <div className="mp3-recon-row-val">
+                    <strong>$220.00</strong>
+                    <small>Catena chasing</small>
+                  </div>
+                </div>
+
+                <div className="mp3-recon-row is-excluded">
+                  <div className="mp3-recon-row-label">
+                    <strong>1 administrative fee excluded</strong>
+                    <span>06/18 ADMIN-NS · missed-visit fee</span>
+                  </div>
+                  <div className="mp3-recon-row-val">
+                    <strong>$75.00</strong>
+                    <small>Excluded first</small>
+                  </div>
+                </div>
+              </div>
+
+              <div className="mp3-recon-footer">
+                <div>
+                  <span className="mp3-recon-foot-kicker">Counsel decides</span>
+                  <span className="mp3-recon-foot-main">
+                    Hold for supplement or finalize draft
+                  </span>
+                </div>
+                <div className="mp3-recon-foot-stat">
+                  <span className="mp3-recon-foot-kicker">
+                    Client calls by Catena
+                  </span>
+                  <span className="mp3-recon-foot-num">0</span>
+                </div>
+              </div>
             </div>
           </div>
         </section>
 
-        {/* Band 4: See the work (Dark Proof Band: Simulated Matter #2048 Exception) */}
+        {/* Band 2: Interactive Evidence (Dark Obsidian) */}
         <section
+          id="managed-proof"
           className="band-obsidian"
           data-site-section="managed-simulated-example"
         >
           <div className="container">
             <div className="subpage-band-head is-dark">
               <p className="hero-category">
-                See the work · Simulated Matter #2048 (Briarwood Physical
-                Therapy)
+                Interactive evidence · Simulated matters
               </p>
-              <h2>How one simulated billing exception is handled</h2>
+              <h2>See how Catena audits returns, preserves continuity, and protects firm authority</h2>
               <p>
-                In Catena&apos;s simulated August 10 interim example (Ex. D-B1),
-                Briarwood Physical Therapy billed 12 therapy visits alongside a
-                separate $75.00 no-show fee, but only 11 visits had signed daily
-                notes. Here is what stays verified, what stays held out, and
-                what returns to counsel.
+                Switch between three simulated matters to see how Catena
+                reconciles billing lines, keeps files moving through staff
+                turnover, and routes provider fee approvals back to your team.
               </p>
             </div>
 
-            <div
-              className="rtd-bridge-strip"
-              aria-label="Simulated Matter #2048 Briarwood Physical Therapy exception handling"
-            >
-              <div className="rtd-bridge-cell is-verified">
-                <span>11 of 12 billed visits supported</span>
-                <strong>$2,420.00</strong>
-                <small>
-                  Reconciled to 11 signed daily SOAP notes (Ex. D-S1 to S11)
-                  inside {MATTER_2048_TOTALS.verified} verified interim specials
-                  ($75.00 non-clinical 06/18 ADMIN-NS fee separately excluded)
-                </small>
-              </div>
-              <div className="rtd-bridge-cell is-accent">
-                <span>1 unsupported visit held out</span>
-                <strong>$220.00</strong>
-                <small>
-                  07/19 visit (Audit Flag #BV-07) stays out of the verified
-                  specials total while Catena pursues the missing signed note
-                  from the clinic
-                </small>
-              </div>
-              <div className="rtd-bridge-cell">
-                <span>Returned to counsel</span>
-                <strong>Explicit choice</strong>
-                <small>
-                  Counsel receives the reconciled ledger, provider follow-up
-                  log, and open gap so your attorney decides whether to hold or
-                  proceed
-                </small>
-              </div>
-            </div>
-
-            <div className="subpage-well">
-              <div className="control-card">
-                <h3>Who chases the missing note and who makes the call</h3>
-                <p>
-                  Catena owns the clinic chase for the missing July 19 SOAP note
-                  and keeps the $220.00 charge out of verified specials until
-                  signed documentation arrives. Counsel receives the underlying
-                  bill, note inventory, and follow-up record in the binder and
-                  keeps full authority over whether to wait for the supplement
-                  or finalize the demand without it.
-                </p>
-              </div>
-            </div>
+            <ManagedAuditShowcase />
 
             <div className="subpage-dark-cta-row">
               <TrackedLink
@@ -374,65 +302,295 @@ export default function ManagedPreLitigationServicesPage() {
           </div>
         </section>
 
-        {/* Band 5: Which approach fits */}
+        {/* Band 3: Deliverables & Baseline Inventory */}
         <section
-          className="band-paper-alt"
-          data-site-section="managed-options-comparison"
+          id="managed-deliverables"
+          className="band-paper"
+          data-site-section="managed-deliverables"
         >
           <div className="container">
             <div className="subpage-band-head">
               <p className="hero-category">
-                Comparing ways to manage pre-suit caseloads
+                Deliverables &amp; baseline inventory
               </p>
-              <h2>Which approach fits your team</h2>
+              <h2>Your first inventory in 7–10 days</h2>
               <p>
-                Each operating model fits a different bottleneck. Confirm the
-                exact scope of records follow-up, return verification, and
-                drafting ownership before choosing how to divide work.
+                {COMMERCIAL.inventoryCommitment.primary}{" "}
+                {COMMERCIAL.inventoryCommitment.boundary}
               </p>
             </div>
 
             <div className="milestone-grid-3">
-              {SERVICE_OPTIONS.map((opt) => (
+              {DELIVERABLE_STAGES.map((stage) => (
                 <div
-                  key={opt.title}
-                  className={`milestone-card${opt.isCatena ? " is-final" : ""}`}
+                  key={stage.title}
+                  className={`milestone-card${stage.isFinal ? " is-final" : ""}`}
                 >
                   <div className="milestone-top">
-                    <span className="stack-map-eyebrow">{opt.label}</span>
-                    <span className="milestone-timing">{opt.timing}</span>
+                    <span className="stack-map-eyebrow">{stage.label}</span>
+                    <span className="milestone-timing">{stage.timing}</span>
                   </div>
-                  <h3>{opt.title}</h3>
-                  <p className="subpage-card-copy">{opt.body}</p>
+                  <h3>{stage.title}</h3>
+                  <p className="subpage-card-copy">{stage.body}</p>
                 </div>
               ))}
+            </div>
+
+            <div className="mp3-inventory-box">
+              <div className="mp3-inventory-head">
+                <h3>
+                  Simulated Day 7–10 baseline inventory · 5 admitted matters
+                </h3>
+                <span className="mp3-inventory-tag">Simulated sample data</span>
+              </div>
+
+              <div className="mp3-table-wrap">
+                <table className="mp3-data-table mp3-inventory-table">
+                  <thead>
+                    <tr>
+                      <th scope="col">Matter</th>
+                      <th scope="col">Outstanding issue</th>
+                      <th scope="col">Responsible party</th>
+                      <th scope="col">Next action</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {BASELINE_INVENTORY_ROWS.map((row) => (
+                      <tr key={row.matter}>
+                        <td data-label="Matter">
+                          <strong>{row.matter}</strong>
+                        </td>
+                        <td data-label="Outstanding issue">{row.issue}</td>
+                        <td data-label="Responsible party">
+                          <span
+                            className={`mp3-owner-pill${row.ownerIsFirm ? " is-firm" : ""}`}
+                          >
+                            {row.owner}
+                          </span>
+                        </td>
+                        <td data-label="Next action">{row.nextAction}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+
+              <p className="mp3-inventory-footnote">
+                The 7–10-day commitment applies exclusively to the baseline
+                inventory following matter admission. Later deliverables depend
+                on ongoing treatment, provider returns, and counsel direction.
+              </p>
             </div>
           </div>
         </section>
 
-        {/* Band 6: How to start (Compact Five-Matter Founding Offer) */}
-        <section className="band-paper" data-site-section="managed-how-to-start">
+        {/* Band 4: Responsibilities & Boundaries */}
+        <section
+          id="managed-boundaries"
+          className="band-paper-alt"
+          data-site-section="managed-firm-boundaries"
+        >
           <div className="container">
             <div className="subpage-band-head">
               <p className="hero-category">
-                How to start · Founding cohort
+                Responsibilities &amp; boundaries · Attorney authority preserved
               </p>
+              <h2>Where Catena works, and where we stop</h2>
+              <p>
+                Catena runs persistent operational follow-through behind the
+                scenes. Your office retains direct client communication and
+                every clinical or legal decision.
+              </p>
+            </div>
+
+            <div className="ownership-split-2">
+              <div className="ownership-col ownership-col-catena">
+                <p className="ownership-col-label">Catena handles</p>
+                <ul className="ownership-list">
+                  <li>
+                    <strong>Provider follow-up &amp; itemized bills</strong>
+                    <span>
+                      Pursues missing medical records, CMS-1500/UB-04 bills, and
+                      deficient returns across clinics and hospital billing
+                      departments. Optional Firm-Vendor Mode also works
+                      alongside an existing retrieval vendor.
+                    </span>
+                  </li>
+                  <li>
+                    <strong>Return audits &amp; cited draft packages</strong>
+                    <span>
+                      Reconciles billed visits against signed clinical notes,
+                      strips non-clinical fees, logs open gaps with owners, and
+                      prepares the firm-formatted draft demand package or
+                      reconciled evidence packet.
+                    </span>
+                  </li>
+                  <li>
+                    <strong>Agreed written treatment check-ins</strong>
+                    <span>
+                      May send agreed firm-branded written check-ins with no
+                      clinical details to track care. Catena does not call
+                      clients.
+                    </span>
+                  </li>
+                </ul>
+              </div>
+
+              <div className="ownership-col ownership-col-firm">
+                <p className="ownership-col-label">Your firm exclusively</p>
+                <ul className="ownership-list">
+                  <li>
+                    <strong>All client calls &amp; written replies</strong>
+                    <span>
+                      Your staff handle every client phone call and every
+                      written client reply. Check-ins pause immediately and
+                      route a call brief when a client asks a question or goes
+                      quiet past your Firm Policy Card limits.
+                    </span>
+                  </li>
+                  <li>
+                    <strong>Legal judgment &amp; treatment cutoff</strong>
+                    <span>
+                      Counsel evaluates medical and legal questions, resolves
+                      open evidentiary choices, approves out-of-policy provider
+                      fees, and decides when treatment is closed for drafting.
+                    </span>
+                  </li>
+                  <li>
+                    <strong>
+                      Demand valuation, approval, sending &amp; negotiation
+                    </strong>
+                    <span>
+                      Counsel sets the demand amount, makes final edits,
+                      approves and sends the demand, negotiates with insurers,
+                      and retains releases, subrogation/lien resolution, and
+                      settlement funds.
+                    </span>
+                  </li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* Band 5: Service Comparison Matrix */}
+        <section
+          id="managed-options-comparison"
+          className="band-paper"
+          data-site-section="managed-options-comparison"
+        >
+          <div className="container">
+            <div className="subpage-band-head">
+              <p className="hero-category">Service comparison</p>
+              <h2>Compare the three operating models</h2>
+              <p>
+                Capabilities vary by vendor and contract. Confirm who owns
+                deficiency follow-up, line-level verification, and open
+                exceptions before choosing how to divide pre-suit work.
+              </p>
+            </div>
+
+            <div className="mp3-table-wrap">
+              <table className="mp3-data-table mp3-compare-table">
+                <thead>
+                  <tr>
+                    <th scope="col">Operational task</th>
+                    <th scope="col">Records retrieval alone</th>
+                    <th scope="col">Drafting from a complete file</th>
+                    <th scope="col" className="is-catena">
+                      Managed pre-litigation (Catena)
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {COMPARISON_ROWS.map((row) => (
+                    <tr key={row.task}>
+                      <td
+                        data-label="Operational task"
+                        className="mp3-compare-task"
+                      >
+                        {row.task}
+                      </td>
+                      <td data-label="Records retrieval alone">
+                        {row.retrieval}
+                      </td>
+                      <td data-label="Drafting from a complete file">
+                        {row.drafting}
+                      </td>
+                      <td
+                        data-label="Managed pre-litigation (Catena)"
+                        className="is-catena"
+                      >
+                        {row.catena}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+
+            <p className="mp3-compare-note">
+              <span>
+                Already using a records retrieval vendor or case management
+                system?
+              </span>
+              <Link href="/coexistence" className="text-link">
+                See CMS &amp; vendor coexistence
+              </Link>
+            </p>
+          </div>
+        </section>
+
+        {/* Band 6: Isolated Founding Offer & Conversion */}
+        <section
+          id="managed-how-to-start"
+          className="band-paper-alt"
+          data-site-section="managed-how-to-start"
+        >
+          <div className="container">
+            <div className="subpage-band-head">
+              <p className="hero-category">Founding offer · How to start</p>
               <h2>Start with five matters</h2>
             </div>
 
             <div className="subpage-well">
               <div
-                className="subpage-terms-card"
+                className="mp3-offer-card"
                 aria-label="Founding five-matter offer and prerequisites"
               >
-                <p className="subpage-card-copy">
-                  Start with five eligible pre-suit bodily injury matters. The
-                  founding rate is {COMMERCIAL.fixedBaseFeeFormatted} per
-                  matter, a {COMMERCIAL.foundingBatchTotalFormatted} base for
-                  five. {b.renewalPolicy} Scope limits and additional costs
-                  apply.
-                </p>
-                <p className="subpage-card-copy">
+                <div className="mp3-offer-grid">
+                  <div className="mp3-offer-tile">
+                    <span className="mp3-offer-kicker">Eligible scope</span>
+                    <strong className="mp3-offer-value">
+                      Five eligible matters
+                    </strong>
+                    <span className="mp3-offer-sub">
+                      Pre-suit bodily injury matters
+                    </span>
+                  </div>
+
+                  <div className="mp3-offer-tile is-accent">
+                    <span className="mp3-offer-kicker">Founding rate</span>
+                    <strong className="mp3-offer-value">
+                      {COMMERCIAL.fixedBaseFeeFormatted} per matter
+                    </strong>
+                    <span className="mp3-offer-sub">
+                      {COMMERCIAL.foundingBatchTotalFormatted} base for five
+                    </span>
+                  </div>
+
+                  <div className="mp3-offer-tile">
+                    <span className="mp3-offer-kicker">Terms</span>
+                    <strong className="mp3-offer-value">
+                      {b.renewalPolicy.replace(/\.$/, "")}
+                    </strong>
+                    <span className="mp3-offer-sub">
+                      Scope limits and additional costs apply.
+                    </span>
+                  </div>
+                </div>
+
+                <p className="mp3-offer-link-row">
                   <TrackedLink
                     href="/founding-firms#pricing"
                     className="text-link"
@@ -442,7 +600,8 @@ export default function ManagedPreLitigationServicesPage() {
                     See scope, fees and terms
                   </TrackedLink>
                 </p>
-                <p className="subpage-terms-footnote">
+
+                <p className="mp3-offer-prereqs">
                   Live work begins after signed MSA, HIPAA BAA, Firm Policy
                   Card, written start window, and readiness. No client names or
                   files are needed for the walkthrough; do not send or upload
@@ -453,20 +612,20 @@ export default function ManagedPreLitigationServicesPage() {
 
             <div className="subpage-light-cta-row">
               <TrackedLink
-                href="/records-to-demand#rtd-demand-binder"
+                href="/conversation?intent=walkthrough"
                 className="btn-primary"
+                ctaName="managed_prelit_walkthrough"
+                eventName="walkthrough_cta_clicked"
+              >
+                Book a 15-minute walkthrough
+              </TrackedLink>
+              <TrackedLink
+                href="/records-to-demand#rtd-demand-binder"
+                className="text-link"
                 ctaName="managed_prelit_bottom_sample"
                 eventName="brief_inspection_clicked"
               >
                 Inspect the simulated demand package
-              </TrackedLink>
-              <TrackedLink
-                href="/conversation?intent=walkthrough"
-                className="text-link"
-                ctaName="managed_prelit_walkthrough"
-                eventName="walkthrough_cta_clicked"
-              >
-                Book or request a 15-minute walkthrough
               </TrackedLink>
             </div>
           </div>

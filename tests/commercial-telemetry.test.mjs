@@ -88,7 +88,7 @@ test("commercial telemetry registry matches every instrumented commercial and de
   };
 
   const expectedRoutePageVersions = {
-    "managed-pre-litigation-services": "v2",
+    "managed-pre-litigation-services": "v3",
     "personal-injury-demand-preparation": "v2",
   };
 
@@ -1951,7 +1951,7 @@ test("Scroll-intent input detectors distinguish genuine keyboard/scrollbar scrol
   }
 });
 
-test("SEO r3 commercial pages emit offline v2 page_viewed, isolated offer dwell, intentional scroll depth, summary, and PostHog-only pricing/sample/walkthrough clicks without preview live ingest", () => {
+test("SEO r3/v3 commercial pages emit offline versioned page_viewed, isolated offer dwell, intentional scroll depth, summary, and PostHog-only pricing/sample/walkthrough clicks without preview live ingest", () => {
   const store = new Map();
   const fbqCalls = [];
   const prevWindow = globalThis.window;
@@ -1984,27 +1984,34 @@ test("SEO r3 commercial pages emit offline v2 page_viewed, isolated offer dwell,
       true,
       "site_pricing_clicked must be PostHog-only",
     );
+    assert.equal(
+      isPostHogOnlyEvent("site_audit_scenario_selected"),
+      true,
+      "site_audit_scenario_selected must be PostHog-only",
+    );
 
     const routesToCheck = [
       {
         route: "managed-pre-litigation-services",
         path: "/managed-pre-litigation-services",
+        expectedPageVersion: "v3",
         expectedSections: [
           "managed-hero",
-          "managed-firm-boundaries",
-          "managed-deliverables",
           "managed-simulated-example",
+          "managed-deliverables",
+          "managed-firm-boundaries",
           "managed-options-comparison",
           "managed-how-to-start",
         ],
         offerSectionId: "managed-how-to-start",
         pricingCta: "managed_prelit_pricing",
-        sampleCta: "managed_prelit_inspect_sample",
+        sampleCta: "managed_prelit_dark_sample",
         walkthroughCta: "managed_prelit_walkthrough",
       },
       {
         route: "personal-injury-demand-preparation",
         path: "/personal-injury-demand-preparation",
+        expectedPageVersion: "v2",
         expectedSections: [
           "demand-prep-hero",
           "demand-prep-deliverables",
@@ -2023,7 +2030,7 @@ test("SEO r3 commercial pages emit offline v2 page_viewed, isolated offer dwell,
     for (const item of routesToCheck) {
       const meta = getCommercialRouteMetadata(item.route);
       assert.ok(meta);
-      assert.equal(meta.pageVersion, "v2");
+      assert.equal(meta.pageVersion, item.expectedPageVersion);
       const sectionIds = meta.sections.map((s) => s.id);
       assert.deepEqual(sectionIds, item.expectedSections);
       mockWindow.location.pathname = item.path;
@@ -2148,7 +2155,7 @@ test("SEO r3 commercial pages emit offline v2 page_viewed, isolated offer dwell,
       );
       assert.equal(pricingEvts[0].route, item.route);
       assert.equal(pricingEvts[0].site_view_id, viewId);
-      assert.equal(pricingEvts[0].page_version, "v2");
+      assert.equal(pricingEvts[0].page_version, item.expectedPageVersion);
       assert.equal(pricingEvts[0].utm_source, "google");
       assert.equal(pricingEvts[0].r, "qa_r3_check");
 
@@ -2176,7 +2183,7 @@ test("SEO r3 commercial pages emit offline v2 page_viewed, isolated offer dwell,
         1,
       );
       for (const e of evts) {
-        assert.equal(e.page_version, "v2");
+        assert.equal(e.page_version, item.expectedPageVersion);
         for (const k of Object.keys(e)) {
           assert.equal(k.startsWith("guide_"), false);
         }

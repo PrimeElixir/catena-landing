@@ -181,36 +181,36 @@ export const COMMERCIAL_ROUTES: Readonly<
   "managed-pre-litigation-services": {
     route: "managed-pre-litigation-services",
     canonicalPath: "/managed-pre-litigation-services",
-    pageVersion: "v2",
+    pageVersion: "v3",
     surface: "commercial",
     trackEngagement: true,
     trackScrollDepth: true,
     notes:
-      "Helps a plaintiff PI manager evaluate Catena's managed pre-litigation operations: opening, ownership split, 7-10 day deliverables, Simulated Matter #2048 exception, operating model comparison, and isolated five-matter founding offer (managed-how-to-start).",
+      "v3 managed pre-litigation commercial page: hero with Matter #2048 reconciliation card, dark interactive 3-scenario evidence showcase (#2048/#2104/#1894), Day 7-10 deliverables and 5-row baseline inventory, consolidated responsibilities split, qualified 5-row comparison matrix, and isolated five-matter founding offer (managed-how-to-start) with reversed closing CTA hierarchy.",
     sections: [
       {
         id: "managed-hero",
-        label: "Managed pre-litigation opening and operating summary",
-      },
-      {
-        id: "managed-firm-boundaries",
-        label: "Who does what: Catena vs. your firm",
-      },
-      {
-        id: "managed-deliverables",
-        label: "What the team receives: 7-10 day inventory, CMS fit, and draft packet",
+        label: "Managed pre-litigation hero and Matter #2048 reconciliation card",
       },
       {
         id: "managed-simulated-example",
-        label: "See the work: Simulated Matter #2048 therapy exception",
+        label: "Interactive evidence: simulated #2048, #2104, and #1894 audit log",
+      },
+      {
+        id: "managed-deliverables",
+        label: "Your first inventory in 7-10 days and 5-row baseline table",
+      },
+      {
+        id: "managed-firm-boundaries",
+        label: "Where Catena works and where we stop",
       },
       {
         id: "managed-options-comparison",
-        label: "Which approach fits: retrieval, drafting, or managed follow-through",
+        label: "Service comparison matrix: retrieval, drafting, or Catena",
       },
       {
         id: "managed-how-to-start",
-        label: "How to start: isolated five-matter founding offer and prerequisites",
+        label: "How to start: isolated five-matter founding offer and closing CTAs",
       },
     ],
   },

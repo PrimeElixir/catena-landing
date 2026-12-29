@@ -1352,9 +1352,15 @@ test("Pre-Litigation Guides (/guides) and Guide 1 r7 preview meet editorial, num
   );
 });
 
-test("SEO r2 commercial search pages meet revised order, five-matter offer, Matter #2048 accuracy, hygiene, and discoverability checks", () => {
+test("SEO r2/v3 commercial search pages meet revised order, five-matter offer, Matter #2048 arithmetic, hygiene, and discoverability checks", () => {
   const managedSrc = readRepoFile(
     "src/app/managed-pre-litigation-services/page.tsx",
+  );
+  const managedAuditSrc = readRepoFile(
+    "src/components/ManagedAuditShowcase.tsx",
+  );
+  const managedCssSrc = readRepoFile(
+    "src/app/managed-pre-litigation-services/managed.css",
   );
   const demandSrc = readRepoFile(
     "src/app/personal-injury-demand-preparation/page.tsx",
@@ -1363,6 +1369,8 @@ test("SEO r2 commercial search pages meet revised order, five-matter offer, Matt
 
   for (const [label, src] of [
     ["managed-pre-litigation-services", managedSrc],
+    ["ManagedAuditShowcase", managedAuditSrc],
+    ["managed.css", managedCssSrc],
     ["personal-injury-demand-preparation", demandSrc],
   ]) {
     assert.equal(src.includes("\u2014"), false, `${label} contains em-dash`);
@@ -1374,6 +1382,17 @@ test("SEO r2 commercial search pages meet revised order, five-matter offer, Matt
       `${label} contains auto-reject overclaim`,
     );
     assert.equal(/07\/29|July 29/i.test(src), false, `${label} contains superseded date`);
+    assert.equal(
+      /transition:\s*all/i.test(src),
+      false,
+      `${label} uses transition: all`,
+    );
+  }
+
+  for (const [label, src] of [
+    ["managed-pre-litigation-services", managedSrc],
+    ["personal-injury-demand-preparation", demandSrc],
+  ]) {
     assert.equal(
       /href="[^"]*\.pdf"/i.test(src),
       false,
@@ -1391,26 +1410,19 @@ test("SEO r2 commercial search pages meet revised order, five-matter offer, Matt
     assert.equal(
       (src.match(/href="\/conversation\?intent=walkthrough"/g) || []).length,
       1,
-      `${label} must include exactly one optional walkthrough CTA`,
-    );
-    assert.ok(
-      src.includes("Book or request a 15-minute walkthrough"),
-      `${label} must label the walkthrough CTA accurately for scheduling or email request`,
+      `${label} must include exactly one walkthrough CTA`,
     );
     assert.ok(
       src.includes("Catena handles") && src.includes("Your firm exclusively"),
       `${label} must preserve canonical ownership grammar`,
     );
-    // SEO r2: single compact five-matter founding offer + base + scope caveat + one standalone /founding-firms#pricing link + no fee schedules or file-upload invitation
+    // Single compact five-matter founding offer + base + scope caveat + one standalone /founding-firms#pricing link + no fee schedules or file-upload invitation
     const normalized = src.replace(/\s+/g, " ");
     assert.ok(
-      normalized.includes(
-        "Start with five eligible pre-suit bodily injury matters.",
-      ) &&
-        normalized.includes("base for five.") &&
+      normalized.includes("base for five") &&
         normalized.includes("Scope limits and additional costs apply.") &&
         normalized.includes("do not send or upload live client files."),
-      `${label} must display the single compact five-matter founding base offer, scope caveat, and no-file warning`,
+      `${label} must display the compact five-matter founding base offer, scope caveat, and no-file warning`,
     );
     assert.equal(
       (src.match(/COMMERCIAL\.fixedBaseFeeFormatted/g) || []).length,
@@ -1448,45 +1460,97 @@ test("SEO r2 commercial search pages meet revised order, five-matter offer, Matt
     "demand prep page must use demand_prep_pricing on /founding-firms#pricing",
   );
 
-  // Managed page r2 section order and removal of 3-file exercise, generic provider interview, and unexplained reorder-rate lead
+  // Managed page v3 section order and consolidated design direction checks
   const managedSectionOrder = Array.from(
     managedSrc.matchAll(/data-site-section="([^"]+)"/g),
     (m) => m[1],
   );
   assert.deepEqual(managedSectionOrder, [
     "managed-hero",
-    "managed-firm-boundaries",
-    "managed-deliverables",
     "managed-simulated-example",
+    "managed-deliverables",
+    "managed-firm-boundaries",
     "managed-options-comparison",
     "managed-how-to-start",
   ]);
-  assert.equal(
-    managedSrc.includes("last three files that missed a demand date"),
-    false,
-    "managed page r2 must remove the three-file exercise from the sales page",
+  assert.ok(
+    managedSrc.includes("For plaintiff personal injury firms") &&
+      managedSrc.includes("Managed pre-litigation for stalled files") &&
+      managedSrc.includes(
+        "Your firm keeps every client call and every legal decision.",
+      ),
+    "managed page v3 must use agreed final hero copy",
+  );
+  // Hero primary button is an internal section jump (#managed-proof) and must not fire brief_inspection_clicked
+  assert.ok(
+    managedSrc.includes('<a href="#managed-proof" className="btn-primary">') &&
+      managedSrc.includes("Inspect Simulated Matter #2048") &&
+      managedSrc.includes('href="#managed-deliverables"') &&
+      managedSrc.includes('href="#managed-options-comparison"') &&
+      managedSrc.includes('href="#managed-how-to-start"'),
+    "managed page v3 hero must distinguish internal jumps from sample binder inspection",
+  );
+  // Interactive evidence: 3 required scenarios & exact Matter #2048 arithmetic ($1,180 EMS + $4,200 + $1,840 + $2,420 = $9,640; +$3,420 ED = $13,060)
+  assert.ok(
+    managedAuditSrc.includes("Billing reconciliation · #2048") &&
+      managedAuditSrc.includes("Treatment continuity · #2104") &&
+      managedAuditSrc.includes("Provider fee approval · #1894"),
+    "ManagedAuditShowcase must provide #2048, #2104, and #1894 scenarios",
+  );
+  assert.ok(
+    managedAuditSrc.includes("Redwood Valley EMS") &&
+      managedAuditSrc.includes("$1,180.00") &&
+      managedAuditSrc.includes("$4,200.00") &&
+      managedAuditSrc.includes("$1,840.00") &&
+      managedAuditSrc.includes("$2,420.00") &&
+      managedAuditSrc.includes("$9,640.00") &&
+      managedAuditSrc.includes("$3,420.00") &&
+      managedAuditSrc.includes("$13,060.00") &&
+      managedAuditSrc.includes("August 10 interim position") &&
+      managedAuditSrc.includes("August 28 final handoff"),
+    "ManagedAuditShowcase must reconcile all 5 Matter #2048 providers including $1,180 EMS and distinguish Aug 10 vs Aug 28",
+  );
+  assert.ok(
+    managedAuditSrc.includes('trackSiteEvent("site_audit_scenario_selected"'),
+    "ManagedAuditShowcase must emit PostHog-only site_audit_scenario_selected on scenario switch",
+  );
+  assert.ok(
+    managedSrc.includes("Your first inventory in 7–10 days") &&
+      managedSrc.includes("Baseline inventory") &&
+      managedSrc.includes("Ongoing operational follow-through") &&
+      managedSrc.includes("Attorney review package") &&
+      managedSrc.includes("applies exclusively to the baseline"),
+    "managed page v3 Band 3 must include exact heading, 3 columns, and Day 7-10 boundary",
+  );
+  assert.ok(
+    managedSrc.includes("Catena does not call") &&
+      managedSrc.includes("Where Catena works, and where we stop"),
+    "managed page v3 Band 4 must consolidate boundaries cleanly",
+  );
+  assert.ok(
+    managedSrc.includes("Records retrieval alone") &&
+      managedSrc.includes("Drafting from a complete file") &&
+      managedSrc.includes("Managed pre-litigation (Catena)"),
+    "managed page v3 Band 5 must present the qualified 3-model comparison matrix",
+  );
+  // Band 6 reversed closing CTA hierarchy: walkthrough primary button BEFORE secondary sample link
+  assert.ok(
+    managedSrc.includes("Book a 15-minute walkthrough") &&
+      managedSrc.indexOf("Book a 15-minute walkthrough") <
+        managedSrc.indexOf("Inspect the simulated demand package"),
+    "managed page v3 closing CTAs must place Book a 15-minute walkthrough primary before secondary sample link",
   );
   assert.equal(
-    managedSrc.includes("Ask any provider to walk through one incomplete file"),
+    /Why Notes|Compare Flow|Desktop.*Mobile|H1 switcher/i.test(managedSrc),
     false,
-    "managed page r2 must remove the generic provider interview from the sales page",
+    "managed page v3 must exclude all sketch annotations and review chrome",
   );
-  assert.equal(
-    managedSrc.includes("loiReadinessSummary"),
-    false,
-    "managed page r2 must replace the unexplained reorder-rate lead with the five-matter offer",
-  );
-  assert.ok(managedSrc.includes("Catena never calls clients"));
-  assert.ok(managedSrc.includes("Only the baseline inventory has"));
-  assert.ok(managedSrc.includes("11 of 12 billed visits supported"));
-  assert.ok(managedSrc.includes("#BV-07"));
-  assert.ok(managedSrc.includes("$220.00"));
-  assert.ok(managedSrc.includes("$2,420.00"));
-  assert.ok(managedSrc.includes("One-time records retrieval vendor"));
-  assert.ok(managedSrc.includes("Drafting from a complete file"));
-  assert.ok(managedSrc.includes("Managed pre-litigation operator (Catena)"));
 
-  // Demand prep page-specific requirements (Matter #2048 Briarwood PT, isolated offer section & no standalone promise)
+  // Demand prep page-specific requirements (unchanged r2/r3)
+  assert.ok(
+    demandSrc.includes("Book or request a 15-minute walkthrough"),
+    "demand prep page must keep its approved walkthrough label unchanged",
+  );
   const demandSectionOrder = Array.from(
     demandSrc.matchAll(/data-site-section="([^"]+)"/g),
     (m) => m[1],
