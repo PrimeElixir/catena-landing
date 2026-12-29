@@ -17,57 +17,49 @@ interface AuditRow {
 interface AuditScenario {
   readonly id: "billing-2048" | "continuity-2104" | "fee-1894";
   readonly tabTitle: string;
+  readonly tabShort: string;
   readonly tabSub: string;
   readonly matterHeading: string;
   readonly matterMeta: string;
   readonly statusPill: string;
   readonly statusTone: OutcomeTone;
   readonly summary: string;
-  readonly timelineBridge?: {
-    readonly interimLabel: string;
-    readonly interimDetail: string;
-    readonly finalLabel: string;
-    readonly finalDetail: string;
-  };
   readonly rows: readonly AuditRow[];
-  readonly footerSummary: string;
+  readonly reconciliationLead?: string;
+  readonly reconciliationBody?: string;
+  readonly reconciliationMath?: string;
+  readonly footerSummary?: string;
 }
 
 const AUDIT_SCENARIOS: readonly AuditScenario[] = [
   {
     id: "billing-2048",
     tabTitle: "Billing reconciliation · #2048",
+    tabShort: "Billing · #2048",
     tabSub: "Financial accuracy & verification",
-    matterHeading: "Sample Matter #2048 · MVA Bodily Injury",
-    matterMeta: "Simulated sample · Attorney: Kate Mercer · Paralegal: Maya Torres",
-    statusPill: "Aug 10 interim: $9,640.00 verified · $220.00 held out",
+    matterHeading: "Sample Matter #2048 · August 10 snapshot",
+    matterMeta:
+      "Simulated sample · MVA Bodily Injury · Attorney: Kate Mercer · Paralegal: Maya Torres",
+    statusPill: "Aug 10: $9,640 verified · $220 held out · $75 excluded",
     statusTone: "held",
     summary:
-      "Every billed line is checked against signed clinical records before entering specials. Non-clinical fees are stripped first, bare summaries are rejected, and unsupported visits stay out while Catena pursues missing records.",
-    timelineBridge: {
-      interimLabel: "August 10 interim position",
-      interimDetail:
-        "$9,935.00 raw less $75.00 admin fee = $9,860.00 clinical, less $220.00 held-out PT visit = $9,640.00 verified across 4 providers (Lindenwood ED pending at $0.00).",
-      finalLabel: "August 28 final handoff",
-      finalDetail:
-        "Lindenwood Regional ED cleared August 27 (+$3,420.00, Ex. E-B1), raising verified specials from $9,640.00 to $13,060.00. The $220.00 PT gap closed August 20 under the Firm Policy Card.",
-    },
+      "Every billed line is checked against signed clinical notes before entering specials. Non-clinical fees stay excluded separately, bare summaries are rejected, and unsupported visits stay out.",
     rows: [
       {
         provider: "Redwood Valley EMS",
         initial: "04/09 scene run sheet & itemized EMS bill (A0429, A0425)",
         action:
           "Verified emergency transport chart and itemized ground ambulance charges against date of loss",
-        outcome: "Verified · $1,180.00",
+        outcome: "Verified · $1,180",
         citation: "Ex. A-R1 / A-B1",
         tone: "verified",
       },
       {
         provider: "Alder Creek Orthopedics",
-        initial: "One-line Balance Summary #BS-401 ($4,200.00, 08/02)",
+        initial: "One-line Balance Summary #BS-401 ($4,200, 08/02)",
         action:
           "Rejected 08/04; secured 14-line itemized extract 08/06 (CPT 99204, 99214, 64493, +64494, J3301 x 4, L0625)",
-        outcome: "Verified · $4,200.00",
+        outcome: "Verified · $4,200",
         citation: "Ex. B-B1",
         tone: "verified",
       },
@@ -76,16 +68,16 @@ const AUDIT_SCENARIOS: readonly AuditScenario[] = [
         initial: "05/03 Lumbar MRI (CPT 72148 TC+26) ordered 04/12",
         action:
           "Matched technical and radiologist billing lines against Alder Creek orthopedic referral",
-        outcome: "Verified · $1,840.00",
+        outcome: "Verified · $1,840",
         citation: "Ex. C-R1 / C-B1",
         tone: "verified",
       },
       {
         provider: "Briarwood Physical Therapy",
-        initial: "$2,715.00 raw ledger ($75.00 06/18 ADMIN-NS + 12 visits)",
+        initial: "$2,715 raw ledger ($75 06/18 ADMIN-NS + 12 visits)",
         action:
-          "Excluded $75.00 admin fee ($2,640.00 clinical); matched 11 signed SOAP notes; held out 07/19 #BV-07 ($220.00) pending signed note",
-        outcome: "$2,420.00 verified · $220.00 held out",
+          "Excluded $75 missed-visit fee separately ($2,640 clinical); matched 11 signed SOAP notes; held out 07/19 #BV-07 ($220) after follow-ups produced no signed note",
+        outcome: "$2,420 verified · $220 held out · $75 excluded",
         citation: "Ex. D-S1 to S11",
         tone: "held",
       },
@@ -94,20 +86,25 @@ const AUDIT_SCENARIOS: readonly AuditScenario[] = [
         initial: "04/09 emergency chart & UB-04 facility bill outstanding",
         action:
           "Re-authorized 05/20, supervisor escalation 07/21, HIM Director escalation 08/25; cleared 08/27 distinct from EMS",
-        outcome: "$0.00 Aug 10 ($3,420.00 Aug 28)",
+        outcome: "$0 Aug 10 ($3,420 Aug 28)",
         citation: "Ex. E-R1 to R5 / E-B1",
         tone: "action",
       },
     ],
-    footerSummary:
-      "Aug 10 verified reconciliation: $1,180.00 + $4,200.00 + $1,840.00 + $2,420.00 = $9,640.00 · Aug 28 final (+$3,420.00 ED): $13,060.00 · Simulated sample data.",
+    reconciliationMath:
+      "August 10 verified subtotal: $1,180 + $4,200 + $1,840 + $2,420 = $9,640 ($75 missed-visit fee excluded separately; $220 therapy charge held out).",
+    reconciliationLead: "August 10 \u2192 August 28",
+    reconciliationBody:
+      "Verified medical specials increased from $9,640 to $13,060 when the $3,420 hospital bill cleared. After three follow-ups produced no signed note, Catena closed the request on August 20 under firm policy. The $220 therapy charge stayed out of both drafts.",
   },
   {
     id: "continuity-2104",
     tabTitle: "Treatment continuity · #2104",
+    tabShort: "Continuity · #2104",
     tabSub: "Management through staff turnover",
     matterHeading: "Sample Matter #2104 · Uninsured Motorist ($100k UM)",
-    matterMeta: "Simulated sample · Attorney: Kate Mercer · Paralegal: Maya Torres",
+    matterMeta:
+      "Simulated sample · Attorney: Kate Mercer · Paralegal: Maya Torres",
     statusPill: "Continuity preserved · Day 1 handover ready",
     statusTone: "verified",
     summary:
@@ -118,7 +115,7 @@ const AUDIT_SCENARIOS: readonly AuditScenario[] = [
         initial: "Discharge sheet only; no itemized bill or imaging order",
         action:
           "Retrieved full clinic chart and CMS-1500 bill; linked referral to downstream imaging",
-        outcome: "Verified · $895.00",
+        outcome: "Verified · $895",
         citation: "Clinic Note p. 2",
         tone: "verified",
       },
@@ -148,6 +145,7 @@ const AUDIT_SCENARIOS: readonly AuditScenario[] = [
   {
     id: "fee-1894",
     tabTitle: "Provider fee approval · #1894",
+    tabShort: "Fee approval · #1894",
     tabSub: "Cost controls & firm authority",
     matterHeading: "Sample Matter #1894 · Cinderbrook Neurology Group",
     matterMeta: "Simulated sample · Routed to Maya Torres, Paralegal",
@@ -159,10 +157,10 @@ const AUDIT_SCENARIOS: readonly AuditScenario[] = [
       {
         provider: "Cinderbrook Neurology Group",
         initial:
-          "Invoice #CN-8821 requests $380.00 prepayment for full 2019-present historical chart (~310 pages)",
+          "Invoice #CN-8821 requests $380 prepayment for full 2019-present historical chart (~310 pages)",
         action:
-          "Confirmed accident-date-forward subset is available for $65.00 (~48 pages, statutory copy rate) before releasing payment",
-        outcome: "$315.00 cost variance surfaced",
+          "Confirmed accident-date-forward subset is available for $65 (~48 pages, statutory copy rate) before releasing payment",
+        outcome: "$315 cost variance surfaced",
         citation: "Invoice #CN-8821 p. 1",
         tone: "held",
       },
@@ -177,9 +175,9 @@ const AUDIT_SCENARIOS: readonly AuditScenario[] = [
       },
       {
         provider: "Firm Policy Card Gate",
-        initial: "$380.00 prepayment exceeds firm authorization threshold",
+        initial: "$380 prepayment exceeds firm authorization threshold",
         action:
-          "Held submission and delivered a two-option approval ($65.00 subset vs. $380.00 full chart) with fee notice excerpt to Maya Torres",
+          "Held submission and delivered a two-option approval ($65 subset vs. $380 full chart) with fee notice excerpt to Maya Torres",
         outcome: "Firm decides before spend",
         citation: "Request sends on approval",
         tone: "action",
@@ -270,27 +268,8 @@ export function ManagedAuditShowcase() {
 
         <p className="mp3-audit-summary">{active.summary}</p>
 
-        {active.timelineBridge ? (
-          <div
-            className="mp3-date-bridge"
-            aria-label="August 10 interim position versus August 28 final handoff"
-          >
-            <div className="mp3-date-bridge-col is-interim">
-              <span className="mp3-date-bridge-kicker">
-                {active.timelineBridge.interimLabel}
-              </span>
-              <p>{active.timelineBridge.interimDetail}</p>
-            </div>
-            <div className="mp3-date-bridge-col is-final">
-              <span className="mp3-date-bridge-kicker">
-                {active.timelineBridge.finalLabel}
-              </span>
-              <p>{active.timelineBridge.finalDetail}</p>
-            </div>
-          </div>
-        ) : null}
-
-        <div className="mp3-table-wrap is-dark">
+        {/* Desktop full table */}
+        <div className="mp3-table-wrap is-dark mp3-desktop-only">
           <table className="mp3-data-table mp3-audit-table">
             <thead>
               <tr>
@@ -303,12 +282,12 @@ export function ManagedAuditShowcase() {
             <tbody>
               {active.rows.map((row) => (
                 <tr key={row.provider}>
-                  <td data-label="Provider / file item" className="mp3-cell-strong">
+                  <td className="mp3-cell-strong">
                     <strong>{row.provider}</strong>
                   </td>
-                  <td data-label="What arrived or came up">{row.initial}</td>
-                  <td data-label="Catena operational action">{row.action}</td>
-                  <td data-label="Verified outcome" className="mp3-cell-outcome">
+                  <td>{row.initial}</td>
+                  <td>{row.action}</td>
+                  <td className="mp3-cell-outcome">
                     <span className={`mp3-outcome-tag is-${row.tone}`}>
                       {row.outcome}
                     </span>
@@ -320,7 +299,49 @@ export function ManagedAuditShowcase() {
           </table>
         </div>
 
-        <p className="mp3-audit-footnote">{active.footerSummary}</p>
+        {/* Phone compact summary-first rows with expandable details */}
+        <div className="mp3-mobile-audit-list mp3-mobile-only">
+          {active.rows.map((row) => (
+            <div key={row.provider} className="mp3-mobile-audit-card">
+              <div className="mp3-mobile-audit-top">
+                <strong>{row.provider}</strong>
+                <span className={`mp3-outcome-tag is-${row.tone}`}>
+                  {row.outcome}
+                </span>
+              </div>
+              <div className="mp3-mobile-audit-sub">
+                <span className="mp3-citation">{row.citation}</span>
+                <details className="mp3-mobile-details is-dark">
+                  <summary>Audit trail</summary>
+                  <div className="mp3-mobile-details-body">
+                    <p>
+                      <span className="mp3-mobile-detail-label">Arrived: </span>
+                      {row.initial}
+                    </p>
+                    <p>
+                      <span className="mp3-mobile-detail-label">Action: </span>
+                      {row.action}
+                    </p>
+                  </div>
+                </details>
+              </div>
+            </div>
+          ))}
+        </div>
+
+        {active.reconciliationLead && active.reconciliationBody ? (
+          <div className="mp3-reconcile-box">
+            {active.reconciliationMath ? (
+              <p className="mp3-reconcile-math">{active.reconciliationMath}</p>
+            ) : null}
+            <p className="mp3-reconcile-note">
+              <strong>{active.reconciliationLead}</strong> ·{" "}
+              {active.reconciliationBody}
+            </p>
+          </div>
+        ) : active.footerSummary ? (
+          <p className="mp3-audit-footnote">{active.footerSummary}</p>
+        ) : null}
       </div>
     </div>
   );

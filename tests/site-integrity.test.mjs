@@ -1499,16 +1499,25 @@ test("SEO r2/v3 commercial search pages meet revised order, five-matter offer, M
   );
   assert.ok(
     managedAuditSrc.includes("Redwood Valley EMS") &&
-      managedAuditSrc.includes("$1,180.00") &&
-      managedAuditSrc.includes("$4,200.00") &&
-      managedAuditSrc.includes("$1,840.00") &&
-      managedAuditSrc.includes("$2,420.00") &&
-      managedAuditSrc.includes("$9,640.00") &&
-      managedAuditSrc.includes("$3,420.00") &&
-      managedAuditSrc.includes("$13,060.00") &&
-      managedAuditSrc.includes("August 10 interim position") &&
-      managedAuditSrc.includes("August 28 final handoff"),
-    "ManagedAuditShowcase must reconcile all 5 Matter #2048 providers including $1,180 EMS and distinguish Aug 10 vs Aug 28",
+      managedAuditSrc.includes("$1,180") &&
+      managedAuditSrc.includes("$4,200") &&
+      managedAuditSrc.includes("$1,840") &&
+      managedAuditSrc.includes("$2,420") &&
+      managedAuditSrc.includes("$9,640") &&
+      managedAuditSrc.includes("$3,420") &&
+      managedAuditSrc.includes("$13,060") &&
+      managedAuditSrc.includes("$75") &&
+      managedAuditSrc.includes("$220") &&
+      managedAuditSrc.includes("August 10 \\u2192 August 28") &&
+      managedAuditSrc.includes(
+        "Verified medical specials increased from $9,640 to $13,060 when the $3,420 hospital bill cleared. After three follow-ups produced no signed note, Catena closed the request on August 20 under firm policy. The $220 therapy charge stayed out of both drafts.",
+      ),
+    "ManagedAuditShowcase must reconcile all 5 Matter #2048 providers including $1,180 EMS and use Priya's single August 10 -> August 28 reconciliation without repeated date bridge paragraphs",
+  );
+  assert.equal(
+    managedAuditSrc.includes("mp3-date-bridge"),
+    false,
+    "ManagedAuditShowcase must remove the repeated two-column date paragraphs",
   );
   assert.ok(
     managedAuditSrc.includes('trackSiteEvent("site_audit_scenario_selected"'),
@@ -1519,19 +1528,51 @@ test("SEO r2/v3 commercial search pages meet revised order, five-matter offer, M
       managedSrc.includes("Baseline inventory") &&
       managedSrc.includes("Ongoing operational follow-through") &&
       managedSrc.includes("Attorney review package") &&
-      managedSrc.includes("applies exclusively to the baseline"),
-    "managed page v3 Band 3 must include exact heading, 3 columns, and Day 7-10 boundary",
+      managedSrc
+        .replace(/\s+/g, " ")
+        .includes(
+          "We deliver the baseline inventory 7–10 days after each matter is admitted. Timing for a draft depends on treatment, provider responses and your attorney&apos;s instructions.",
+        ),
+    "managed page r5 Band 3 must include exact heading, 3 columns, and single timing qualification",
+  );
+  assert.equal(
+    managedSrc.includes("applies exclusively to the baseline"),
+    false,
+    "managed page r5 Band 3 must remove the duplicate inventory footer timing warning",
   );
   assert.ok(
     managedSrc.includes("Catena does not call") &&
       managedSrc.includes("Where Catena works, and where we stop"),
-    "managed page v3 Band 4 must consolidate boundaries cleanly",
+    "managed page r5 Band 4 must preserve consolidated boundaries",
+  );
+  // Band 5: Hiring comparison above shortened 4-row comparison table inside managed-options-comparison
+  const band5Start = managedSrc.indexOf('id="managed-options-comparison"');
+  const hiringHeadingPos = managedSrc.indexOf(
+    "Hire another paralegal, or hand off the work?",
+  );
+  const hiringLinkPos = managedSrc.indexOf('href="/hiring"');
+  const compareTablePos = managedSrc.indexOf("mp3-compare-table");
+  assert.ok(
+    band5Start > 0 &&
+      hiringHeadingPos > band5Start &&
+      hiringLinkPos > hiringHeadingPos &&
+      compareTablePos > hiringLinkPos,
+    "managed page r5 must place hiring comparison and /hiring link inside managed-options-comparison immediately above the comparison table",
   );
   assert.ok(
-    managedSrc.includes("Records retrieval alone") &&
-      managedSrc.includes("Drafting from a complete file") &&
-      managedSrc.includes("Managed pre-litigation (Catena)"),
-    "managed page v3 Band 5 must present the qualified 3-model comparison matrix",
+    managedSrc.includes("Already recruiting?") &&
+      managedSrc.includes("Keep five files moving while you hire.") &&
+      managedSrc.includes("Scope varies by provider and contract.") &&
+      managedSrc.includes("Missing charts and itemized bills") &&
+      managedSrc.includes("Billed visits vs. signed notes") &&
+      managedSrc.includes("Baseline gap inventory") &&
+      managedSrc.includes("Cited draft or packet"),
+    "managed page r5 Band 5 must include exact hiring callout, single qualifier, and shortened 4-row comparison table",
+  );
+  assert.equal(
+    managedSrc.includes("Client calls & legal decisions"),
+    false,
+    "managed page r5 must remove the redundant Client calls & legal decisions row from the comparison table",
   );
   // Band 6 reversed closing CTA hierarchy: walkthrough primary button BEFORE secondary sample link
   assert.ok(

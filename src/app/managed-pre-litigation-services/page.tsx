@@ -25,7 +25,7 @@ const breadcrumbJsonLd = buildBreadcrumbJsonLd([
 const DELIVERABLE_STAGES = [
   {
     label: "Step 1",
-    timing: "7–10 days after admission",
+    timing: "Days 7–10 after admission",
     title: "Baseline inventory",
     body: "Audits every known provider across admitted files and returns one clear inventory: what is on hand, what is missing, who owns each open item, and the next action.",
     isFinal: false,
@@ -95,47 +95,28 @@ const BASELINE_INVENTORY_ROWS = [
 
 const COMPARISON_ROWS = [
   {
-    task: "Missing charts & itemized bills",
-    retrieval:
-      "Typically handles initial document retrieval; bare summaries or follow-up on deficient returns often return to firm staff.",
-    drafting:
-      "Typically begins once the firm gathers complete records and bills; ongoing provider chases stay with your team.",
-    catena:
-      "Ongoing follow-up with clinics, hospitals, and billing departments until itemized bills and charts are verified or escalated.",
+    task: "Missing charts and itemized bills",
+    retrieval: "Initial requests and retrieval",
+    drafting: "Firm supplies complete file",
+    catena: "Follow-up through verification or escalation",
   },
   {
-    task: "CPT lines vs. signed clinical notes",
-    retrieval:
-      "Usually delivers returned PDFs without auditing whether each billed visit matches a signed clinical note.",
-    drafting:
-      "Often relies on records already supplied; missing-note verification and clinic re-requests typically stay internal.",
-    catena:
-      "Checks billed lines against signed notes, excludes non-clinical fees, and holds unsupported visits out for counsel.",
+    task: "Billed visits vs. signed notes",
+    retrieval: "Usually outside scope",
+    drafting: "Typically checked by firm",
+    catena: "Line-by-line checks, unsupported charges held out",
   },
   {
-    task: "Day 7–10 baseline gap inventory",
-    retrieval:
-      "Typically reports individual request status in a portal rather than a matter-wide gap inventory with owners.",
-    drafting:
-      "Not applicable until records and bills are already assembled and sent for drafting.",
-    catena:
-      "Delivers a baseline inventory 7–10 days after admission listing what is on hand, missing items, owners, and next steps.",
+    task: "Baseline gap inventory",
+    retrieval: "Request status",
+    drafting: "Complete file required",
+    catena: "Days 7–10 after admission, with owners and next steps",
   },
   {
-    task: "Cited draft demand / packet",
-    retrieval:
-      "Not typically included; chronology, specials reconciliation, and drafting remain with staff or another tool.",
-    drafting:
-      "Produces a first draft once the firm delivers a complete file.",
-    catena:
-      "Prepares a firm-formatted cited draft demand package with gaps list, or a clean reconciled packet for your own drafting tool.",
-  },
-  {
-    task: "Client calls & legal decisions",
-    retrieval: "Stay with your firm.",
-    drafting: "Stay with your firm.",
-    catena:
-      "Stay with your firm exclusively. Catena does not call clients and never sets valuation, edits, or sends demands.",
+    task: "Cited draft or packet",
+    retrieval: "Usually outside scope",
+    drafting: "Draft from supplied file",
+    catena: "Cited draft for counsel or reconciled packet",
   },
 ] as const;
 
@@ -206,7 +187,7 @@ export default function ManagedPreLitigationServicesPage() {
                 <h2 className="mp3-recon-title">
                   Simulated Matter #2048 · Briarwood PT
                 </h2>
-                <span className="mp3-recon-badge">Aug 10 interim</span>
+                <span className="mp3-recon-badge">Aug 10 snapshot</span>
               </div>
 
               <div className="mp3-recon-rows">
@@ -216,7 +197,7 @@ export default function ManagedPreLitigationServicesPage() {
                     <span>Signed daily SOAP notes (Ex. D-S1 to S11)</span>
                   </div>
                   <div className="mp3-recon-row-val">
-                    <strong>$2,420.00</strong>
+                    <strong>$2,420</strong>
                     <small>Verified in specials</small>
                   </div>
                 </div>
@@ -227,8 +208,8 @@ export default function ManagedPreLitigationServicesPage() {
                     <span>07/19 visit (#BV-07) · missing signed note</span>
                   </div>
                   <div className="mp3-recon-row-val">
-                    <strong>$220.00</strong>
-                    <small>Catena chasing</small>
+                    <strong>$220</strong>
+                    <small>Held out of specials</small>
                   </div>
                 </div>
 
@@ -238,8 +219,8 @@ export default function ManagedPreLitigationServicesPage() {
                     <span>06/18 ADMIN-NS · missed-visit fee</span>
                   </div>
                   <div className="mp3-recon-row-val">
-                    <strong>$75.00</strong>
-                    <small>Excluded first</small>
+                    <strong>$75</strong>
+                    <small>Excluded separately</small>
                   </div>
                 </div>
               </div>
@@ -273,7 +254,10 @@ export default function ManagedPreLitigationServicesPage() {
               <p className="hero-category">
                 Interactive evidence · Simulated matters
               </p>
-              <h2>See how Catena audits returns, preserves continuity, and protects firm authority</h2>
+              <h2>
+                See how Catena audits returns, preserves continuity, and
+                protects firm authority
+              </h2>
               <p>
                 Switch between three simulated matters to see how Catena
                 reconciles billing lines, keeps files moving through staff
@@ -315,8 +299,9 @@ export default function ManagedPreLitigationServicesPage() {
               </p>
               <h2>Your first inventory in 7–10 days</h2>
               <p>
-                {COMMERCIAL.inventoryCommitment.primary}{" "}
-                {COMMERCIAL.inventoryCommitment.boundary}
+                We deliver the baseline inventory 7–10 days after each matter is
+                admitted. Timing for a draft depends on treatment, provider
+                responses and your attorney&apos;s instructions.
               </p>
             </div>
 
@@ -344,7 +329,8 @@ export default function ManagedPreLitigationServicesPage() {
                 <span className="mp3-inventory-tag">Simulated sample data</span>
               </div>
 
-              <div className="mp3-table-wrap">
+              {/* Desktop full 5-row inventory table */}
+              <div className="mp3-table-wrap mp3-desktop-only">
                 <table className="mp3-data-table mp3-inventory-table">
                   <thead>
                     <tr>
@@ -357,29 +343,46 @@ export default function ManagedPreLitigationServicesPage() {
                   <tbody>
                     {BASELINE_INVENTORY_ROWS.map((row) => (
                       <tr key={row.matter}>
-                        <td data-label="Matter">
+                        <td>
                           <strong>{row.matter}</strong>
                         </td>
-                        <td data-label="Outstanding issue">{row.issue}</td>
-                        <td data-label="Responsible party">
+                        <td>{row.issue}</td>
+                        <td>
                           <span
                             className={`mp3-owner-pill${row.ownerIsFirm ? " is-firm" : ""}`}
                           >
                             {row.owner}
                           </span>
                         </td>
-                        <td data-label="Next action">{row.nextAction}</td>
+                        <td>{row.nextAction}</td>
                       </tr>
                     ))}
                   </tbody>
                 </table>
               </div>
 
-              <p className="mp3-inventory-footnote">
-                The 7–10-day commitment applies exclusively to the baseline
-                inventory following matter admission. Later deliverables depend
-                on ongoing treatment, provider returns, and counsel direction.
-              </p>
+              {/* Phone compact summary-first cards for all 5 matters with expandable next action */}
+              <div className="mp3-mobile-inv-list mp3-mobile-only">
+                {BASELINE_INVENTORY_ROWS.map((row) => (
+                  <div key={row.matter} className="mp3-mobile-inv-card">
+                    <div className="mp3-mobile-inv-top">
+                      <strong>{row.matter}</strong>
+                      <span
+                        className={`mp3-owner-pill${row.ownerIsFirm ? " is-firm" : ""}`}
+                      >
+                        {row.owner}
+                      </span>
+                    </div>
+                    <p className="mp3-mobile-inv-issue">{row.issue}</p>
+                    <details className="mp3-mobile-details">
+                      <summary>Next action</summary>
+                      <div className="mp3-mobile-details-body">
+                        <p>{row.nextAction}</p>
+                      </div>
+                    </details>
+                  </div>
+                ))}
+              </div>
             </div>
           </div>
         </section>
@@ -473,71 +476,94 @@ export default function ManagedPreLitigationServicesPage() {
           </div>
         </section>
 
-        {/* Band 5: Service Comparison Matrix */}
+        {/* Band 5: Hiring Comparison + Service Comparison Matrix */}
         <section
           id="managed-options-comparison"
           className="band-paper"
           data-site-section="managed-options-comparison"
         >
           <div className="container">
-            <div className="subpage-band-head">
-              <p className="hero-category">Service comparison</p>
-              <h2>Compare the three operating models</h2>
-              <p>
-                Capabilities vary by vendor and contract. Confirm who owns
-                deficiency follow-up, line-level verification, and open
-                exceptions before choosing how to divide pre-suit work.
+            <div className="mp3-hiring-box">
+              <p className="hero-category">Staffing &amp; service comparison</p>
+              <h2>Hire another paralegal, or hand off the work?</h2>
+              <div className="mp3-hiring-cols">
+                <p className="mp3-hiring-copy">
+                  <strong>Hire</strong> when you need someone in-house to manage
+                  client relationships and shifting priorities. That means an
+                  ongoing payroll commitment and time to recruit and train.
+                </p>
+                <p className="mp3-hiring-copy">
+                  <strong>Choose Catena</strong> when your team has client
+                  relationships covered and wants us to take responsibility for
+                  provider follow-up, records verification and demand
+                  preparation. You pay per matter, starting with five.
+                </p>
+              </div>
+              <div className="mp3-hiring-callout">
+                <strong>Already recruiting?</strong>{" "}
+                <Link href="/hiring" className="mp3-hiring-link">
+                  Keep five files moving while you hire.
+                </Link>
+              </div>
+            </div>
+
+            <div className="mp3-compare-block">
+              <div className="mp3-compare-head">
+                <h3>Compare the three service models</h3>
+                <p className="mp3-compare-qualifier">
+                  Scope varies by provider and contract.
+                </p>
+              </div>
+
+              <div className="mp3-table-wrap">
+                <table className="mp3-data-table mp3-compare-table">
+                  <thead>
+                    <tr>
+                      <th scope="col">Work</th>
+                      <th scope="col">Records retrieval alone</th>
+                      <th scope="col">Drafting from a complete file</th>
+                      <th scope="col" className="is-catena">
+                        Managed pre-litigation (Catena)
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {COMPARISON_ROWS.map((row) => (
+                      <tr key={row.task}>
+                        <td
+                          data-label="Work"
+                          className="mp3-compare-task"
+                        >
+                          {row.task}
+                        </td>
+                        <td data-label="Records retrieval alone">
+                          {row.retrieval}
+                        </td>
+                        <td data-label="Drafting from a complete file">
+                          {row.drafting}
+                        </td>
+                        <td
+                          data-label="Managed pre-litigation (Catena)"
+                          className="is-catena"
+                        >
+                          {row.catena}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+
+              <p className="mp3-compare-note">
+                <span>
+                  Already using a records retrieval vendor or case management
+                  system?
+                </span>
+                <Link href="/coexistence" className="text-link">
+                  See CMS &amp; vendor coexistence
+                </Link>
               </p>
             </div>
-
-            <div className="mp3-table-wrap">
-              <table className="mp3-data-table mp3-compare-table">
-                <thead>
-                  <tr>
-                    <th scope="col">Operational task</th>
-                    <th scope="col">Records retrieval alone</th>
-                    <th scope="col">Drafting from a complete file</th>
-                    <th scope="col" className="is-catena">
-                      Managed pre-litigation (Catena)
-                    </th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {COMPARISON_ROWS.map((row) => (
-                    <tr key={row.task}>
-                      <td
-                        data-label="Operational task"
-                        className="mp3-compare-task"
-                      >
-                        {row.task}
-                      </td>
-                      <td data-label="Records retrieval alone">
-                        {row.retrieval}
-                      </td>
-                      <td data-label="Drafting from a complete file">
-                        {row.drafting}
-                      </td>
-                      <td
-                        data-label="Managed pre-litigation (Catena)"
-                        className="is-catena"
-                      >
-                        {row.catena}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-
-            <p className="mp3-compare-note">
-              <span>
-                Already using a records retrieval vendor or case management
-                system?
-              </span>
-              <Link href="/coexistence" className="text-link">
-                See CMS &amp; vendor coexistence
-              </Link>
-            </p>
           </div>
         </section>
 
