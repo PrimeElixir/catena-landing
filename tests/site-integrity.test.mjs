@@ -1401,25 +1401,40 @@ test("SEO r2 commercial search pages meet revised order, five-matter offer, Matt
       src.includes("Catena handles") && src.includes("Your firm exclusively"),
       `${label} must preserve canonical ownership grammar`,
     );
-    // SEO r2: compact five-matter founding offer + base + scope limits + link to /founding-firms#pricing + no file-upload invitation
+    // SEO r2: single compact five-matter founding offer + base + scope caveat + one standalone /founding-firms#pricing link + no fee schedules or file-upload invitation
     const normalized = src.replace(/\s+/g, " ");
     assert.ok(
       normalized.includes(
         "Start with five eligible pre-suit bodily injury matters.",
       ) &&
-        src.includes("COMMERCIAL.fixedBaseFeeFormatted") &&
-        src.includes("COMMERCIAL.foundingBatchTotalFormatted") &&
-        normalized.includes("base for"),
-      `${label} must display the compact five-matter founding base offer`,
+        normalized.includes("base for five.") &&
+        normalized.includes("Scope limits and additional costs apply.") &&
+        normalized.includes("do not send or upload live client files."),
+      `${label} must display the single compact five-matter founding base offer, scope caveat, and no-file warning`,
+    );
+    assert.equal(
+      (src.match(/COMMERCIAL\.fixedBaseFeeFormatted/g) || []).length,
+      1,
+      `${label} must show the $1,000 per-matter rate once (no repetition)`,
+    );
+    assert.equal(
+      (src.match(/COMMERCIAL\.foundingBatchTotalFormatted/g) || []).length,
+      1,
+      `${label} must show the $5,000 base once (no repetition)`,
+    );
+    assert.equal(
+      (src.match(/href="\/founding-firms#pricing"/g) || []).length,
+      1,
+      `${label} must include exactly one standalone /founding-firms#pricing link`,
     );
     assert.ok(
-      src.includes('href="/founding-firms#pricing"'),
-      `${label} must link to /founding-firms#pricing`,
+      normalized.includes("See scope, fees and terms"),
+      `${label} must label the standalone terms link "See scope, fees and terms"`,
     );
-    assert.ok(
-      normalized.includes("Scope limits and additional costs apply") &&
-        normalized.includes("do not send or upload live client files"),
-      `${label} must disclose scope limits/additional costs and avoid file-upload invitations`,
+    assert.equal(
+      src.includes("extraProviderFee") || src.includes("continuationFee"),
+      false,
+      `${label} must leave fee schedules on the Founding Program page`,
     );
   }
 
@@ -1474,7 +1489,11 @@ test("SEO r2 commercial search pages meet revised order, five-matter offer, Matt
     "demand-prep-attorney-boundary",
   ]);
   assert.ok(demandSrc.includes("part of its managed pre-litigation service"));
-  assert.ok(demandSrc.includes("not offered as standalone letter drafting"));
+  assert.ok(
+    demandSrc
+      .replace(/\s+/g, " ")
+      .includes("included within this managed service, not offered as standalone drafting"),
+  );
   assert.ok(demandSrc.includes("$2,715.00"));
   assert.ok(demandSrc.includes("$75.00"));
   assert.ok(demandSrc.includes("06/18 ADMIN-NS"));

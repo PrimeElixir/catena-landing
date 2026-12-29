@@ -410,86 +410,39 @@ export default function ManagedPreLitigationServicesPage() {
           </div>
         </section>
 
-        {/* Band 6: How to start (Five-Matter Founding Offer + Prerequisites) */}
+        {/* Band 6: How to start (Compact Five-Matter Founding Offer) */}
         <section className="band-paper" data-site-section="managed-how-to-start">
           <div className="container">
             <div className="subpage-band-head">
               <p className="hero-category">
-                How to start · Founding five-matter engagement
+                How to start · Founding cohort
               </p>
-              <h2>Start with five eligible pre-suit matters</h2>
-              <p>
-                Start with five eligible pre-suit bodily injury matters. The
-                founding rate is {COMMERCIAL.fixedBaseFeeFormatted} per matter,
-                a {COMMERCIAL.foundingBatchTotalFormatted} base for all five.{" "}
-                {b.renewalPolicy}
-              </p>
+              <h2>Start with five matters</h2>
             </div>
 
             <div className="subpage-well">
               <div
                 className="subpage-terms-card"
-                aria-label="Founding five-matter offer summary and prerequisites"
+                aria-label="Founding five-matter offer and prerequisites"
               >
-                <div className="subpage-terms-head">
-                  <h3>Founding five-matter base &amp; prerequisites</h3>
-                  <span>
-                    {COMMERCIAL.fixedBaseFeeFormatted}/matter ·{" "}
-                    {COMMERCIAL.foundingBatchTotalFormatted} base ·{" "}
-                    {b.renewalPolicy}
-                  </span>
-                </div>
-                <dl className="subpage-terms-list">
-                  <div className="subpage-term-row">
-                    <dt>Founding base</dt>
-                    <dd>
-                      <strong>
-                        {COMMERCIAL.fixedBaseFeeFormatted} per matter (
-                        {COMMERCIAL.foundingBatchTotalFormatted} base for five
-                        matters)
-                      </strong>
-                      <span>
-                        {b.matterType} ({b.claimants}, {b.incidents}) · 30/30/40
-                        delivery milestones · {b.renewalPolicy}
-                      </span>
-                    </dd>
-                  </div>
-                  <div className="subpage-term-row">
-                    <dt>Scope limits &amp; additional costs</dt>
-                    <dd>
-                      <strong>
-                        {b.providersIncluded} · {b.pagesIncluded} ·{" "}
-                        {b.durationIncluded}
-                      </strong>
-                      <span>
-                        Scope limits and additional costs apply: additional
-                        providers {b.extraProviderFee}, provider copy and
-                        retrieval fees passed through at cost, optional
-                        month-to-month continuation after month 6 at{" "}
-                        {b.continuationFee}, and optional add-on services.{" "}
-                        <Link href="/founding-firms#pricing" className="text-link">
-                          View full scope, fees and terms
-                        </Link>
-                      </span>
-                    </dd>
-                  </div>
-                  <div className="subpage-term-row">
-                    <dt>Before live work begins</dt>
-                    <dd>
-                      <strong>
-                        MSA, HIPAA BAA, Firm Policy Card &amp; written start
-                        window
-                      </strong>
-                      <span>
-                        Both parties execute the agreements, agree on a start
-                        window in writing, and Catena completes production and
-                        compliance readiness before any live matter is admitted.
-                        No client names or files are needed for the walkthrough;
-                        do not send or upload live client files here.
-                      </span>
-                    </dd>
-                  </div>
-                </dl>
+                <p className="subpage-card-copy">
+                  Start with five eligible pre-suit bodily injury matters. The
+                  founding rate is {COMMERCIAL.fixedBaseFeeFormatted} per
+                  matter, a {COMMERCIAL.foundingBatchTotalFormatted} base for
+                  five. {b.renewalPolicy} Scope limits and additional costs
+                  apply.
+                </p>
+                <p className="subpage-card-copy">
+                  <Link href="/founding-firms#pricing" className="text-link">
+                    See scope, fees and terms
+                  </Link>
+                </p>
+                <p className="subpage-terms-footnote">
+                  Live work begins after signed MSA, HIPAA BAA, Firm Policy
+                  Card, written start window, and readiness. No client names or
+                  files are needed for the walkthrough; do not send or upload
+                  live client files.
+                </p>
               </div>
             </div>
 
@@ -510,9 +463,6 @@ export default function ManagedPreLitigationServicesPage() {
               >
                 Book or request a 15-minute walkthrough
               </TrackedLink>
-              <Link href="/founding-firms#pricing" className="text-link">
-                Scope, fees and terms
-              </Link>
             </div>
           </div>
         </section>
