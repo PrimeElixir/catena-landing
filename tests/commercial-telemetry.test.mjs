@@ -1943,7 +1943,7 @@ test("Scroll-intent input detectors distinguish genuine keyboard/scrollbar scrol
   }
 });
 
-test("SEO r1 PR #3 commercial pages emit offline page_viewed, section dwell, intentional scroll depth, summary, and sample/walkthrough clicks without preview live ingest", () => {
+test("SEO r2 commercial pages emit offline page_viewed, section dwell across updated order, intentional scroll depth, summary, and sample/walkthrough clicks without preview live ingest", () => {
   const store = new Map();
   const prevWindow = globalThis.window;
   const prevDocument = globalThis.document;
@@ -1952,7 +1952,7 @@ test("SEO r1 PR #3 commercial pages emit offline page_viewed, section dwell, int
   const mockWindow = {
     location: {
       hostname:
-        "catena-landing-git-search-pi-provider-discovery-20261209-prime-elixir.vercel.app",
+        "catena-landing-git-feat-seo-r2-commercial-previews-prime-elixir.vercel.app",
       pathname: "/managed-pre-litigation-services",
       search: "",
     },
@@ -1974,12 +1974,27 @@ test("SEO r1 PR #3 commercial pages emit offline page_viewed, section dwell, int
       {
         route: "managed-pre-litigation-services",
         path: "/managed-pre-litigation-services",
+        expectedSections: [
+          "managed-hero",
+          "managed-firm-boundaries",
+          "managed-deliverables",
+          "managed-simulated-example",
+          "managed-options-comparison",
+          "managed-how-to-start",
+        ],
         sampleCta: "managed_prelit_inspect_sample",
         walkthroughCta: "managed_prelit_walkthrough",
       },
       {
         route: "personal-injury-demand-preparation",
         path: "/personal-injury-demand-preparation",
+        expectedSections: [
+          "demand-prep-hero",
+          "demand-prep-deliverables",
+          "demand-prep-matter-2048-trace",
+          "demand-prep-readiness",
+          "demand-prep-attorney-boundary",
+        ],
         sampleCta: "demand_prep_trace_sample",
         walkthroughCta: "demand_prep_walkthrough",
       },
@@ -1989,6 +2004,7 @@ test("SEO r1 PR #3 commercial pages emit offline page_viewed, section dwell, int
       const meta = getCommercialRouteMetadata(item.route);
       assert.ok(meta);
       const sectionIds = meta.sections.map((s) => s.id);
+      assert.deepEqual(sectionIds, item.expectedSections);
       mockWindow.location.pathname = item.path;
 
       const viewId = createSiteViewId();

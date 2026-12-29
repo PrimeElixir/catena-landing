@@ -1352,7 +1352,7 @@ test("Pre-Litigation Guides (/guides) and Guide 1 r7 preview meet editorial, num
   );
 });
 
-test("SEO r1 PR #3 commercial search pages meet buyer-differentiation, Matter #2048 accuracy, hygiene, and discoverability checks", () => {
+test("SEO r2 commercial search pages meet revised order, five-matter offer, Matter #2048 accuracy, hygiene, and discoverability checks", () => {
   const managedSrc = readRepoFile(
     "src/app/managed-pre-litigation-services/page.tsx",
   );
@@ -1401,18 +1401,80 @@ test("SEO r1 PR #3 commercial search pages meet buyer-differentiation, Matter #2
       src.includes("Catena handles") && src.includes("Your firm exclusively"),
       `${label} must preserve canonical ownership grammar`,
     );
+    // SEO r2: compact five-matter founding offer + base + scope limits + link to /founding-firms#pricing + no file-upload invitation
+    const normalized = src.replace(/\s+/g, " ");
+    assert.ok(
+      normalized.includes(
+        "Start with five eligible pre-suit bodily injury matters.",
+      ) &&
+        src.includes("COMMERCIAL.fixedBaseFeeFormatted") &&
+        src.includes("COMMERCIAL.foundingBatchTotalFormatted") &&
+        normalized.includes("base for"),
+      `${label} must display the compact five-matter founding base offer`,
+    );
+    assert.ok(
+      src.includes('href="/founding-firms#pricing"'),
+      `${label} must link to /founding-firms#pricing`,
+    );
+    assert.ok(
+      normalized.includes("Scope limits and additional costs apply") &&
+        normalized.includes("do not send or upload live client files"),
+      `${label} must disclose scope limits/additional costs and avoid file-upload invitations`,
+    );
   }
 
-  // Managed page-specific requirements
-  assert.ok(managedSrc.includes("last three files that missed a demand date"));
+  // Managed page r2 section order and removal of 3-file exercise, generic provider interview, and unexplained reorder-rate lead
+  const managedSectionOrder = Array.from(
+    managedSrc.matchAll(/data-site-section="([^"]+)"/g),
+    (m) => m[1],
+  );
+  assert.deepEqual(managedSectionOrder, [
+    "managed-hero",
+    "managed-firm-boundaries",
+    "managed-deliverables",
+    "managed-simulated-example",
+    "managed-options-comparison",
+    "managed-how-to-start",
+  ]);
+  assert.equal(
+    managedSrc.includes("last three files that missed a demand date"),
+    false,
+    "managed page r2 must remove the three-file exercise from the sales page",
+  );
+  assert.equal(
+    managedSrc.includes("Ask any provider to walk through one incomplete file"),
+    false,
+    "managed page r2 must remove the generic provider interview from the sales page",
+  );
+  assert.equal(
+    managedSrc.includes("loiReadinessSummary"),
+    false,
+    "managed page r2 must replace the unexplained reorder-rate lead with the five-matter offer",
+  );
+  assert.ok(managedSrc.includes("Catena never calls clients"));
+  assert.ok(managedSrc.includes("Only the baseline inventory has"));
+  assert.ok(managedSrc.includes("11 of 12 billed visits supported"));
+  assert.ok(managedSrc.includes("#BV-07"));
+  assert.ok(managedSrc.includes("$220.00"));
+  assert.ok(managedSrc.includes("$2,420.00"));
   assert.ok(managedSrc.includes("One-time records retrieval vendor"));
-  assert.ok(managedSrc.includes("Internal team or standalone drafting"));
+  assert.ok(managedSrc.includes("Drafting from a complete file"));
   assert.ok(managedSrc.includes("Managed pre-litigation operator (Catena)"));
-  assert.ok(managedSrc.includes("Who pursues the itemized bill?"));
-  assert.ok(managedSrc.includes("Who takes unresolved choices back to the firm?"));
 
   // Demand prep page-specific requirements (Matter #2048 Briarwood PT & no standalone promise)
+  const demandSectionOrder = Array.from(
+    demandSrc.matchAll(/data-site-section="([^"]+)"/g),
+    (m) => m[1],
+  );
+  assert.deepEqual(demandSectionOrder, [
+    "demand-prep-hero",
+    "demand-prep-deliverables",
+    "demand-prep-matter-2048-trace",
+    "demand-prep-readiness",
+    "demand-prep-attorney-boundary",
+  ]);
   assert.ok(demandSrc.includes("part of its managed pre-litigation service"));
+  assert.ok(demandSrc.includes("not offered as standalone letter drafting"));
   assert.ok(demandSrc.includes("$2,715.00"));
   assert.ok(demandSrc.includes("$75.00"));
   assert.ok(demandSrc.includes("06/18 ADMIN-NS"));

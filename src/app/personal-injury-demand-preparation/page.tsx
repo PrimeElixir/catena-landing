@@ -371,6 +371,49 @@ export default function PersonalInjuryDemandPreparationPage() {
               </div>
             </div>
 
+            <div className="subpage-well">
+              <div
+                className="subpage-terms-card"
+                aria-label="Founding five-matter managed engagement offer"
+              >
+                <div className="subpage-terms-head">
+                  <h3>Start inside Catena&apos;s five-matter managed offer</h3>
+                  <span>
+                    {COMMERCIAL.fixedBaseFeeFormatted}/matter ·{" "}
+                    {COMMERCIAL.foundingBatchTotalFormatted} base ·{" "}
+                    {COMMERCIAL.scopeBounds.renewalPolicy}
+                  </span>
+                </div>
+                <p className="subpage-card-copy">
+                  Start with five eligible pre-suit bodily injury matters. The
+                  founding rate is {COMMERCIAL.fixedBaseFeeFormatted} per
+                  matter, a {COMMERCIAL.foundingBatchTotalFormatted} base for
+                  all five. {COMMERCIAL.scopeBounds.renewalPolicy} Demand
+                  preparation is included within this managed pre-litigation
+                  engagement (not offered as standalone letter drafting). Scope
+                  limits and additional costs apply (
+                  {COMMERCIAL.scopeBounds.providersIncluded.toLowerCase()},{" "}
+                  {COMMERCIAL.scopeBounds.pagesIncluded.toLowerCase()},{" "}
+                  {COMMERCIAL.scopeBounds.durationIncluded.toLowerCase()};
+                  additional providers {COMMERCIAL.scopeBounds.extraProviderFee}
+                  ; provider copy and retrieval fees at cost; optional
+                  continuation after month 6 at{" "}
+                  {COMMERCIAL.scopeBounds.continuationFee}; optional add-on
+                  services).{" "}
+                  <Link href="/founding-firms#pricing" className="text-link">
+                    Review full scope, fees and terms
+                  </Link>
+                  .
+                </p>
+                <p className="subpage-terms-footnote">
+                  Live work begins only after MSA, HIPAA BAA, Firm Policy Card
+                  execution, a written start window, and production and
+                  compliance readiness. No client names or files are needed for
+                  the walkthrough; do not send or upload live client files.
+                </p>
+              </div>
+            </div>
+
             <div className="subpage-light-cta-row">
               <TrackedLink
                 href="/records-to-demand#rtd-demand-binder"

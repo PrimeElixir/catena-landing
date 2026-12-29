@@ -186,23 +186,31 @@ export const COMMERCIAL_ROUTES: Readonly<
     trackEngagement: true,
     trackScrollDepth: true,
     notes:
-      "Helps a PI operations manager compare managed pre-litigation follow-up, one-time records retrieval, and internal drafting, leading deliberately to Simulated Matter #2048.",
+      "Helps a plaintiff PI manager evaluate Catena's managed pre-litigation operations: opening, ownership split, 7-10 day deliverables, Simulated Matter #2048 exception, operating model comparison, and five-matter founding offer.",
     sections: [
       {
         id: "managed-hero",
-        label: "Managed pre-litigation overview and three-file backlog check",
-      },
-      {
-        id: "managed-options-comparison",
-        label: "Compare retrieval, drafting, and managed operations",
-      },
-      {
-        id: "managed-incomplete-file-walkthrough",
-        label: "How to test a provider on one incomplete file",
+        label: "Managed pre-litigation opening and operating summary",
       },
       {
         id: "managed-firm-boundaries",
-        label: "What your firm retains and next steps",
+        label: "Who does what: Catena vs. your firm",
+      },
+      {
+        id: "managed-deliverables",
+        label: "What the team receives: 7-10 day inventory, CMS fit, and draft packet",
+      },
+      {
+        id: "managed-simulated-example",
+        label: "See the work: Simulated Matter #2048 therapy exception",
+      },
+      {
+        id: "managed-options-comparison",
+        label: "Which approach fits: retrieval, drafting, or managed follow-through",
+      },
+      {
+        id: "managed-how-to-start",
+        label: "How to start: five-matter founding offer and prerequisites",
       },
     ],
   },
@@ -214,7 +222,7 @@ export const COMMERCIAL_ROUTES: Readonly<
     trackEngagement: true,
     trackScrollDepth: true,
     notes:
-      "Shows a partner what reaches counsel inside Catena's managed service, how Simulated Matter #2048 separates admin exclusions from unsupported visits, and where attorney approval stays.",
+      "Shows a partner what reaches counsel inside Catena's managed service, how Simulated Matter #2048 separates admin exclusions from unsupported visits, attorney approval boundaries, and the five-matter founding offer.",
     sections: [
       {
         id: "demand-prep-hero",
@@ -234,7 +242,7 @@ export const COMMERCIAL_ROUTES: Readonly<
       },
       {
         id: "demand-prep-attorney-boundary",
-        label: "Attorney approval boundary and next steps",
+        label: "Attorney approval boundary, five-matter offer, and next steps",
       },
     ],
   },
