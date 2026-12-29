@@ -1428,8 +1428,9 @@ test("SEO r2 commercial search pages meet revised order, five-matter offer, Matt
       `${label} must include exactly one standalone /founding-firms#pricing link`,
     );
     assert.ok(
-      normalized.includes("See scope, fees and terms"),
-      `${label} must label the standalone terms link "See scope, fees and terms"`,
+      normalized.includes("See scope, fees and terms") &&
+        src.includes('eventName="site_pricing_clicked"'),
+      `${label} must track the standalone "See scope, fees and terms" link via TrackedLink site_pricing_clicked`,
     );
     assert.equal(
       src.includes("extraProviderFee") || src.includes("continuationFee"),
@@ -1437,6 +1438,15 @@ test("SEO r2 commercial search pages meet revised order, five-matter offer, Matt
       `${label} must leave fee schedules on the Founding Program page`,
     );
   }
+
+  assert.ok(
+    managedSrc.includes('ctaName="managed_prelit_pricing"'),
+    "managed page must use managed_prelit_pricing on /founding-firms#pricing",
+  );
+  assert.ok(
+    demandSrc.includes('ctaName="demand_prep_pricing"'),
+    "demand prep page must use demand_prep_pricing on /founding-firms#pricing",
+  );
 
   // Managed page r2 section order and removal of 3-file exercise, generic provider interview, and unexplained reorder-rate lead
   const managedSectionOrder = Array.from(
@@ -1476,7 +1486,7 @@ test("SEO r2 commercial search pages meet revised order, five-matter offer, Matt
   assert.ok(managedSrc.includes("Drafting from a complete file"));
   assert.ok(managedSrc.includes("Managed pre-litigation operator (Catena)"));
 
-  // Demand prep page-specific requirements (Matter #2048 Briarwood PT & no standalone promise)
+  // Demand prep page-specific requirements (Matter #2048 Briarwood PT, isolated offer section & no standalone promise)
   const demandSectionOrder = Array.from(
     demandSrc.matchAll(/data-site-section="([^"]+)"/g),
     (m) => m[1],
@@ -1487,6 +1497,7 @@ test("SEO r2 commercial search pages meet revised order, five-matter offer, Matt
     "demand-prep-matter-2048-trace",
     "demand-prep-readiness",
     "demand-prep-attorney-boundary",
+    "demand-prep-offer",
   ]);
   assert.ok(demandSrc.includes("part of its managed pre-litigation service"));
   assert.ok(

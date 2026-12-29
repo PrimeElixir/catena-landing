@@ -87,11 +87,19 @@ test("commercial telemetry registry matches every instrumented commercial and de
     ],
   };
 
+  const expectedRoutePageVersions = {
+    "managed-pre-litigation-services": "v2",
+    "personal-injury-demand-preparation": "v2",
+  };
+
   for (const [route, files] of Object.entries(routeSourceMap)) {
     const meta = getCommercialRouteMetadata(route);
     assert.ok(meta, `Missing commercial metadata for route ${route}`);
     assert.equal(meta.trackEngagement, true);
-    assert.equal(meta.pageVersion, COMMERCIAL_PAGE_VERSION);
+    assert.equal(
+      meta.pageVersion,
+      expectedRoutePageVersions[route] ?? COMMERCIAL_PAGE_VERSION,
+    );
 
     const combinedSrc = files.map(readRepoFile).join("\n");
     if (!route.startsWith("demo-")) {
@@ -1943,8 +1951,9 @@ test("Scroll-intent input detectors distinguish genuine keyboard/scrollbar scrol
   }
 });
 
-test("SEO r2 commercial pages emit offline page_viewed, section dwell across updated order, intentional scroll depth, summary, and sample/walkthrough clicks without preview live ingest", () => {
+test("SEO r3 commercial pages emit offline v2 page_viewed, isolated offer dwell, intentional scroll depth, summary, and PostHog-only pricing/sample/walkthrough clicks without preview live ingest", () => {
   const store = new Map();
+  const fbqCalls = [];
   const prevWindow = globalThis.window;
   const prevDocument = globalThis.document;
   const prevSessionStorage = globalThis.sessionStorage;
@@ -1954,9 +1963,10 @@ test("SEO r2 commercial pages emit offline page_viewed, section dwell across upd
       hostname:
         "catena-landing-git-feat-seo-r2-commercial-previews-prime-elixir.vercel.app",
       pathname: "/managed-pre-litigation-services",
-      search: "",
+      search: "?utm_source=google&utm_medium=organic&r=qa_r3_check",
     },
     __catenaTelemetry: [],
+    fbq: (...args) => fbqCalls.push(args),
   };
   const mockDocument = { body: { dataset: {} } };
 
@@ -1969,6 +1979,11 @@ test("SEO r2 commercial pages emit offline page_viewed, section dwell across upd
 
   try {
     assert.equal(isProductionTelemetryHost(), false);
+    assert.equal(
+      isPostHogOnlyEvent("site_pricing_clicked"),
+      true,
+      "site_pricing_clicked must be PostHog-only",
+    );
 
     const routesToCheck = [
       {
@@ -1982,6 +1997,8 @@ test("SEO r2 commercial pages emit offline page_viewed, section dwell across upd
           "managed-options-comparison",
           "managed-how-to-start",
         ],
+        offerSectionId: "managed-how-to-start",
+        pricingCta: "managed_prelit_pricing",
         sampleCta: "managed_prelit_inspect_sample",
         walkthroughCta: "managed_prelit_walkthrough",
       },
@@ -1994,7 +2011,10 @@ test("SEO r2 commercial pages emit offline page_viewed, section dwell across upd
           "demand-prep-matter-2048-trace",
           "demand-prep-readiness",
           "demand-prep-attorney-boundary",
+          "demand-prep-offer",
         ],
+        offerSectionId: "demand-prep-offer",
+        pricingCta: "demand_prep_pricing",
         sampleCta: "demand_prep_trace_sample",
         walkthroughCta: "demand_prep_walkthrough",
       },
@@ -2003,6 +2023,7 @@ test("SEO r2 commercial pages emit offline page_viewed, section dwell across upd
     for (const item of routesToCheck) {
       const meta = getCommercialRouteMetadata(item.route);
       assert.ok(meta);
+      assert.equal(meta.pageVersion, "v2");
       const sectionIds = meta.sections.map((s) => s.id);
       assert.deepEqual(sectionIds, item.expectedSections);
       mockWindow.location.pathname = item.path;
@@ -2059,7 +2080,7 @@ test("SEO r2 commercial pages emit offline page_viewed, section dwell across upd
         `${item.route} must emit 0 depth during automatic reset`,
       );
 
-      // Settle on hero for 2.2s, then intentionally scroll down through all sections
+      // Settle on hero for 2.2s, then intentionally scroll down through all sections including isolated offer
       tracker.tick(102_800);
       tracker.recordScrollIntent(103_000);
       let now = 103_000;
@@ -2087,6 +2108,7 @@ test("SEO r2 commercial pages emit offline page_viewed, section dwell across upd
         tracker.tick(now);
       }
 
+      trackSiteEvent("site_pricing_clicked", { cta: item.pricingCta });
       trackSiteEvent("brief_inspection_clicked", { cta: item.sampleCta });
       trackSiteEvent("walkthrough_cta_clicked", { cta: item.walkthroughCta });
       tracker.emitExitSummary(now + 400, { endReason: "route_change" });
@@ -2110,12 +2132,30 @@ test("SEO r2 commercial pages emit offline page_viewed, section dwell across upd
         .filter((e) => e.event === "site_section_viewed")
         .map((e) => e.section_id);
       assert.ok(viewed.includes(sectionIds[0]));
-      assert.ok(viewed.includes(sectionIds[sectionIds.length - 1]));
+      assert.equal(
+        viewed.filter((id) => id === item.offerSectionId).length,
+        1,
+        `${item.route} must emit isolated offer visibility (${item.offerSectionId}) exactly once`,
+      );
+
+      const pricingEvts = evts.filter(
+        (e) => e.event === "site_pricing_clicked" && e.cta === item.pricingCta,
+      );
+      assert.equal(
+        pricingEvts.length,
+        1,
+        `${item.route} must emit exactly one site_pricing_clicked event per click`,
+      );
+      assert.equal(pricingEvts[0].route, item.route);
+      assert.equal(pricingEvts[0].site_view_id, viewId);
+      assert.equal(pricingEvts[0].page_version, "v2");
+      assert.equal(pricingEvts[0].utm_source, "google");
+      assert.equal(pricingEvts[0].r, "qa_r3_check");
 
       const summary = evts.find((e) => e.event === "site_read_summary");
       assert.ok(summary);
       assert.equal(summary.max_percent, 100);
-      assert.equal(summary.last_section, sectionIds[sectionIds.length - 1]);
+      assert.equal(summary.last_section, item.offerSectionId);
       assert.equal(summary.end_reason, "route_change");
       assert.ok(Number(summary.active_seconds) >= 12);
 
@@ -2136,12 +2176,13 @@ test("SEO r2 commercial pages emit offline page_viewed, section dwell across upd
         1,
       );
       for (const e of evts) {
-        assert.equal(e.page_version, "v1");
+        assert.equal(e.page_version, "v2");
         for (const k of Object.keys(e)) {
           assert.equal(k.startsWith("guide_"), false);
         }
       }
     }
+    assert.deepEqual(fbqCalls, [], "Meta Pixel must never fire on commercial telemetry");
   } finally {
     clearSiteContext();
     globalThis.window = prevWindow;

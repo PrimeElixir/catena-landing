@@ -433,9 +433,14 @@ export default function ManagedPreLitigationServicesPage() {
                   apply.
                 </p>
                 <p className="subpage-card-copy">
-                  <Link href="/founding-firms#pricing" className="text-link">
+                  <TrackedLink
+                    href="/founding-firms#pricing"
+                    className="text-link"
+                    ctaName="managed_prelit_pricing"
+                    eventName="site_pricing_clicked"
+                  >
                     See scope, fees and terms
-                  </Link>
+                  </TrackedLink>
                 </p>
                 <p className="subpage-terms-footnote">
                   Live work begins after signed MSA, HIPAA BAA, Firm Policy

@@ -305,73 +305,72 @@ export default function PersonalInjuryDemandPreparationPage() {
           </div>
         </section>
 
-        {/* Band 5: Attorney Approval Boundary & Next Steps */}
-        <section
-          className="band-paper"
-          data-site-section="demand-prep-attorney-boundary"
-        >
+        {/* Band 5: Attorney Approval Boundary, Isolated Offer & Next Steps */}
+        <section className="band-paper">
           <div className="container">
-            <div className="subpage-band-head">
-              <p className="hero-category">
-                Attorney-owned advocacy · Clear stopping line
-              </p>
-              <h2>Who approves the demand?</h2>
-              <p>
-                Your firm retains every client call, legal and clinical
-                evaluation, demand figure, edit, release decision, and
-                negotiation. Live work begins only after MSA, HIPAA BAA, Firm
-                Policy Card execution, and a written start window.
-              </p>
-            </div>
-
-            <div className="ownership-split-2">
-              <div className="ownership-col ownership-col-catena">
-                <p className="ownership-col-label">Catena handles</p>
-                <ul className="ownership-list">
-                  <li>
-                    <strong>Evidence assembly &amp; bill-to-visit audit</strong>
-                    <span>
-                      Collects missing medical records and itemized bills,
-                      reconciles CPT lines against signed clinical notes, and
-                      indexes exhibits with page references.
-                    </span>
-                  </li>
-                  <li>
-                    <strong>Firm-formatted draft or reconciled packet</strong>
-                    <span>
-                      Prepares the draft demand package in your firm&apos;s
-                      format with an explicit gaps list, or returns a clean
-                      reconciled evidence packet if your firm drafts in its own
-                      system.
-                    </span>
-                  </li>
-                </ul>
+            <div data-site-section="demand-prep-attorney-boundary">
+              <div className="subpage-band-head">
+                <p className="hero-category">
+                  Attorney-owned advocacy · Clear stopping line
+                </p>
+                <h2>Who approves the demand?</h2>
+                <p>
+                  Your firm retains every client call, legal and clinical
+                  evaluation, demand figure, edit, release decision, and
+                  negotiation. Live work begins only after MSA, HIPAA BAA, Firm
+                  Policy Card execution, and a written start window.
+                </p>
               </div>
 
-              <div className="ownership-col ownership-col-firm">
-                <p className="ownership-col-label">Your firm exclusively</p>
-                <ul className="ownership-list">
-                  <li>
-                    <strong>Client calls, replies &amp; cutoff judgment</strong>
-                    <span>
-                      All client phone calls, free-text client replies,
-                      treatment cutoff decisions, and medical or legal
-                      evaluations remain strictly inside your office.
-                    </span>
-                  </li>
-                  <li>
-                    <strong>Demand amount, sending &amp; negotiation</strong>
-                    <span>
-                      Your attorney sets the demand figure, edits the letter,
-                      decides when to send it, negotiates with the carrier, and
-                      retains lien resolution and control of funds.
-                    </span>
-                  </li>
-                </ul>
+              <div className="ownership-split-2">
+                <div className="ownership-col ownership-col-catena">
+                  <p className="ownership-col-label">Catena handles</p>
+                  <ul className="ownership-list">
+                    <li>
+                      <strong>Evidence assembly &amp; bill-to-visit audit</strong>
+                      <span>
+                        Collects missing medical records and itemized bills,
+                        reconciles CPT lines against signed clinical notes, and
+                        indexes exhibits with page references.
+                      </span>
+                    </li>
+                    <li>
+                      <strong>Firm-formatted draft or reconciled packet</strong>
+                      <span>
+                        Prepares the draft demand package in your firm&apos;s
+                        format with an explicit gaps list, or returns a clean
+                        reconciled evidence packet if your firm drafts in its own
+                        system.
+                      </span>
+                    </li>
+                  </ul>
+                </div>
+
+                <div className="ownership-col ownership-col-firm">
+                  <p className="ownership-col-label">Your firm exclusively</p>
+                  <ul className="ownership-list">
+                    <li>
+                      <strong>Client calls, replies &amp; cutoff judgment</strong>
+                      <span>
+                        All client phone calls, free-text client replies,
+                        treatment cutoff decisions, and medical or legal
+                        evaluations remain strictly inside your office.
+                      </span>
+                    </li>
+                    <li>
+                      <strong>Demand amount, sending &amp; negotiation</strong>
+                      <span>
+                        Your attorney sets the demand figure, edits the letter,
+                        decides when to send it, negotiates with the carrier, and
+                        retains lien resolution and control of funds.
+                      </span>
+                    </li>
+                  </ul>
+                </div>
               </div>
             </div>
 
-            <div className="subpage-well">
+            <div className="subpage-well" data-site-section="demand-prep-offer">
               <div
                 className="subpage-terms-card"
                 aria-label="Founding five-matter managed engagement offer"
@@ -389,9 +388,14 @@ export default function PersonalInjuryDemandPreparationPage() {
                   this managed service, not offered as standalone drafting.
                 </p>
                 <p className="subpage-card-copy">
-                  <Link href="/founding-firms#pricing" className="text-link">
+                  <TrackedLink
+                    href="/founding-firms#pricing"
+                    className="text-link"
+                    ctaName="demand_prep_pricing"
+                    eventName="site_pricing_clicked"
+                  >
                     See scope, fees and terms
-                  </Link>
+                  </TrackedLink>
                 </p>
                 <p className="subpage-terms-footnote">
                   Live work begins after signed MSA, HIPAA BAA, Firm Policy

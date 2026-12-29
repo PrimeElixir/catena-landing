@@ -181,12 +181,12 @@ export const COMMERCIAL_ROUTES: Readonly<
   "managed-pre-litigation-services": {
     route: "managed-pre-litigation-services",
     canonicalPath: "/managed-pre-litigation-services",
-    pageVersion: COMMERCIAL_PAGE_VERSION,
+    pageVersion: "v2",
     surface: "commercial",
     trackEngagement: true,
     trackScrollDepth: true,
     notes:
-      "Helps a plaintiff PI manager evaluate Catena's managed pre-litigation operations: opening, ownership split, 7-10 day deliverables, Simulated Matter #2048 exception, operating model comparison, and five-matter founding offer.",
+      "Helps a plaintiff PI manager evaluate Catena's managed pre-litigation operations: opening, ownership split, 7-10 day deliverables, Simulated Matter #2048 exception, operating model comparison, and isolated five-matter founding offer (managed-how-to-start).",
     sections: [
       {
         id: "managed-hero",
@@ -210,19 +210,19 @@ export const COMMERCIAL_ROUTES: Readonly<
       },
       {
         id: "managed-how-to-start",
-        label: "How to start: five-matter founding offer and prerequisites",
+        label: "How to start: isolated five-matter founding offer and prerequisites",
       },
     ],
   },
   "personal-injury-demand-preparation": {
     route: "personal-injury-demand-preparation",
     canonicalPath: "/personal-injury-demand-preparation",
-    pageVersion: COMMERCIAL_PAGE_VERSION,
+    pageVersion: "v2",
     surface: "commercial",
     trackEngagement: true,
     trackScrollDepth: true,
     notes:
-      "Shows a partner what reaches counsel inside Catena's managed service, how Simulated Matter #2048 separates admin exclusions from unsupported visits, attorney approval boundaries, and the five-matter founding offer.",
+      "Shows a partner what reaches counsel inside Catena's managed service, how Simulated Matter #2048 separates admin exclusions from unsupported visits, attorney approval boundaries, and an isolated non-nested five-matter offer block (demand-prep-offer).",
     sections: [
       {
         id: "demand-prep-hero",
@@ -242,7 +242,11 @@ export const COMMERCIAL_ROUTES: Readonly<
       },
       {
         id: "demand-prep-attorney-boundary",
-        label: "Attorney approval boundary, five-matter offer, and next steps",
+        label: "Attorney approval boundary",
+      },
+      {
+        id: "demand-prep-offer",
+        label: "Five-matter founding offer inside managed service",
       },
     ],
   },
