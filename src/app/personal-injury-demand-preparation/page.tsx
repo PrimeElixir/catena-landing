@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { DemandBinder } from "@/components/DemandBinder";
+import { DemandHeroExcerpt } from "@/components/DemandHeroExcerpt";
 import { RouteTelemetry, TrackedLink } from "@/components/RouteTelemetry";
 import { COMMERCIAL } from "@/data/commercial";
-import { MATTER_2048_TOTALS } from "@/data/sample-matters";
 import { buildBreadcrumbJsonLd, buildPageMetadata } from "@/lib/seo";
+import "./demand-prep.css";
 
 const PATH = "/personal-injury-demand-preparation";
 
@@ -21,48 +23,24 @@ const breadcrumbJsonLd = buildBreadcrumbJsonLd([
   { name: "Personal Injury Demand Preparation", path: PATH },
 ]);
 
-const PACKAGE_OVERVIEW = [
+const READINESS_COLUMNS = [
   {
-    term: "Draft letter",
-    headline: "Firm-formatted draft for counsel",
-    note: "Prepared inside Catena's managed service; attorney sets the figure, edits, and sends.",
+    step: "Step 1",
+    title: "Assign during treatment",
+    body: "Enter active or backlogged pre-suit bodily injury matters while care or provider requests are still open. Share known providers, date ranges, and files on hand.",
+    isFinal: false,
   },
   {
-    term: "Chronology",
-    headline: "Page-cited clinical timeline",
-    note: "Every clinical entry and 1-page visual timeline resolves to a verified exhibit and page.",
+    step: "Step 2",
+    title: "See the baseline inventory",
+    body: "Shows records and bills on hand, open provider requests, missing items, owners, and next steps so nothing stays hidden before drafting.",
+    isFinal: false,
   },
   {
-    term: "Specials audit",
-    headline: "Bill-to-visit reconciliation",
-    note: "CMS-1500 and UB-04 line items matched against signed treatment notes, with exceptions separated.",
-  },
-  {
-    term: "Open gaps",
-    headline: "Explicit unresolved items list",
-    note: "Missing notes, pending itemized bills, and cutoff choices are listed plainly rather than hidden.",
-  },
-] as const;
-
-const READINESS_STEPS = [
-  {
-    eyebrow: "Active or backlogged entry",
-    title: "Assign a file before every record is in",
-    detail:
-      "A tort-state pre-suit bodily injury matter can enter while treatment is still underway or provider requests remain outstanding. Identify known providers, expected date ranges, records on hand, and outstanding bills.",
-    tone: "catena" as const,
-  },
-  {
-    eyebrow: "Baseline inventory · 7-10 days",
-    title: "See every open request and gap early",
-    detail: COMMERCIAL.inventoryCommitment.primary,
-    tone: "firm" as const,
-  },
-  {
-    eyebrow: "Readiness boundary",
-    title: "Drafting follows verified evidence and counsel direction",
-    detail: `${COMMERCIAL.inventoryCommitment.boundary} Catena follows up on missing material and flags new treatment that changes readiness.`,
-    tone: "firm" as const,
+    step: "Step 3",
+    title: "Prepare a draft as evidence and counsel's direction allow",
+    body: "Drafting follows verified treatment, provider returns, and your attorney's instructions. New treatment or supplemental billing is flagged as it arrives.",
+    isFinal: true,
   },
 ] as const;
 
@@ -75,37 +53,41 @@ export default function PersonalInjuryDemandPreparationPage() {
       />
       <RouteTelemetry route="personal-injury-demand-preparation" />
       <main id="main-content" tabIndex={-1}>
-        {/* Band 1: Hero + Package Summary Card */}
+        {/* Band 1: Opening Hero + Simulated August 28 Letterhead Excerpt */}
         <section
           className="hero-section subpage-hero"
           data-site-section="demand-prep-hero"
         >
-          <div className="container subpage-hero-grid">
-            <div className="hero-left">
+          <div className="container dp3-hero-grid">
+            <div className="dp3-hero-intro">
               <p className="hero-category">
-                Demand preparation · Part of Catena&apos;s managed service
+                For plaintiff personal injury firms
               </p>
               <h1>
-                Personal injury demand preparation for plaintiff law firms
+                Personal injury demand preparation built on verified records
               </h1>
               <p className="hero-subcopy">
-                Catena prepares a demand package in your firm&apos;s format as
-                part of its managed pre-litigation service, not as a claimant
-                template or a standalone letter-only shop. Work starts while
-                medical records and itemized bills are still coming in, so
-                counsel receives a draft, the cited evidence behind each line,
-                and an explicit list of open items requiring legal judgment.
+                Catena pursues missing records and itemized bills, verifies the
+                evidence, and prepares a cited demand package in your
+                firm&apos;s format as part of our managed pre-litigation
+                service.
               </p>
+              <p className="dp3-hero-promise">
+                Your attorney controls the demand amount, final edits and
+                release.
+              </p>
+            </div>
+
+            <div className="dp3-hero-letter">
+              <DemandHeroExcerpt />
+            </div>
+
+            <div className="dp3-hero-actions">
               <div className="hero-cta-group">
-                <TrackedLink
-                  href="/records-to-demand#rtd-demand-binder"
-                  className="btn-primary"
-                  ctaName="demand_prep_inspect_sample"
-                  eventName="brief_inspection_clicked"
-                >
+                <a href="#demand-prep-binder" className="btn-primary">
                   Inspect the simulated demand package
-                </TrackedLink>
-                <div className="subpage-inline-links">
+                </a>
+                <div className="dp3-jump-links">
                   <Link
                     href="/managed-pre-litigation-services"
                     className="text-link"
@@ -123,40 +105,17 @@ export default function PersonalInjuryDemandPreparationPage() {
                   </Link>
                 </div>
                 <p className="hero-reassurance">
-                  Inspect Simulated Matter #2048 directly with no meeting
-                  required.
+                  Judge the writing, citations, and reconciliation directly with
+                  no meeting required.
                 </p>
               </div>
-            </div>
-
-            <div
-              className="subpage-terms-card"
-              aria-label="What reaches counsel in a Catena demand package"
-            >
-              <div className="subpage-terms-head">
-                <h2>What reaches your attorney&apos;s desk</h2>
-                <span>Within managed pre-litigation</span>
-              </div>
-              <dl className="subpage-terms-list">
-                {PACKAGE_OVERVIEW.map((row) => (
-                  <div key={row.term} className="subpage-term-row">
-                    <dt>{row.term}</dt>
-                    <dd>
-                      <strong>{row.headline}</strong>
-                      <span>{row.note}</span>
-                    </dd>
-                  </div>
-                ))}
-              </dl>
-              <p className="subpage-terms-footnote">
-                {COMMERCIAL.demandPackageDeliverable.draftingToolAlternative}
-              </p>
             </div>
           </div>
         </section>
 
-        {/* Band 2: Four Deliverable Components & Scope Boundary */}
+        {/* Band 2: Interactive August 28 Demand Package */}
         <section
+          id="demand-prep-binder"
           className="band-paper-alt"
           data-site-section="demand-prep-deliverables"
         >
@@ -167,90 +126,80 @@ export default function PersonalInjuryDemandPreparationPage() {
               </p>
               <h2>Every section traces back to a verified source page</h2>
               <p>
-                Demand drafting is included inside Catena&apos;s managed
-                pre-litigation engagement so records, itemized bills, and draft
-                claims stay reconciled from one evidence set. We do not offer
-                claimant self-service templates or unverified standalone letter
-                writing detached from provider follow-through.
+                Our demand drafting services are built inside Catena&apos;s
+                managed pre-litigation workflow so records, itemized bills, and
+                draft claims stay verified from one evidence set. Inspect all
+                four tabs of the simulated August 28 Matter #2048 handoff below.
               </p>
             </div>
 
-            <div className="controls-grid-2">
-              {COMMERCIAL.demandPackageDeliverable.components.map((comp) => (
-                <div key={comp.title} className="control-card">
-                  <h3>{comp.title}</h3>
-                  <p>{comp.detail}</p>
-                </div>
-              ))}
+            <div className="dp3-binder-wrap">
+              <DemandBinder
+                id="demand-prep-binder-panel"
+                variant="handoff_aug28"
+                theme="light"
+                showBoundaryStrip={false}
+                showPriceLabel={false}
+                telemetrySource="demand_preparation"
+              />
             </div>
           </div>
         </section>
 
-        {/* Band 3: Dark Proof Band: Simulated Matter #2048 Bill-to-Visit Trace */}
+        {/* Band 3: Short Dark Section: Dated Reconciliation */}
         <section
+          id="demand-prep-reconciliation"
           className="band-obsidian"
           data-site-section="demand-prep-matter-2048-trace"
         >
           <div className="container">
             <div className="subpage-band-head is-dark">
               <p className="hero-category">
-                Simulated Matter #2048 · Briarwood Physical Therapy (Ex. D-B1)
+                Simulated Matter #2048 · Dated reconciliation
               </p>
-              <h2>What happens when billed visits and records disagree</h2>
+              <h2>What changed before attorney review?</h2>
               <p>
-                In Catena&apos;s simulated August 10 interim example, Briarwood
-                Physical Therapy submitted a 13-entry CPT ledger totaling
-                $2,715.00. Catena separates non-clinical administrative charges
-                from unsupported clinical visits so counsel sees exactly what is
-                verified and what remains open.
+                Follow how verified medical specials moved from the August 10
+                interim snapshot to the August 28 attorney handoff while
+                unsupported charges stayed excluded.
               </p>
             </div>
 
-            <div
-              className="rtd-bridge-strip"
-              aria-label="Simulated Matter #2048 Briarwood Physical Therapy reconciliation"
-            >
-              <div className="rtd-bridge-cell">
-                <span>Excluded admin fee (separate)</span>
-                <strong>$75.00</strong>
-                <small>
-                  06/18 ADMIN-NS no-show fee removed before clinical totals
-                  ($2,640.00 across 12 billed therapy visits)
-                </small>
-              </div>
-              <div className="rtd-bridge-cell is-verified">
-                <span>11 of 12 visits supported</span>
-                <strong>$2,420.00</strong>
-                <small>
-                  Matched to 11 signed daily SOAP notes (Ex. D-S1 to S11) inside{" "}
-                  {MATTER_2048_TOTALS.verified} verified interim specials
-                </small>
-              </div>
-              <div className="rtd-bridge-cell is-accent">
-                <span>1 unsupported visit held out</span>
-                <strong>$220.00</strong>
-                <small>
-                  07/19 CPT 97110 x 2 (Audit Flag #BV-07) held outside verified
-                  specials while supplemental note chase stayed open
-                </small>
-              </div>
-            </div>
-
-            <div className="subpage-well">
-              <div className="control-card">
-                <h3>Why those two exclusions stay separate</h3>
+            <div className="dp3-dated-grid">
+              <div className="dp3-dated-card">
+                <span className="dp3-dated-kicker">Interim snapshot</span>
+                <h3>August 10 · $9,640 verified.</h3>
                 <p>
-                  A $75.00 missed-appointment administrative fee is excluded
-                  before clinical visit totals because no clinical treatment
-                  occurred. The $220.00 charge for the July 19 visit is tracked
-                  separately as an unsupported clinical visit (#BV-07) while
-                  Catena pursues the missing signed SOAP note. Keeping those two
-                  categories distinct lets counsel inspect the exact line,
-                  underlying ledger, and follow-up record before deciding how to
-                  use the draft.
+                  Counsel requested an interim draft and held release while the
+                  hospital records and bill were outstanding.
+                </p>
+              </div>
+
+              <div className="dp3-dated-card">
+                <span className="dp3-dated-kicker">Follow-up closed</span>
+                <h3>August 20 · $220 remained excluded.</h3>
+                <p>
+                  Three follow-ups produced no signed note. Catena closed the
+                  request under the firm&apos;s instructions. The separate $75
+                  missed-visit fee also stayed out.
+                </p>
+              </div>
+
+              <div className="dp3-dated-card is-final">
+                <span className="dp3-dated-kicker">Attorney handoff</span>
+                <h3>August 28 · $13,060 verified.</h3>
+                <p>
+                  The hospital chart and $3,420 bill cleared August 27 and
+                  explain the entire increase. Counsel still decides the amount,
+                  terms and release.
                 </p>
               </div>
             </div>
+
+            <p className="dp3-math-strip">
+              <strong>Verified August 28 total:</strong> $1,180 + $4,200 +
+              $1,840 + $2,420 + $3,420 = <strong>$13,060</strong>.
+            </p>
 
             <div className="subpage-dark-cta-row">
               <TrackedLink
@@ -259,7 +208,7 @@ export default function PersonalInjuryDemandPreparationPage() {
                 ctaName="demand_prep_trace_sample"
                 eventName="brief_inspection_clicked"
               >
-                Trace #BV-07 in Simulated Matter #2048
+                Inspect the August 10 interim binder
               </TrackedLink>
               <Link
                 href="/records-to-demand#request-sample-pdf"
@@ -271,7 +220,7 @@ export default function PersonalInjuryDemandPreparationPage() {
           </div>
         </section>
 
-        {/* Band 4: When a Matter Enters & What Stays Open */}
+        {/* Band 4: Readiness Progression (3 Compact Columns) */}
         <section
           className="band-paper-alt"
           data-site-section="demand-prep-readiness"
@@ -279,33 +228,36 @@ export default function PersonalInjuryDemandPreparationPage() {
           <div className="container">
             <div className="subpage-band-head">
               <p className="hero-category">
-                Readiness tracking · From open chase to attorney review
+                Readiness progression · Included in managed pre-litigation
               </p>
               <h2>When to assign a matter and what stays visible</h2>
               <p>
-                Firms do not need to finish every provider chase before handing
-                a file into Catena&apos;s managed pre-litigation workflow.
-                Unresolved items stay documented until verified or closed under
-                counsel instruction.
+                We deliver the baseline inventory 7–10 days after each matter is
+                admitted; only the inventory carries that timing. Unlike a
+                standalone personal injury demand letter service that waits for
+                your team to finish chasing records, Catena enters while
+                treatment or provider requests are still open.
               </p>
             </div>
 
-            <div className="stack-map-list">
-              {READINESS_STEPS.map((step) => (
+            <div className="milestone-grid-3">
+              {READINESS_COLUMNS.map((col) => (
                 <div
-                  key={step.title}
-                  className={`stack-map-row is-${step.tone}`}
+                  key={col.step}
+                  className={`milestone-card${col.isFinal ? " is-final" : ""}`}
                 >
-                  <span className="stack-map-eyebrow">{step.eyebrow}</span>
-                  <h3>{step.title}</h3>
-                  <p>{step.detail}</p>
+                  <div className="milestone-top">
+                    <span className="stack-map-eyebrow">{col.step}</span>
+                  </div>
+                  <h3>{col.title}</h3>
+                  <p className="subpage-card-copy">{col.body}</p>
                 </div>
               ))}
             </div>
           </div>
         </section>
 
-        {/* Band 5: Attorney Approval Boundary & Next Steps */}
+        {/* Band 5: Concise Responsibilities Split */}
         <section
           className="band-paper"
           data-site-section="demand-prep-attorney-boundary"
@@ -317,10 +269,9 @@ export default function PersonalInjuryDemandPreparationPage() {
               </p>
               <h2>Who approves the demand?</h2>
               <p>
-                Your firm retains every client call, legal and clinical
-                evaluation, demand figure, edit, release decision, and
-                negotiation. Live work begins only after MSA, HIPAA BAA, Firm
-                Policy Card execution, and a written start window.
+                Catena prepares verified evidence and cited drafts behind the
+                scenes. Every client conversation and every legal decision stays
+                inside your office.
               </p>
             </div>
 
@@ -329,20 +280,20 @@ export default function PersonalInjuryDemandPreparationPage() {
                 <p className="ownership-col-label">Catena handles</p>
                 <ul className="ownership-list">
                   <li>
-                    <strong>Evidence assembly &amp; bill-to-visit audit</strong>
+                    <strong>Records &amp; billing verification</strong>
                     <span>
-                      Collects missing medical records and itemized bills,
-                      reconciles CPT lines against signed clinical notes, and
-                      indexes exhibits with page references.
+                      Follows up with providers for missing medical records and
+                      itemized bills, reconciles billed visits against signed
+                      notes, and separates unsupported charges.
                     </span>
                   </li>
                   <li>
-                    <strong>Firm-formatted draft or reconciled packet</strong>
+                    <strong>Cited draft or reconciled packet</strong>
                     <span>
-                      Prepares the draft demand package in your firm&apos;s
-                      format with an explicit gaps list, or returns a clean
-                      reconciled evidence packet if your firm drafts in its own
-                      system.
+                      Prepares a firm-formatted cited demand package with
+                      chronology and specials audit, or delivers the same
+                      reconciled evidence packet for firms using their own
+                      drafting tools.
                     </span>
                   </li>
                 </ul>
@@ -352,41 +303,116 @@ export default function PersonalInjuryDemandPreparationPage() {
                 <p className="ownership-col-label">Your firm exclusively</p>
                 <ul className="ownership-list">
                   <li>
-                    <strong>Client calls, replies &amp; cutoff judgment</strong>
+                    <strong>
+                      Client calls, replies &amp; clinical or legal judgments
+                    </strong>
                     <span>
-                      All client phone calls, free-text client replies,
-                      treatment cutoff decisions, and medical or legal
-                      evaluations remain strictly inside your office.
+                      Your team handles all client phone calls and written
+                      replies, clinical and legal evaluations, and treatment
+                      cutoff decisions.
                     </span>
                   </li>
                   <li>
-                    <strong>Demand amount, sending &amp; negotiation</strong>
+                    <strong>
+                      Valuation, editing, release, negotiation, liens &amp;
+                      funds
+                    </strong>
                     <span>
-                      Your attorney sets the demand figure, edits the letter,
-                      decides when to send it, negotiates with the carrier, and
-                      retains lien resolution and control of funds.
+                      Your attorney sets the demand amount, edits and releases
+                      the demand, negotiates with insurers, and retains lien
+                      resolution and control of funds.
                     </span>
                   </li>
                 </ul>
               </div>
             </div>
+          </div>
+        </section>
+
+        {/* Band 6: Isolated 3-Column Founding Offer & Reversed Closing CTAs */}
+        <section
+          id="demand-prep-offer"
+          className="band-paper-alt"
+          data-site-section="demand-prep-offer"
+        >
+          <div className="container">
+            <div
+              className="dp3-offer-card"
+              aria-label="Founding five-matter managed engagement offer"
+            >
+              <div className="dp3-offer-head">
+                <h3>Start inside the managed five-matter offer</h3>
+                <span>Included in managed service · Not standalone drafting</span>
+              </div>
+
+              <div className="dp3-offer-grid">
+                <div className="dp3-offer-tile">
+                  <span className="dp3-offer-kicker">Eligible scope</span>
+                  <strong className="dp3-offer-value">
+                    5 eligible pre-suit matters
+                  </strong>
+                  <span className="dp3-offer-sub">
+                    Bodily injury matters inside Catena&apos;s managed
+                    pre-litigation service
+                  </span>
+                </div>
+
+                <div className="dp3-offer-tile is-accent">
+                  <span className="dp3-offer-kicker">Founding rate</span>
+                  <strong className="dp3-offer-value">
+                    {COMMERCIAL.fixedBaseFeeFormatted} per matter
+                  </strong>
+                  <span className="dp3-offer-sub">
+                    {COMMERCIAL.foundingBatchTotalFormatted} base for five
+                  </span>
+                </div>
+
+                <div className="dp3-offer-tile">
+                  <span className="dp3-offer-kicker">Terms</span>
+                  <strong className="dp3-offer-value">
+                    {COMMERCIAL.scopeBounds.renewalPolicy.replace(/\.$/, "")}
+                  </strong>
+                  <span className="dp3-offer-sub">
+                    Scope limits and additional costs apply.
+                  </span>
+                </div>
+              </div>
+
+              <p className="dp3-offer-link-row">
+                <TrackedLink
+                  href="/founding-firms#pricing"
+                  className="text-link"
+                  ctaName="demand_prep_pricing"
+                  eventName="site_pricing_clicked"
+                >
+                  See scope, fees and terms
+                </TrackedLink>
+              </p>
+
+              <p className="dp3-offer-prereqs">
+                Live work begins after signed MSA, HIPAA BAA, Firm Policy Card,
+                written start window, and readiness. No client names or files
+                are needed for the walkthrough; do not send or upload live
+                client files.
+              </p>
+            </div>
 
             <div className="subpage-light-cta-row">
               <TrackedLink
-                href="/records-to-demand#rtd-demand-binder"
-                className="btn-primary"
-                ctaName="demand_prep_bottom_sample"
-                eventName="brief_inspection_clicked"
-              >
-                Inspect the simulated demand package
-              </TrackedLink>
-              <TrackedLink
                 href="/conversation?intent=walkthrough"
-                className="text-link"
+                className="btn-primary"
                 ctaName="demand_prep_walkthrough"
                 eventName="walkthrough_cta_clicked"
               >
-                Book or request a 15-minute walkthrough
+                Book a 15-minute walkthrough
+              </TrackedLink>
+              <TrackedLink
+                href="/records-to-demand#rtd-demand-binder"
+                className="text-link"
+                ctaName="demand_prep_bottom_sample"
+                eventName="brief_inspection_clicked"
+              >
+                Inspect the August 10 interim binder
               </TrackedLink>
               <Link
                 href="/managed-pre-litigation-services"

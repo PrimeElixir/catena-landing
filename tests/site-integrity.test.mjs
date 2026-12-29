@@ -1352,9 +1352,15 @@ test("Pre-Litigation Guides (/guides) and Guide 1 r7 preview meet editorial, num
   );
 });
 
-test("SEO r1 PR #3 commercial search pages meet buyer-differentiation, Matter #2048 accuracy, hygiene, and discoverability checks", () => {
+test("SEO r2/v3 commercial search pages meet revised order, five-matter offer, Matter #2048 arithmetic, hygiene, and discoverability checks", () => {
   const managedSrc = readRepoFile(
     "src/app/managed-pre-litigation-services/page.tsx",
+  );
+  const managedAuditSrc = readRepoFile(
+    "src/components/ManagedAuditShowcase.tsx",
+  );
+  const managedCssSrc = readRepoFile(
+    "src/app/managed-pre-litigation-services/managed.css",
   );
   const demandSrc = readRepoFile(
     "src/app/personal-injury-demand-preparation/page.tsx",
@@ -1363,6 +1369,8 @@ test("SEO r1 PR #3 commercial search pages meet buyer-differentiation, Matter #2
 
   for (const [label, src] of [
     ["managed-pre-litigation-services", managedSrc],
+    ["ManagedAuditShowcase", managedAuditSrc],
+    ["managed.css", managedCssSrc],
     ["personal-injury-demand-preparation", demandSrc],
   ]) {
     assert.equal(src.includes("\u2014"), false, `${label} contains em-dash`);
@@ -1374,6 +1382,17 @@ test("SEO r1 PR #3 commercial search pages meet buyer-differentiation, Matter #2
       `${label} contains auto-reject overclaim`,
     );
     assert.equal(/07\/29|July 29/i.test(src), false, `${label} contains superseded date`);
+    assert.equal(
+      /transition:\s*all/i.test(src),
+      false,
+      `${label} uses transition: all`,
+    );
+  }
+
+  for (const [label, src] of [
+    ["managed-pre-litigation-services", managedSrc],
+    ["personal-injury-demand-preparation", demandSrc],
+  ]) {
     assert.equal(
       /href="[^"]*\.pdf"/i.test(src),
       false,
@@ -1391,36 +1410,345 @@ test("SEO r1 PR #3 commercial search pages meet buyer-differentiation, Matter #2
     assert.equal(
       (src.match(/href="\/conversation\?intent=walkthrough"/g) || []).length,
       1,
-      `${label} must include exactly one optional walkthrough CTA`,
-    );
-    assert.ok(
-      src.includes("Book or request a 15-minute walkthrough"),
-      `${label} must label the walkthrough CTA accurately for scheduling or email request`,
+      `${label} must include exactly one walkthrough CTA`,
     );
     assert.ok(
       src.includes("Catena handles") && src.includes("Your firm exclusively"),
       `${label} must preserve canonical ownership grammar`,
     );
+    // Single compact five-matter founding offer + base + scope caveat + one standalone /founding-firms#pricing link + no fee schedules or file-upload invitation
+    const normalized = src.replace(/\s+/g, " ");
+    assert.ok(
+      normalized.includes("base for five") &&
+        normalized.includes("Scope limits and additional costs apply.") &&
+        normalized.includes("do not send or upload live client files."),
+      `${label} must display the compact five-matter founding base offer, scope caveat, and no-file warning`,
+    );
+    assert.equal(
+      (src.match(/COMMERCIAL\.fixedBaseFeeFormatted/g) || []).length,
+      1,
+      `${label} must show the $1,000 per-matter rate once (no repetition)`,
+    );
+    assert.equal(
+      (src.match(/COMMERCIAL\.foundingBatchTotalFormatted/g) || []).length,
+      1,
+      `${label} must show the $5,000 base once (no repetition)`,
+    );
+    assert.equal(
+      (src.match(/href="\/founding-firms#pricing"/g) || []).length,
+      1,
+      `${label} must include exactly one standalone /founding-firms#pricing link`,
+    );
+    assert.ok(
+      normalized.includes("See scope, fees and terms") &&
+        src.includes('eventName="site_pricing_clicked"'),
+      `${label} must track the standalone "See scope, fees and terms" link via TrackedLink site_pricing_clicked`,
+    );
+    assert.equal(
+      src.includes("extraProviderFee") || src.includes("continuationFee"),
+      false,
+      `${label} must leave fee schedules on the Founding Program page`,
+    );
   }
 
-  // Managed page-specific requirements
-  assert.ok(managedSrc.includes("last three files that missed a demand date"));
-  assert.ok(managedSrc.includes("One-time records retrieval vendor"));
-  assert.ok(managedSrc.includes("Internal team or standalone drafting"));
-  assert.ok(managedSrc.includes("Managed pre-litigation operator (Catena)"));
-  assert.ok(managedSrc.includes("Who pursues the itemized bill?"));
-  assert.ok(managedSrc.includes("Who takes unresolved choices back to the firm?"));
+  assert.ok(
+    managedSrc.includes('ctaName="managed_prelit_pricing"'),
+    "managed page must use managed_prelit_pricing on /founding-firms#pricing",
+  );
+  assert.ok(
+    demandSrc.includes('ctaName="demand_prep_pricing"'),
+    "demand prep page must use demand_prep_pricing on /founding-firms#pricing",
+  );
 
-  // Demand prep page-specific requirements (Matter #2048 Briarwood PT & no standalone promise)
-  assert.ok(demandSrc.includes("part of its managed pre-litigation service"));
-  assert.ok(demandSrc.includes("$2,715.00"));
-  assert.ok(demandSrc.includes("$75.00"));
-  assert.ok(demandSrc.includes("06/18 ADMIN-NS"));
-  assert.ok(demandSrc.includes("12 billed therapy visits"));
-  assert.ok(demandSrc.includes("11 of 12 visits supported"));
-  assert.ok(demandSrc.includes("$2,420.00"));
-  assert.ok(demandSrc.includes("$220.00"));
-  assert.ok(demandSrc.includes("#BV-07"));
+  // Managed page v3 section order and consolidated design direction checks
+  const managedSectionOrder = Array.from(
+    managedSrc.matchAll(/data-site-section="([^"]+)"/g),
+    (m) => m[1],
+  );
+  assert.deepEqual(managedSectionOrder, [
+    "managed-hero",
+    "managed-simulated-example",
+    "managed-deliverables",
+    "managed-firm-boundaries",
+    "managed-options-comparison",
+    "managed-how-to-start",
+  ]);
+  assert.ok(
+    managedSrc.includes("For plaintiff personal injury firms") &&
+      managedSrc.includes("Managed pre-litigation for stalled files") &&
+      managedSrc.includes(
+        "Your firm keeps every client call and every legal decision.",
+      ),
+    "managed page v3 must use agreed final hero copy",
+  );
+  // Hero primary button is an internal section jump (#managed-proof) and must not fire brief_inspection_clicked
+  assert.ok(
+    managedSrc.includes('<a href="#managed-proof" className="btn-primary">') &&
+      managedSrc.includes("Inspect Simulated Matter #2048") &&
+      managedSrc.includes('href="#managed-deliverables"') &&
+      managedSrc.includes('href="#managed-options-comparison"') &&
+      managedSrc.includes('href="#managed-how-to-start"'),
+    "managed page v3 hero must distinguish internal jumps from sample binder inspection",
+  );
+  // Interactive evidence: 3 required scenarios & exact Matter #2048 arithmetic ($1,180 EMS + $4,200 + $1,840 + $2,420 = $9,640; +$3,420 ED = $13,060)
+  assert.ok(
+    managedAuditSrc.includes("Billing reconciliation · #2048") &&
+      managedAuditSrc.includes("Treatment continuity · #2104") &&
+      managedAuditSrc.includes("Provider fee approval · #1894"),
+    "ManagedAuditShowcase must provide #2048, #2104, and #1894 scenarios",
+  );
+  assert.ok(
+    managedAuditSrc.includes("Redwood Valley EMS") &&
+      managedAuditSrc.includes("$1,180") &&
+      managedAuditSrc.includes("$4,200") &&
+      managedAuditSrc.includes("$1,840") &&
+      managedAuditSrc.includes("$2,420") &&
+      managedAuditSrc.includes("$9,640") &&
+      managedAuditSrc.includes("$3,420") &&
+      managedAuditSrc.includes("$13,060") &&
+      managedAuditSrc.includes("$75") &&
+      managedAuditSrc.includes("$220") &&
+      managedAuditSrc.includes("August 10 \\u2192 August 28") &&
+      managedAuditSrc.includes(
+        "Verified medical specials increased from $9,640 to $13,060 when the $3,420 hospital bill cleared. After three follow-ups produced no signed note, Catena closed the request on August 20 under firm policy. The $220 therapy charge stayed out of both drafts.",
+      ),
+    "ManagedAuditShowcase must reconcile all 5 Matter #2048 providers including $1,180 EMS and use Priya's single August 10 -> August 28 reconciliation without repeated date bridge paragraphs",
+  );
+  assert.equal(
+    managedAuditSrc.includes("mp3-date-bridge"),
+    false,
+    "ManagedAuditShowcase must remove the repeated two-column date paragraphs",
+  );
+  assert.ok(
+    managedAuditSrc.includes('trackSiteEvent("site_audit_scenario_selected"'),
+    "ManagedAuditShowcase must emit PostHog-only site_audit_scenario_selected on scenario switch",
+  );
+  assert.ok(
+    managedSrc.includes("Your first inventory in 7–10 days") &&
+      managedSrc.includes("Baseline inventory") &&
+      managedSrc.includes("Ongoing operational follow-through") &&
+      managedSrc.includes("Attorney review package") &&
+      managedSrc
+        .replace(/\s+/g, " ")
+        .includes(
+          "We deliver the baseline inventory 7–10 days after each matter is admitted. Timing for a draft depends on treatment, provider responses and your attorney&apos;s instructions.",
+        ),
+    "managed page r5 Band 3 must include exact heading, 3 columns, and single timing qualification",
+  );
+  assert.equal(
+    managedSrc.includes("applies exclusively to the baseline"),
+    false,
+    "managed page r5 Band 3 must remove the duplicate inventory footer timing warning",
+  );
+  assert.ok(
+    managedSrc.includes("Catena does not call") &&
+      managedSrc.includes("Where Catena works, and where we stop"),
+    "managed page r5 Band 4 must preserve consolidated boundaries",
+  );
+  // Band 5: Hiring comparison above shortened 4-row comparison table inside managed-options-comparison
+  const band5Start = managedSrc.indexOf('id="managed-options-comparison"');
+  const hiringHeadingPos = managedSrc.indexOf(
+    "Hire another paralegal, or hand off the work?",
+  );
+  const hiringLinkPos = managedSrc.indexOf('href="/hiring"');
+  const compareTablePos = managedSrc.indexOf("mp3-compare-table");
+  assert.ok(
+    band5Start > 0 &&
+      hiringHeadingPos > band5Start &&
+      hiringLinkPos > hiringHeadingPos &&
+      compareTablePos > hiringLinkPos,
+    "managed page r5 must place hiring comparison and /hiring link inside managed-options-comparison immediately above the comparison table",
+  );
+  assert.ok(
+    managedSrc.includes("Already recruiting?") &&
+      managedSrc.includes("Keep five files moving while you hire.") &&
+      managedSrc.includes("Scope varies by provider and contract.") &&
+      managedSrc.includes("Missing charts and itemized bills") &&
+      managedSrc.includes("Billed visits vs. signed notes") &&
+      managedSrc.includes("Baseline gap inventory") &&
+      managedSrc.includes("Cited draft or packet"),
+    "managed page r5 Band 5 must include exact hiring callout, single qualifier, and shortened 4-row comparison table",
+  );
+  assert.equal(
+    managedSrc.includes("Client calls & legal decisions"),
+    false,
+    "managed page r5 must remove the redundant Client calls & legal decisions row from the comparison table",
+  );
+  // Band 6 reversed closing CTA hierarchy: walkthrough primary button BEFORE secondary sample link
+  assert.ok(
+    managedSrc.includes("Book a 15-minute walkthrough") &&
+      managedSrc.indexOf("Book a 15-minute walkthrough") <
+        managedSrc.indexOf("Inspect the simulated demand package"),
+    "managed page v3 closing CTAs must place Book a 15-minute walkthrough primary before secondary sample link",
+  );
+  assert.equal(
+    /Why Notes|Compare Flow|Desktop.*Mobile|H1 switcher/i.test(managedSrc),
+    false,
+    "managed page v3 must exclude all sketch annotations and review chrome",
+  );
+
+  const demandHeroSrc = readRepoFile("src/components/DemandHeroExcerpt.tsx");
+  const demandCssSrc = readRepoFile(
+    "src/app/personal-injury-demand-preparation/demand-prep.css",
+  );
+  const binderSrc = readRepoFile("src/components/DemandBinder.tsx");
+
+  for (const [label, src] of [
+    ["DemandHeroExcerpt", demandHeroSrc],
+    ["demand-prep.css", demandCssSrc],
+    ["DemandBinder", binderSrc],
+  ]) {
+    assert.equal(src.includes("\u2014"), false, `${label} contains em-dash`);
+    assert.equal(/Work-Product/i.test(src), false, `${label} contains Work-Product`);
+    assert.equal(/Catena OS/i.test(src), false, `${label} contains Catena OS`);
+    assert.equal(/07\/29|July 29/i.test(src), false, `${label} contains superseded date`);
+    assert.equal(
+      /transition:\s*all/i.test(src),
+      false,
+      `${label} uses transition: all`,
+    );
+  }
+
+  // Demand prep v3 (r6) requirements: August 28 simulated draft & binder, hero letterhead excerpt, dated reconciliation, 3-column readiness, isolated offer, reversed CTAs
+  const demandSectionOrder = Array.from(
+    demandSrc.matchAll(/data-site-section="([^"]+)"/g),
+    (m) => m[1],
+  );
+  assert.deepEqual(demandSectionOrder, [
+    "demand-prep-hero",
+    "demand-prep-deliverables",
+    "demand-prep-matter-2048-trace",
+    "demand-prep-readiness",
+    "demand-prep-attorney-boundary",
+    "demand-prep-offer",
+  ]);
+  assert.ok(
+    demandSrc.includes("For plaintiff personal injury firms") &&
+      demandSrc.includes(
+        "Personal injury demand preparation built on verified records",
+      ) &&
+      demandSrc.includes(
+        "Your attorney controls the demand amount, final edits and",
+      ),
+    "demand prep v3 must use agreed final hero copy",
+  );
+  assert.ok(
+    demandHeroSrc.includes("August 28 · Simulated draft for attorney review") &&
+      demandHeroSrc.includes("On May 8, Alder Creek Orthopedics referred D.R. for physical therapy.") &&
+      demandHeroSrc.includes("Ex. D · $2,420") &&
+      demandHeroSrc.includes("Ex. D-B1") &&
+      demandHeroSrc.includes("Ex. D-S1–S11") &&
+      demandHeroSrc.includes("Ex. B-N4–N5") &&
+      demandHeroSrc.includes("Settlement demand · [Amount set by counsel]") &&
+      demandHeroSrc
+        .replace(/\s+/g, " ")
+        .includes(
+          "The $13,060 covers documented medical expenses. Your attorney sets the demand amount and decides when to send.",
+        ),
+    "DemandHeroExcerpt must render August 28 plain-language adaptation, default-open Ex. D citation, and exact simplified counsel-set settlement demand note",
+  );
+  assert.ok(
+    demandSrc.includes('<a href="#demand-prep-binder" className="btn-primary">') &&
+      demandSrc.includes('variant="handoff_aug28"') &&
+      demandSrc.includes('telemetrySource="demand_preparation"'),
+    "demand prep v3 must jump hero CTA to on-page August 28 binder with demand_preparation telemetry source",
+  );
+  assert.ok(
+    demandSrc.includes("What changed before attorney review?") &&
+      demandSrc.includes("August 10 · $9,640 verified.") &&
+      demandSrc.includes("August 20 · $220 remained excluded.") &&
+      demandSrc.includes("August 28 · $13,060 verified.") &&
+      demandSrc.includes("$1,180 + $4,200 +") &&
+      demandSrc.includes("$13,060") &&
+      demandSrc.includes("demand drafting services") &&
+      demandSrc.includes("personal injury demand letter service"),
+    "demand prep v3 must include dated August 10 -> 20 -> 28 reconciliation, arithmetic verification, and natural firm-facing search phrasing",
+  );
+  assert.equal(
+    demandSrc.includes("$2,715"),
+    false,
+    "demand prep v3 dark section must keep the detailed $2,715 - $75 - $220 calculation inside the audit evidence view rather than repeating it in Band 3",
+  );
+  assert.equal(
+    (demandSrc.match(/7–10 days/g) || []).length,
+    1,
+    "demand prep v3 must state the 7-10 day baseline inventory timing exactly once",
+  );
+  assert.ok(
+    demandSrc.includes("Assign during treatment") &&
+      demandSrc.includes("See the baseline inventory") &&
+      demandSrc.includes("Prepare a draft as evidence and counsel's direction allow"),
+    "demand prep v3 must present the 3 compact readiness columns",
+  );
+  assert.ok(
+    demandSrc.includes("Book a 15-minute walkthrough") &&
+      demandSrc.includes("Inspect the August 10 interim binder") &&
+      demandSrc.indexOf("Book a 15-minute walkthrough") <
+        demandSrc.lastIndexOf("Inspect the August 10 interim binder"),
+    "demand prep v3 closing CTAs must lead with Book a 15-minute walkthrough before the clearly labeled August 10 interim binder link",
+  );
+  assert.equal(
+    /outward-draft hygiene|Gap 01|Why Notes|Compare Flow|free-text/i.test(
+      `${demandSrc}\n${demandHeroSrc}`,
+    ),
+    false,
+    "demand prep v3 must exclude internal labels, sketch chrome, and free-text jargon",
+  );
+  // Cross-check August 28 orthopedic encounter subtotals against single-source ALDER_CREEK_14_LINES by date and exhibit
+  const sumOrthoDates = (dates) =>
+    ALDER_CREEK_14_LINES.filter((l) => dates.includes(l.date)).reduce(
+      (s, l) => s + l.cents,
+      0,
+    );
+  const orthoBuckets = [
+    { id: "aug28-chron-0412", date: "04/12", dates: ["04/12"], exhibit: "Ex. B-N1–N3", expected: 99500, label: "$995" },
+    { id: "aug28-chron-0508", date: "05/08", dates: ["05/08"], exhibit: "Ex. B-N4–N5", expected: 47000, label: "$470" },
+    { id: "aug28-chron-0529-0605", date: "05/29–06/05", dates: ["05/29", "06/05"], exhibit: "Ex. B-N6–N7", expected: 54500, label: "$545" },
+    { id: "aug28-chron-0612", date: "06/12", dates: ["06/12"], exhibit: "Ex. B-N8–N9", expected: 131500, label: "$1,315" },
+    { id: "aug28-chron-0626-0728", date: "06/26–07/28", dates: ["06/26", "07/14", "07/28"], exhibit: "Ex. B-N10–N12", expected: 87500, label: "$875" },
+  ];
+  const coveredDates = new Set(orthoBuckets.flatMap((b) => b.dates));
+  for (const line of ALDER_CREEK_14_LINES) {
+    assert.ok(
+      coveredDates.has(line.date),
+      `ALDER_CREEK_14_LINES date ${line.date} is not assigned to an August 28 chronology bucket`,
+    );
+  }
+  assert.equal(
+    orthoBuckets.reduce((s, b) => s + sumOrthoDates(b.dates), 0),
+    420000,
+    "All five dated orthopedic buckets must reconcile exactly to $4,200.00",
+  );
+  for (const bucket of orthoBuckets) {
+    const actualCents = sumOrthoDates(bucket.dates);
+    assert.equal(actualCents, bucket.expected, `ALDER_CREEK_14_LINES mismatch for ${bucket.date}`);
+    const rowBlockMatch = binderSrc.match(
+      new RegExp(`id:\\s*"${bucket.id}"[\\s\\S]*?internalOnly:\\s*false`),
+    );
+    assert.ok(rowBlockMatch, `Missing August 28 chronology row ${bucket.id}`);
+    const rowBlock = rowBlockMatch[0];
+    assert.ok(
+      rowBlock.includes(`date: "${bucket.date}"`) &&
+        rowBlock.includes(`notesRef: "${bucket.exhibit}"`) &&
+        rowBlock.includes(`billRef: "Ex. B-B1 (${bucket.label} of $4,200)"`) &&
+        rowBlock.includes(`amount: "${bucket.label}*"`),
+      `DemandBinder August 28 row ${bucket.id} must match ${bucket.date} / ${bucket.exhibit} / ${bucket.label}`,
+    );
+  }
+  assert.equal(
+    binderSrc.includes("$1,420"),
+    false,
+    "DemandBinder August 28 chronology must not misallocate $545 (May 29/June 5) into June 26-July 28 as $1,420",
+  );
+  assert.ok(
+    binderSrc.includes("handoff_aug28") &&
+      binderSrc.includes("telemetrySource") &&
+      binderSrc.includes("focusAnchorTarget") &&
+      binderSrc.includes("cervical collar") &&
+      binderSrc.includes("flexible lumbar brace") &&
+      binderSrc.includes("interrupting sleep"),
+    "DemandBinder August 28 mode must reconcile clinical dates, exhibit citations, sleep/lifting/driving impact, focus transfer, and demand_preparation telemetry",
+  );
 
   // /records-to-demand discoverability while preserving existing Guides bridge & anchors
   assert.ok(rtdSrc.includes('href="/managed-pre-litigation-services"'));

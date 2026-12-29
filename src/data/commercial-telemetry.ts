@@ -181,60 +181,72 @@ export const COMMERCIAL_ROUTES: Readonly<
   "managed-pre-litigation-services": {
     route: "managed-pre-litigation-services",
     canonicalPath: "/managed-pre-litigation-services",
-    pageVersion: COMMERCIAL_PAGE_VERSION,
+    pageVersion: "v3",
     surface: "commercial",
     trackEngagement: true,
     trackScrollDepth: true,
     notes:
-      "Helps a PI operations manager compare managed pre-litigation follow-up, one-time records retrieval, and internal drafting, leading deliberately to Simulated Matter #2048.",
+      "v3 managed pre-litigation commercial page: hero with Matter #2048 reconciliation card, dark interactive 3-scenario evidence showcase (#2048/#2104/#1894), Day 7-10 deliverables and 5-row baseline inventory, consolidated responsibilities split, qualified 5-row comparison matrix, and isolated five-matter founding offer (managed-how-to-start) with reversed closing CTA hierarchy.",
     sections: [
       {
         id: "managed-hero",
-        label: "Managed pre-litigation overview and three-file backlog check",
+        label: "Managed pre-litigation hero and Matter #2048 reconciliation card",
       },
       {
-        id: "managed-options-comparison",
-        label: "Compare retrieval, drafting, and managed operations",
+        id: "managed-simulated-example",
+        label: "Interactive evidence: simulated #2048, #2104, and #1894 audit log",
       },
       {
-        id: "managed-incomplete-file-walkthrough",
-        label: "How to test a provider on one incomplete file",
+        id: "managed-deliverables",
+        label: "Your first inventory in 7-10 days and 5-row baseline table",
       },
       {
         id: "managed-firm-boundaries",
-        label: "What your firm retains and next steps",
+        label: "Where Catena works and where we stop",
+      },
+      {
+        id: "managed-options-comparison",
+        label: "Service comparison matrix: retrieval, drafting, or Catena",
+      },
+      {
+        id: "managed-how-to-start",
+        label: "How to start: isolated five-matter founding offer and closing CTAs",
       },
     ],
   },
   "personal-injury-demand-preparation": {
     route: "personal-injury-demand-preparation",
     canonicalPath: "/personal-injury-demand-preparation",
-    pageVersion: COMMERCIAL_PAGE_VERSION,
+    pageVersion: "v3",
     surface: "commercial",
     trackEngagement: true,
     trackScrollDepth: true,
     notes:
-      "Shows a partner what reaches counsel inside Catena's managed service, how Simulated Matter #2048 separates admin exclusions from unsupported visits, and where attorney approval stays.",
+      "v3 demand preparation commercial page: hero with August 28 simulated draft excerpt and default-open Ex. D citation, interactive 4-tab August 28 DemandBinder (attributed to demand_preparation), dated August 10 -> August 20 -> August 28 reconciliation dark band, 3-column readiness, concise responsibilities split, and isolated non-nested demand-prep-offer card with reversed closing CTAs.",
     sections: [
       {
         id: "demand-prep-hero",
-        label: "Demand preparation inside the managed service",
+        label: "Demand preparation hero and August 28 simulated draft excerpt",
       },
       {
         id: "demand-prep-deliverables",
-        label: "What reaches your attorney's desk",
+        label: "Interactive August 28 Matter #2048 demand package binder",
       },
       {
         id: "demand-prep-matter-2048-trace",
-        label: "Simulated Matter #2048 bill-to-visit trace",
+        label: "Dated reconciliation: August 10 to August 20 to August 28",
       },
       {
         id: "demand-prep-readiness",
-        label: "When to assign a matter and what stays open",
+        label: "Three-stage readiness progression and Day 7-10 inventory boundary",
       },
       {
         id: "demand-prep-attorney-boundary",
-        label: "Attorney approval boundary and next steps",
+        label: "Who approves the demand: Catena vs. your firm",
+      },
+      {
+        id: "demand-prep-offer",
+        label: "Isolated five-matter managed offer and closing CTAs",
       },
     ],
   },
