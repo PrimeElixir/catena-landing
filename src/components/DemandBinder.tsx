@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { BriarwoodPtStrip } from "@/components/proof/BriarwoodPtStrip";
 import { DraftDemandLetterView } from "@/components/proof/DraftDemandLetterView";
 import { ScopeBoundariesView } from "@/components/proof/ScopeBoundariesView";
@@ -29,6 +29,154 @@ const TABS: ReadonlyArray<{ id: BinderTab; label: string }> = [
   { id: "scope", label: "Scope" },
 ];
 
+const AUG28_TABS: ReadonlyArray<{ id: Exclude<BinderTab, "scope">; label: string }> = [
+  { id: "letter", label: "Draft letter" },
+  { id: "chronology", label: "Chronology" },
+  { id: "specials", label: "Specials audit" },
+  { id: "exhibits", label: "Gaps & decisions" },
+];
+
+const AUG28_CHRONOLOGY_ROWS = [
+  {
+    id: "aug28-chron-0409-ems",
+    date: "04/09",
+    provider: "Redwood Valley EMS",
+    summary: "Scene response (17:18 EDT), acute cervical pain 8/10, cervical collar, ambulance transport to ED.",
+    notesRef: "Ex. A-R1",
+    billRef: "Ex. A-B1",
+    amount: "$1,180",
+    internalOnly: false,
+  },
+  {
+    id: "aug28-chron-0409-ed",
+    date: "04/09",
+    provider: "Lindenwood Regional Medical Center ED",
+    summary: "ED evaluation, cervical spine CT without contrast, acute parenteral analgesia, orthopedic referral.",
+    notesRef: "Ex. E-R1–R5",
+    billRef: "Ex. E-B1",
+    amount: "$3,420",
+    internalOnly: false,
+  },
+  {
+    id: "aug28-chron-0412",
+    date: "04/12",
+    provider: "Alder Creek Orthopedics",
+    summary: "Initial consult, cervical and lumbar radiographs, cervical collar dispensed, lumbar MRI ordered.",
+    notesRef: "Ex. B-N1–N3",
+    billRef: "Ex. B-B1 ($995 of $4,200)",
+    amount: "$995*",
+    internalOnly: false,
+  },
+  {
+    id: "aug28-chron-0503",
+    date: "05/03",
+    provider: "Clearview Spine Imaging",
+    summary: "Lumbar MRI without contrast confirming focal L4–L5 posterior disc protrusion with mild foraminal narrowing.",
+    notesRef: "Ex. C-R1",
+    billRef: "Ex. C-B1",
+    amount: "$1,840",
+    internalOnly: false,
+  },
+  {
+    id: "aug28-chron-0508",
+    date: "05/08",
+    provider: "Alder Creek Orthopedics",
+    summary: "MRI review, flexible lumbar brace prescribed, and referral for physical therapy.",
+    notesRef: "Ex. B-N4–N5",
+    billRef: "Ex. B-B1 ($470 of $4,200)",
+    amount: "$470*",
+    internalOnly: false,
+  },
+  {
+    id: "aug28-chron-0510-0728",
+    date: "05/10–07/28",
+    provider: "Briarwood Physical Therapy",
+    summary: "Initial PT evaluation (May 10) and 10 documented rehabilitation sessions through July 28.",
+    notesRef: "Ex. D-S1–S11",
+    billRef: "Ex. D-B1",
+    amount: "$2,420",
+    internalOnly: false,
+  },
+  {
+    id: "aug28-chron-0612",
+    date: "06/12",
+    provider: "Alder Creek Orthopedics",
+    summary: "Fluoroscopy-guided lumbar facet injections at L4–L5 and L5–S1 with triamcinolone medication.",
+    notesRef: "Ex. B-N8–N9",
+    billRef: "Ex. B-B1 ($1,315 of $4,200)",
+    amount: "$1,315*",
+    internalOnly: false,
+  },
+  {
+    id: "aug28-chron-0626-0728",
+    date: "06/26–07/28",
+    provider: "Alder Creek Orthopedics",
+    summary: "Post-injection reassessments (06/26, 07/14) and July 28 discharge with home exercise program.",
+    notesRef: "Ex. B-N10–N12",
+    billRef: "Ex. B-B1 (bal. of $4,200)",
+    amount: "$1,420*",
+    internalOnly: false,
+  },
+  {
+    id: "aug28-chron-0721-esc",
+    date: "07/21",
+    provider: "Retrieval log · Lindenwood Regional ED",
+    summary: "Supervisor escalation on open hospital request; HIM Director escalation August 25 cleared Ex. E ($3,420) on August 27.",
+    notesRef: "Retrieval log",
+    billRef: "Cleared 08/27",
+    amount: "Resolved",
+    internalOnly: true,
+  },
+  {
+    id: "aug28-chron-0820-pt",
+    date: "08/20",
+    provider: "Audit log · Briarwood Physical Therapy",
+    summary: "Three follow-ups produced no signed note for 07/19 ($220); request closed under firm instructions. Separate 06/18 $75 missed-visit fee also stayed excluded.",
+    notesRef: "Ex. D-B1",
+    billRef: "Excluded",
+    amount: "-$295",
+    internalOnly: true,
+  },
+] as const;
+
+const AUG28_SPECIALS_ROWS = [
+  {
+    id: "aug28-spec-ems",
+    provider: "Redwood Valley EMS",
+    exhibit: "Ex. A-R1 / Ex. A-B1",
+    detail: "April 9 scene run sheet and itemized ground ambulance transport bill verified.",
+    verified: "$1,180",
+  },
+  {
+    id: "aug28-spec-ortho",
+    provider: "Alder Creek Orthopedics",
+    exhibit: "Ex. B-N1–N12 / Ex. B-B1",
+    detail: "14 itemized lines verified after replacing one-line balance summary. Includes April 12 ($995, Ex. B-N1–N3) and June 12 ($1,315, Ex. B-N8–N9) subtotals counted once.",
+    verified: "$4,200",
+  },
+  {
+    id: "aug28-spec-mri",
+    provider: "Clearview Spine Imaging",
+    exhibit: "Ex. C-R1 / Ex. C-B1",
+    detail: "May 3 lumbar MRI report and technical/professional billing matched to April 12 orthopedic referral.",
+    verified: "$1,840",
+  },
+  {
+    id: "aug28-spec-briarwood",
+    provider: "Briarwood Physical Therapy",
+    exhibit: "Ex. D-S1–S11 / Ex. D-B1",
+    detail: "$2,715 submitted less $75 missed-visit fee (excluded separately) and $220 undocumented July 19 visit = $2,420 across 11 supported visits.",
+    verified: "$2,420",
+  },
+  {
+    id: "aug28-spec-ed",
+    provider: "Lindenwood Regional Medical Center ED",
+    exhibit: "Ex. E-R1–R5 / Ex. E-B1",
+    detail: "April 9 ED chart and UB-04 facility bill cleared August 27 (distinct from EMS) and added to the August 28 handoff.",
+    verified: "$3,420",
+  },
+] as const;
+
 export function InspectInterimDraftLink({
   className = "btn-primary",
   children = "Inspect August 10 interim draft",
@@ -56,13 +204,18 @@ export function DemandBinder({
   showBoundaryStrip = true,
   showPrintAction = false,
   showPriceLabel = false,
+  variant = "interim_aug10",
+  telemetrySource = "records_to_demand",
 }: {
   id?: string;
   theme?: "dark" | "light";
   showBoundaryStrip?: boolean;
   showPrintAction?: boolean;
   showPriceLabel?: boolean;
+  variant?: "interim_aug10" | "handoff_aug28";
+  telemetrySource?: string;
 }) {
+  const isAug28 = variant === "handoff_aug28";
   const [activeTab, setActiveTab] = useState<BinderTab>("letter");
   const [timelineMode, setTimelineMode] = useState<TimelineMode>("attorney");
   const [selectedClaimId, setSelectedClaimId] =
@@ -79,15 +232,59 @@ export function DemandBinder({
   const traceSectionRef = useRef<HTMLDivElement | null>(null);
   const claimButtonRefs = useRef<Record<string, HTMLButtonElement | null>>({});
 
+  const jumpToAug28Evidence = useCallback(
+    (
+      tab: Exclude<BinderTab, "scope">,
+      targetId: string,
+      contextLabel: string,
+      source = telemetrySource,
+    ) => {
+      setActiveTab(tab);
+      setHighlightedTargetId(targetId);
+      setReturnContext({
+        claimId: "briarwood-pt",
+        contextLabel,
+      });
+      trackSiteEvent("binder_tab_selected", {
+        tab,
+        source,
+      });
+      window.requestAnimationFrame(() => {
+        window.requestAnimationFrame(() => {
+          const primaryEl = targetId ? document.getElementById(targetId) : null;
+          const mobileEl = targetId
+            ? document.getElementById(`${targetId}-mobile`)
+            : null;
+          const targetEl =
+            (primaryEl && primaryEl.offsetParent !== null
+              ? primaryEl
+              : mobileEl && mobileEl.offsetParent !== null
+                ? mobileEl
+                : null) ?? wrapperRef.current;
+          if (targetEl) {
+            const reduced = window.matchMedia(
+              "(prefers-reduced-motion: reduce)",
+            ).matches;
+            targetEl.scrollIntoView({
+              behavior: reduced ? "auto" : "smooth",
+              block: "center",
+            });
+          }
+        });
+      });
+    },
+    [telemetrySource],
+  );
+
   const openLetterAndScroll = useCallback(() => {
     setActiveTab("letter");
     setHighlightedTargetId(null);
     setReturnContext(null);
     trackSiteEvent("binder_tab_selected", {
       tab: "letter",
-      source: "inspect_interim_draft_cta",
+      source: isAug28 ? telemetrySource : "inspect_interim_draft_cta",
     });
-    if (window.location.hash !== "#rtd-demand-binder") {
+    if (!isAug28 && window.location.hash !== "#rtd-demand-binder") {
       window.history.replaceState(null, "", "#rtd-demand-binder");
     }
     window.requestAnimationFrame(() => {
@@ -105,9 +302,33 @@ export function DemandBinder({
         letterTabRef.current?.focus({ preventScroll: true });
       });
     });
-  }, []);
+  }, [isAug28, telemetrySource]);
 
   useEffect(() => {
+    if (isAug28) {
+      const onDemandJump = (event: Event) => {
+        const detail = (
+          event as CustomEvent<{
+            tab?: Exclude<BinderTab, "scope">;
+            targetId?: string;
+          }>
+        ).detail;
+        const tab = detail?.tab ?? "letter";
+        const targetId = detail?.targetId ?? "";
+        const label =
+          targetId === "aug28-chron-0508"
+            ? "May 8 physical therapy referral (Ex. B-N4–N5)"
+            : targetId === "aug28-spec-briarwood"
+              ? "Briarwood Physical Therapy calculation ($2,715 - $75 - $220 = $2,420)"
+              : "Simulated Matter #2048 evidence";
+        jumpToAug28Evidence(tab, targetId, label, telemetrySource);
+      };
+      window.addEventListener("catena:demand-binder-jump", onDemandJump);
+      return () => {
+        window.removeEventListener("catena:demand-binder-jump", onDemandJump);
+      };
+    }
+
     const onInspectDraft = () => openLetterAndScroll();
     const onHashChange = () => {
       if (
@@ -125,7 +346,707 @@ export function DemandBinder({
       window.removeEventListener("catena:open-interim-draft", onInspectDraft);
       window.removeEventListener("hashchange", onHashChange);
     };
-  }, [openLetterAndScroll]);
+  }, [isAug28, jumpToAug28Evidence, openLetterAndScroll, telemetrySource]);
+
+  const handleAug28TabKeyDown = (
+    event: KeyboardEvent<HTMLButtonElement>,
+    index: number,
+  ) => {
+    let nextIndex: number | null = null;
+    if (event.key === "ArrowRight" || event.key === "ArrowDown") {
+      nextIndex = (index + 1) % AUG28_TABS.length;
+    } else if (event.key === "ArrowLeft" || event.key === "ArrowUp") {
+      nextIndex = (index - 1 + AUG28_TABS.length) % AUG28_TABS.length;
+    } else if (event.key === "Home") {
+      nextIndex = 0;
+    } else if (event.key === "End") {
+      nextIndex = AUG28_TABS.length - 1;
+    }
+    if (nextIndex === null) return;
+    event.preventDefault();
+    const nextTab = AUG28_TABS[nextIndex];
+    setActiveTab(nextTab.id);
+    setHighlightedTargetId(null);
+    setReturnContext(null);
+    trackSiteEvent("binder_tab_selected", {
+      tab: nextTab.id,
+      source: telemetrySource,
+    });
+    const nextBtn = document.getElementById(`dp3-binder-tab-${nextTab.id}`);
+    nextBtn?.focus();
+  };
+
+  const pkg = COMMERCIAL.demandPackageDeliverable;
+
+  const visibleAug28Chron =
+    timelineMode === "exhibit"
+      ? AUG28_CHRONOLOGY_ROWS.filter((r) => !r.internalOnly)
+      : AUG28_CHRONOLOGY_ROWS;
+
+  if (isAug28) {
+    return (
+      <div
+        ref={wrapperRef}
+        id={id}
+        className={`binder-wrapper ${theme === "light" ? "is-light" : ""}`}
+      >
+        <div className="binder-screen-only">
+          <div className="binder-controls">
+            <div
+              className="segmented-control"
+              role="tablist"
+              aria-label="Simulated Matter #2048 August 28 demand package sections"
+            >
+              {AUG28_TABS.map((t, idx) => {
+                const selected = t.id === activeTab;
+                return (
+                  <button
+                    key={t.id}
+                    id={`dp3-binder-tab-${t.id}`}
+                    ref={t.id === "letter" ? letterTabRef : undefined}
+                    type="button"
+                    role="tab"
+                    aria-selected={selected}
+                    aria-controls={`dp3-binder-panel-${t.id}`}
+                    tabIndex={selected ? 0 : -1}
+                    onClick={() => {
+                      setActiveTab(t.id);
+                      setHighlightedTargetId(null);
+                      setReturnContext(null);
+                      trackSiteEvent("binder_tab_selected", {
+                        tab: t.id,
+                        source: telemetrySource,
+                      });
+                    }}
+                    onKeyDown={(e) => handleAug28TabKeyDown(e, idx)}
+                  >
+                    {t.label}
+                  </button>
+                );
+              })}
+            </div>
+            <span
+              className="data-mono"
+              style={{ color: "var(--status-verified)" }}
+            >
+              5 providers verified · Aug 28 handoff · $13,060
+            </span>
+          </div>
+
+          <div
+            className={`binder-sheet ${theme === "light" ? "is-light" : ""}`}
+          >
+            <div className="binder-sheet-header">
+              <div style={{ display: "grid", gap: "0.25rem" }}>
+                <div>
+                  <strong>
+                    Simulated Matter #2048 · August 28 attorney handoff ($13,060
+                    verified across Exhibits A–E)
+                  </strong>
+                </div>
+                <span className="muted" style={{ fontSize: "var(--text-sm)" }}>
+                  {MATTER_2048_BINDER.ownerLine} · {SAMPLE_TAG}
+                </span>
+              </div>
+              <div>
+                <span className="data-mono">
+                  $13,355 raw &rarr; $13,280 clinical &rarr; $13,060 verified
+                </span>
+              </div>
+            </div>
+
+            <div className="rtd-binder-body">
+              {returnContext && activeTab !== "letter" && (
+                <div
+                  className="rtd-return-bar"
+                  role="region"
+                  aria-label="Return to draft letter"
+                >
+                  <span>
+                    Inspecting source evidence:{" "}
+                    <strong>{returnContext.contextLabel}</strong>
+                  </span>
+                  <button
+                    type="button"
+                    className="rtd-return-btn"
+                    onClick={() => {
+                      setActiveTab("letter");
+                      setHighlightedTargetId(null);
+                      setReturnContext(null);
+                      letterTabRef.current?.focus({ preventScroll: true });
+                    }}
+                  >
+                    &larr; Back to Draft letter
+                  </button>
+                </div>
+              )}
+
+              {activeTab === "letter" && (
+                <div
+                  id="dp3-binder-panel-letter"
+                  role="tabpanel"
+                  aria-labelledby="dp3-binder-tab-letter"
+                >
+                  <div className="dp3-aug28-letter-meta">
+                    <span>
+                      <strong>Mercer &amp; Thorne Injury Law</strong> · August
+                      28, 2025 · Re: Bodily Injury Settlement Offer · Sample
+                      Claimant D.R. (DOL: April 9, 2025)
+                    </span>
+                    <span className="dp3-aug28-specials-tag">
+                      Exhibits A–E enclosed · $13,060 verified
+                    </span>
+                  </div>
+
+                  <div className="dp3-aug28-letter-prose">
+                    <p>
+                      <strong>
+                        I. Collision, Emergency Transport &amp; Emergency
+                        Department Care.
+                      </strong>{" "}
+                      On April 9, 2025, at approximately 17:18 EDT, your insured
+                      struck the rear of Sample Claimant D.R.&apos;s stationary
+                      vehicle at an intersection. Redwood Valley EMS documented
+                      acute cervical pain (8/10), applied a cervical
+                      immobilization collar, and transported D.R. by ambulance
+                      to Lindenwood Regional Medical Center (
+                      <button
+                        type="button"
+                        className="dp3-cite-btn rtd-jump-btn"
+                        onClick={() =>
+                          jumpToAug28Evidence(
+                            "specials",
+                            "aug28-spec-ems",
+                            "Ex. A · Redwood Valley EMS ($1,180)",
+                          )
+                        }
+                      >
+                        Ex. A · $1,180
+                      </button>
+                      ). At Lindenwood Regional Emergency Department, physicians
+                      completed an emergency evaluation, obtained a cervical
+                      spine CT scan without contrast to rule out acute fracture,
+                      and administered acute parenteral analgesia before
+                      discharging D.R. with orthopedic follow-up instructions (
+                      <button
+                        type="button"
+                        className="dp3-cite-btn rtd-jump-btn"
+                        onClick={() =>
+                          jumpToAug28Evidence(
+                            "specials",
+                            "aug28-spec-ed",
+                            "Ex. E · Lindenwood Regional ED ($3,420)",
+                          )
+                        }
+                      >
+                        Ex. E · $3,420
+                      </button>
+                      ).
+                    </p>
+
+                    <p>
+                      <strong>
+                        II. Orthopedic Evaluation &amp; Objective MRI Findings.
+                      </strong>{" "}
+                      On April 12, 2025, D.R. presented to Alder Creek
+                      Orthopedics with persistent neck stiffness and radiating
+                      lumbar pain; radiographs were obtained, a cervical collar
+                      was dispensed, and a lumbar MRI was ordered (
+                      <button
+                        type="button"
+                        className="dp3-cite-btn rtd-jump-btn"
+                        onClick={() =>
+                          jumpToAug28Evidence(
+                            "chronology",
+                            "aug28-chron-0412",
+                            "Ex. B-N1–N3 · April 12 orthopedic evaluation",
+                          )
+                        }
+                      >
+                        Ex. B-N1–N3
+                      </button>
+                      ). On May 3, 2025, an outpatient lumbar MRI without
+                      contrast at Clearview Spine Imaging confirmed a focal
+                      L4–L5 posterior disc protrusion with mild bilateral neural
+                      foraminal narrowing (
+                      <button
+                        type="button"
+                        className="dp3-cite-btn rtd-jump-btn"
+                        onClick={() =>
+                          jumpToAug28Evidence(
+                            "specials",
+                            "aug28-spec-mri",
+                            "Ex. C · Clearview Spine Imaging ($1,840)",
+                          )
+                        }
+                      >
+                        Ex. C · $1,840
+                      </button>
+                      ).
+                    </p>
+
+                    <p>
+                      <strong>
+                        III. Rehabilitative &amp; Interventional Treatment
+                        Course.
+                      </strong>{" "}
+                      At the May 8, 2025 MRI review, Alder Creek Orthopedics
+                      prescribed a flexible lumbar brace and referred D.R. for
+                      physical therapy (
+                      <button
+                        type="button"
+                        className="dp3-cite-btn rtd-jump-btn"
+                        onClick={() =>
+                          jumpToAug28Evidence(
+                            "chronology",
+                            "aug28-chron-0508",
+                            "Ex. B-N4–N5 · May 8 lumbar brace and PT referral",
+                          )
+                        }
+                      >
+                        Ex. B-N4–N5
+                      </button>
+                      ). D.R. completed an initial evaluation at Briarwood
+                      Physical Therapy on May 10 and ten documented
+                      rehabilitation sessions through July 28 (
+                      <button
+                        type="button"
+                        className="dp3-cite-btn rtd-jump-btn"
+                        onClick={() =>
+                          jumpToAug28Evidence(
+                            "specials",
+                            "aug28-spec-briarwood",
+                            "Ex. D · Briarwood Physical Therapy ($2,420)",
+                          )
+                        }
+                      >
+                        Ex. D · $2,420
+                      </button>
+                      ). On June 12, 2025, the orthopedist performed
+                      fluoroscopy-guided lumbar facet injections at L4–L5 and
+                      L5–S1 with triamcinolone medication (
+                      <button
+                        type="button"
+                        className="dp3-cite-btn rtd-jump-btn"
+                        onClick={() =>
+                          jumpToAug28Evidence(
+                            "chronology",
+                            "aug28-chron-0612",
+                            "Ex. B-N8–N9 · June 12 lumbar facet procedure notes",
+                          )
+                        }
+                      >
+                        Ex. B-N8–N9
+                      </button>
+                      ), followed by reassessments on June 26 and July 14 and
+                      discharge on July 28 with a home exercise program (
+                      <button
+                        type="button"
+                        className="dp3-cite-btn rtd-jump-btn"
+                        onClick={() =>
+                          jumpToAug28Evidence(
+                            "specials",
+                            "aug28-spec-ortho",
+                            "Ex. B · Alder Creek Orthopedics ($4,200 total)",
+                          )
+                        }
+                      >
+                        Ex. B · $4,200 total
+                      </button>
+                      ).
+                    </p>
+
+                    <p>
+                      <strong>
+                        IV. Documented Impact &amp; Functional Limitations.
+                      </strong>{" "}
+                      During recovery, D.R. experienced persistent nighttime
+                      lumbar stiffness interrupting sleep, could not lift more
+                      than twenty pounds or drive longer than thirty minutes
+                      without radiating back pain, and missed four workdays
+                      following the collision and June 12 procedure.
+                    </p>
+                  </div>
+
+                  <div className="dp3-aug28-counsel-bar">
+                    <span>
+                      <strong>
+                        Settlement demand · [Amount set by counsel]
+                      </strong>{" "}
+                      · Statutory offer terms, final edits, and authorization to
+                      send remain exclusively with your attorney.
+                    </span>
+                    <button
+                      type="button"
+                      className="rtd-jump-btn"
+                      onClick={() =>
+                        jumpToAug28Evidence(
+                          "exhibits",
+                          "aug28-decisions-top",
+                          "Gaps & decisions for counsel review",
+                        )
+                      }
+                    >
+                      Review exclusions &amp; counsel decisions &rarr;
+                    </button>
+                  </div>
+                </div>
+              )}
+
+              {activeTab === "chronology" && (
+                <div
+                  id="dp3-binder-panel-chronology"
+                  role="tabpanel"
+                  aria-labelledby="dp3-binder-tab-chronology"
+                >
+                  <div className="chronology-toolbar">
+                    <span className="proof-meta-inline">
+                      August 28 clinical timeline · $13,060 verified across 5
+                      providers
+                    </span>
+                    <div
+                      className="segmented-toggle"
+                      role="group"
+                      aria-label="Chronology audience view"
+                    >
+                      <button
+                        type="button"
+                        className={`seg-btn ${timelineMode === "attorney" ? "is-active" : ""}`}
+                        onClick={() => {
+                          setTimelineMode("attorney");
+                          trackSiteEvent("timeline_view_toggled", {
+                            mode: "attorney",
+                            source: telemetrySource,
+                          });
+                        }}
+                      >
+                        Attorney View
+                      </button>
+                      <button
+                        type="button"
+                        className={`seg-btn ${timelineMode === "exhibit" ? "is-active" : ""}`}
+                        onClick={() => {
+                          setTimelineMode("exhibit");
+                          trackSiteEvent("timeline_view_toggled", {
+                            mode: "exhibit",
+                            source: telemetrySource,
+                          });
+                        }}
+                      >
+                        Exhibit View
+                      </button>
+                    </div>
+                  </div>
+
+                  <TreatmentTimelineChart active variant="handoff_aug28" />
+
+                  {/* Desktop full chronology table */}
+                  <div className="dp3-table-wrap dp3-desktop-only">
+                    <table className="dp3-data-table">
+                      <thead>
+                        <tr>
+                          <th scope="col">Date</th>
+                          <th scope="col">Provider</th>
+                          <th scope="col">Documented milestone</th>
+                          <th scope="col">Clinical notes / bill</th>
+                          <th scope="col" className="dp3-amt-cell">
+                            Amount
+                          </th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {visibleAug28Chron.map((row) => (
+                          <tr
+                            key={row.id}
+                            id={row.id}
+                            className={
+                              highlightedTargetId === row.id
+                                ? "is-highlighted"
+                                : undefined
+                            }
+                          >
+                            <td>
+                              <strong>{row.date}</strong>
+                            </td>
+                            <td>
+                              <strong>{row.provider}</strong>
+                            </td>
+                            <td>{row.summary}</td>
+                            <td>
+                              <span
+                                className={`dp3-exhibit-tag${row.internalOnly ? " is-note" : ""}`}
+                              >
+                                {row.notesRef}
+                              </span>
+                              <span className="dp3-subnote">{row.billRef}</span>
+                            </td>
+                            <td className="dp3-amt-cell">
+                              <strong>{row.amount}</strong>
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+
+                  {/* Phone compact expandable chronology rows (all entries accessible) */}
+                  <div className="dp3-mobile-list dp3-mobile-only">
+                    {visibleAug28Chron.map((row) => (
+                      <div
+                        key={row.id}
+                        id={`${row.id}-mobile`}
+                        className={`dp3-mobile-row${highlightedTargetId === row.id ? " is-highlighted" : ""}`}
+                      >
+                        <div className="dp3-mobile-row-top">
+                          <strong>
+                            {row.date} · {row.provider}
+                          </strong>
+                          <span className="dp3-mobile-row-meta">
+                            {row.amount}
+                          </span>
+                        </div>
+                        <p className="dp3-mobile-row-summary">
+                          {row.notesRef} · {row.billRef}
+                        </p>
+                        <details
+                          className="dp3-mobile-details"
+                          open={highlightedTargetId === row.id}
+                        >
+                          <summary>Clinical entry</summary>
+                          <div className="dp3-mobile-details-body">
+                            <p>{row.summary}</p>
+                          </div>
+                        </details>
+                      </div>
+                    ))}
+                  </div>
+
+                  <p className="timeline-chart-note">
+                    *Orthopedic encounter subtotals ($995 on 04/12, $470 on
+                    05/08, $1,315 on 06/12, and $1,420 across follow-ups) are
+                    counted once inside the $4,200 Alder Creek Orthopedics total
+                    on Ex. B-B1.
+                  </p>
+                </div>
+              )}
+
+              {activeTab === "specials" && (
+                <div
+                  id="dp3-binder-panel-specials"
+                  role="tabpanel"
+                  aria-labelledby="dp3-binder-tab-specials"
+                >
+                  <div className="dp3-bridge-summary">
+                    <div className="dp3-bridge-box">
+                      <span>Raw statements submitted</span>
+                      <strong>$13,355</strong>
+                      <small>5 providers (Exhibits A–E)</small>
+                    </div>
+                    <div className="dp3-bridge-box is-excl">
+                      <span>Excluded charges</span>
+                      <strong>-$295</strong>
+                      <small>$75 missed-visit fee + $220 unsupported PT</small>
+                    </div>
+                    <div className="dp3-bridge-box is-verified">
+                      <span>August 28 verified total</span>
+                      <strong>$13,060</strong>
+                      <small>Clinical notes &amp; bills matched</small>
+                    </div>
+                  </div>
+
+                  {/* Desktop 5-provider specials table */}
+                  <div className="dp3-table-wrap dp3-desktop-only">
+                    <table className="dp3-data-table">
+                      <thead>
+                        <tr>
+                          <th scope="col">Provider</th>
+                          <th scope="col">Source exhibits</th>
+                          <th scope="col">Verification status</th>
+                          <th scope="col" className="dp3-amt-cell">
+                            Verified
+                          </th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {AUG28_SPECIALS_ROWS.map((row) => (
+                          <tr
+                            key={row.id}
+                            id={row.id}
+                            className={
+                              highlightedTargetId === row.id
+                                ? "is-highlighted"
+                                : undefined
+                            }
+                          >
+                            <td>
+                              <strong>{row.provider}</strong>
+                            </td>
+                            <td>
+                              <span className="dp3-exhibit-tag">
+                                {row.exhibit}
+                              </span>
+                            </td>
+                            <td>{row.detail}</td>
+                            <td className="dp3-amt-cell">
+                              <strong>{row.verified}</strong>
+                            </td>
+                          </tr>
+                        ))}
+                        <tr className="is-total-row">
+                          <td colSpan={3}>
+                            August 28 verified medical specials ($1,180 + $4,200
+                            + $1,840 + $2,420 + $3,420)
+                          </td>
+                          <td className="dp3-amt-cell">$13,060</td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
+
+                  {/* Phone compact expandable 5-provider breakdown */}
+                  <div className="dp3-mobile-list dp3-mobile-only">
+                    {AUG28_SPECIALS_ROWS.map((row) => (
+                      <div
+                        key={row.id}
+                        id={`${row.id}-mobile`}
+                        className={`dp3-mobile-row${highlightedTargetId === row.id ? " is-highlighted" : ""}`}
+                      >
+                        <div className="dp3-mobile-row-top">
+                          <strong>{row.provider}</strong>
+                          <span className="dp3-mobile-row-meta">
+                            {row.verified}
+                          </span>
+                        </div>
+                        <p className="dp3-mobile-row-summary">{row.exhibit}</p>
+                        <details
+                          className="dp3-mobile-details"
+                          open={highlightedTargetId === row.id}
+                        >
+                          <summary>Verification detail</summary>
+                          <div className="dp3-mobile-details-body">
+                            <p>{row.detail}</p>
+                          </div>
+                        </details>
+                      </div>
+                    ))}
+                    <div className="dp3-mobile-row">
+                      <div className="dp3-mobile-row-top">
+                        <strong>August 28 verified total (5 providers)</strong>
+                        <span className="dp3-mobile-row-meta">$13,060</span>
+                      </div>
+                      <p className="dp3-mobile-row-summary">
+                        $1,180 + $4,200 + $1,840 + $2,420 + $3,420 = $13,060
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="dp3-pt-evidence-box">
+                    <h4>
+                      Briarwood Physical Therapy calculation ($2,715 &minus; $75
+                      &minus; $220 = $2,420)
+                    </h4>
+                    <BriarwoodPtStrip autoScrollToGap />
+                    <p>
+                      Ex. D-B1 submitted 13 entries totaling $2,715. The $75
+                      June 18 missed-visit fee was excluded separately before
+                      clinical totals ($2,640 across 12 billed visits). Eleven
+                      visits matched signed daily notes (Ex. D-S1–S11 = $2,420).
+                      After three follow-ups produced no signed note for the
+                      July 19 visit ($220), Catena closed the request on August
+                      20 under the firm&apos;s instructions.
+                    </p>
+                  </div>
+                </div>
+              )}
+
+              {activeTab === "exhibits" && (
+                <div
+                  id="dp3-binder-panel-exhibits"
+                  role="tabpanel"
+                  aria-labelledby="dp3-binder-tab-exhibits"
+                >
+                  <div id="aug28-decisions-top" className="dp3-decisions-grid">
+                    <div className="dp3-decision-card is-resolved">
+                      <span className="dp3-decision-kicker">
+                        Resolved before handoff
+                      </span>
+                      <h4>Completed retrievals &amp; corrections</h4>
+                      <ul>
+                        <li>
+                          <strong>Lindenwood Regional ED ($3,420):</strong>{" "}
+                          April 9 hospital chart (Ex. E-R1–R5) and facility
+                          UB-04 bill (Ex. E-B1) cleared August 27 following July
+                          21 supervisor and August 25 HIM Director escalations.
+                        </li>
+                        <li>
+                          <strong>Alder Creek Orthopedics ($4,200):</strong>{" "}
+                          One-line balance summary rejected August 4 and
+                          replaced August 6 with a 14-line itemized billing
+                          extract matched to Ex. B-N1–N12.
+                        </li>
+                      </ul>
+                    </div>
+
+                    <div className="dp3-decision-card is-excluded">
+                      <span className="dp3-decision-kicker">
+                        Excluded charges
+                      </span>
+                      <h4>Separated from verified specials</h4>
+                      <ul>
+                        <li>
+                          <strong>$75 missed-visit fee (06/18):</strong>{" "}
+                          Excluded separately because no clinical treatment
+                          occurred.
+                        </li>
+                        <li>
+                          <strong>$220 undocumented visit (07/19):</strong>{" "}
+                          Three follow-ups through August 19 produced no signed
+                          note; request closed August 20 under firm
+                          instructions. Combined $295 routed to Maya Torres
+                          before disbursement; exclusion does not establish
+                          client debt.
+                        </li>
+                      </ul>
+                    </div>
+
+                    <div className="dp3-decision-card is-firm">
+                      <span className="dp3-decision-kicker">
+                        Decisions with your firm
+                      </span>
+                      <h4>Reserved for counsel &amp; staff</h4>
+                      <ul>
+                        <li>
+                          <strong>Valuation &amp; release:</strong> Attorney
+                          sets the settlement demand amount, completes statutory
+                          offer terms, makes final edits, and authorizes
+                          sending.
+                        </li>
+                        <li>
+                          <strong>Optional override &amp; liens:</strong>{" "}
+                          Counsel may override the $220 exclusion at any time.
+                          Health-plan subrogation itemization stays routed to
+                          Maya Torres for firm lien resolution prior to
+                          disbursement.
+                        </li>
+                      </ul>
+                    </div>
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
+
+          <div
+            className={`binder-below-bar ${theme === "light" ? "is-light" : ""}`}
+          >
+            <p style={{ fontSize: "var(--text-sm)" }}>
+              {pkg.draftingToolAlternative}
+            </p>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   const selectedTrace =
     MATTER_2048_CLAIM_TRACES.find((t) => t.id === selectedClaimId) ??
@@ -187,7 +1108,6 @@ export function DemandBinder({
       ? "var(--status-verified-on-dark)"
       : "var(--status-verified)";
 
-  const pkg = COMMERCIAL.demandPackageDeliverable;
   const briarwoodLine = MATTER_2048_BINDER.lineItems.find(
     (l) => l.id === "briarwood-pt",
   );

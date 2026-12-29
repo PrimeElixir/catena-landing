@@ -1587,11 +1587,29 @@ test("SEO r2/v3 commercial search pages meet revised order, five-matter offer, M
     "managed page v3 must exclude all sketch annotations and review chrome",
   );
 
-  // Demand prep page-specific requirements (unchanged r2/r3)
-  assert.ok(
-    demandSrc.includes("Book or request a 15-minute walkthrough"),
-    "demand prep page must keep its approved walkthrough label unchanged",
+  const demandHeroSrc = readRepoFile("src/components/DemandHeroExcerpt.tsx");
+  const demandCssSrc = readRepoFile(
+    "src/app/personal-injury-demand-preparation/demand-prep.css",
   );
+  const binderSrc = readRepoFile("src/components/DemandBinder.tsx");
+
+  for (const [label, src] of [
+    ["DemandHeroExcerpt", demandHeroSrc],
+    ["demand-prep.css", demandCssSrc],
+    ["DemandBinder", binderSrc],
+  ]) {
+    assert.equal(src.includes("\u2014"), false, `${label} contains em-dash`);
+    assert.equal(/Work-Product/i.test(src), false, `${label} contains Work-Product`);
+    assert.equal(/Catena OS/i.test(src), false, `${label} contains Catena OS`);
+    assert.equal(/07\/29|July 29/i.test(src), false, `${label} contains superseded date`);
+    assert.equal(
+      /transition:\s*all/i.test(src),
+      false,
+      `${label} uses transition: all`,
+    );
+  }
+
+  // Demand prep v3 (r6) requirements: August 28 simulated draft & binder, hero letterhead excerpt, dated reconciliation, 3-column readiness, isolated offer, reversed CTAs
   const demandSectionOrder = Array.from(
     demandSrc.matchAll(/data-site-section="([^"]+)"/g),
     (m) => m[1],
@@ -1604,20 +1622,72 @@ test("SEO r2/v3 commercial search pages meet revised order, five-matter offer, M
     "demand-prep-attorney-boundary",
     "demand-prep-offer",
   ]);
-  assert.ok(demandSrc.includes("part of its managed pre-litigation service"));
   assert.ok(
-    demandSrc
-      .replace(/\s+/g, " ")
-      .includes("included within this managed service, not offered as standalone drafting"),
+    demandSrc.includes("For plaintiff personal injury firms") &&
+      demandSrc.includes(
+        "Personal injury demand preparation built on verified records",
+      ) &&
+      demandSrc.includes(
+        "Your attorney controls the demand amount, final edits and",
+      ),
+    "demand prep v3 must use agreed final hero copy",
   );
-  assert.ok(demandSrc.includes("$2,715.00"));
-  assert.ok(demandSrc.includes("$75.00"));
-  assert.ok(demandSrc.includes("06/18 ADMIN-NS"));
-  assert.ok(demandSrc.includes("12 billed therapy visits"));
-  assert.ok(demandSrc.includes("11 of 12 visits supported"));
-  assert.ok(demandSrc.includes("$2,420.00"));
-  assert.ok(demandSrc.includes("$220.00"));
-  assert.ok(demandSrc.includes("#BV-07"));
+  assert.ok(
+    demandHeroSrc.includes("August 28 · Simulated draft for attorney review") &&
+      demandHeroSrc.includes("On May 8, Alder Creek Orthopedics referred D.R. for physical therapy.") &&
+      demandHeroSrc.includes("Ex. D · $2,420") &&
+      demandHeroSrc.includes("Ex. D-B1") &&
+      demandHeroSrc.includes("Ex. D-S1–S11") &&
+      demandHeroSrc.includes("Ex. B-N4–N5") &&
+      demandHeroSrc.includes("Settlement demand · [Amount set by counsel]"),
+    "DemandHeroExcerpt must render August 28 plain-language adaptation, default-open Ex. D citation, and counsel-set settlement demand field",
+  );
+  assert.ok(
+    demandSrc.includes('<a href="#demand-prep-binder" className="btn-primary">') &&
+      demandSrc.includes('variant="handoff_aug28"') &&
+      demandSrc.includes('telemetrySource="demand_preparation"'),
+    "demand prep v3 must jump hero CTA to on-page August 28 binder with demand_preparation telemetry source",
+  );
+  assert.ok(
+    demandSrc.includes("What changed before attorney review?") &&
+      demandSrc.includes("August 10 · $9,640 verified.") &&
+      demandSrc.includes("August 20 · $220 remained excluded.") &&
+      demandSrc.includes("August 28 · $13,060 verified.") &&
+      demandSrc.includes("$1,180 + $4,200 +") &&
+      demandSrc.includes("$13,060") &&
+      demandSrc.includes("demand drafting services") &&
+      demandSrc.includes("personal injury demand letter service"),
+    "demand prep v3 must include dated August 10 -> 20 -> 28 reconciliation, arithmetic verification, and natural firm-facing search phrasing",
+  );
+  assert.ok(
+    demandSrc.includes("Assign during treatment") &&
+      demandSrc.includes("See the baseline inventory 7–10 days after admission") &&
+      demandSrc.includes("Prepare a draft as evidence and counsel's direction allow"),
+    "demand prep v3 must present the 3 compact readiness columns",
+  );
+  assert.ok(
+    demandSrc.includes("Book a 15-minute walkthrough") &&
+      demandSrc.indexOf("Book a 15-minute walkthrough") <
+        demandSrc.lastIndexOf("Inspect the simulated demand package"),
+    "demand prep v3 closing CTAs must lead with Book a 15-minute walkthrough before sample inspection",
+  );
+  assert.equal(
+    /outward-draft hygiene|Gap 01|Why Notes|Compare Flow|free-text/i.test(
+      `${demandSrc}\n${demandHeroSrc}`,
+    ),
+    false,
+    "demand prep v3 must exclude internal labels, sketch chrome, and free-text jargon",
+  );
+  assert.ok(
+    binderSrc.includes("handoff_aug28") &&
+      binderSrc.includes("telemetrySource") &&
+      binderSrc.includes("Ex. B-N8–N9") &&
+      binderSrc.includes("Ex. B-N4–N5") &&
+      binderSrc.includes("cervical collar") &&
+      binderSrc.includes("flexible lumbar brace") &&
+      binderSrc.includes("interrupting sleep"),
+    "DemandBinder August 28 mode must reconcile clinical dates, exhibit citations, sleep/lifting/driving impact, and demand_preparation telemetry",
+  );
 
   // /records-to-demand discoverability while preserving existing Guides bridge & anchors
   assert.ok(rtdSrc.includes('href="/managed-pre-litigation-services"'));

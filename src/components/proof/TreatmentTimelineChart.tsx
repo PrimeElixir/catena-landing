@@ -5,10 +5,12 @@ import { MATTER_2048_PROOF } from "@/data/sample-matters";
 
 interface TreatmentTimelineChartProps {
   active?: boolean;
+  variant?: "interim_aug10" | "handoff_aug28";
 }
 
 export function TreatmentTimelineChart({
   active = true,
+  variant = "interim_aug10",
 }: TreatmentTimelineChartProps) {
   const scrollRef = useRef<HTMLDivElement | null>(null);
   const [fadeLeft, setFadeLeft] = useState(false);
@@ -48,6 +50,92 @@ export function TreatmentTimelineChart({
   ]
     .filter(Boolean)
     .join(" ");
+
+  if (variant === "handoff_aug28") {
+    return (
+      <div
+        className="timeline-chart-card"
+        aria-label="Visual treatment timeline progression for Sample Matter #2048 (August 28 handoff)"
+      >
+        <div className="timeline-chart-head">
+          <strong>
+            Visual Treatment Timeline · Documented Clinical Progression (Apr 9
+            to Jul 28)
+          </strong>
+          <span>Aug 28 Verified: $13,060</span>
+        </div>
+        <div className={frameCls}>
+          <div
+            className="timeline-svg-scroll"
+            ref={scrollRef}
+            onScroll={syncFades}
+          >
+            <svg
+              className="timeline-svg"
+              viewBox="0 0 680 184"
+              role="img"
+              aria-label="Cumulative verified medical expenses from $4,600 on April 9 (EMS and ED) to $13,060 on July 28"
+            >
+              <line x1="56" y1="26" x2="646" y2="26" stroke="#E2E8F0" strokeWidth="1" />
+              <line x1="56" y1="68" x2="646" y2="68" stroke="#E2E8F0" strokeWidth="1" />
+              <line x1="56" y1="110" x2="646" y2="110" stroke="#E2E8F0" strokeWidth="1" />
+              <line x1="56" y1="146" x2="646" y2="146" stroke="#CBD5E1" strokeWidth="1.2" />
+
+              <text x="48" y="30" textAnchor="end" fill="#425466" fontSize="10">$13.1k</text>
+              <text x="48" y="72" textAnchor="end" fill="#425466" fontSize="10">$8.7k</text>
+              <text x="48" y="114" textAnchor="end" fill="#425466" fontSize="10">$4.4k</text>
+              <text x="48" y="150" textAnchor="end" fill="#425466" fontSize="10">$0</text>
+
+              <polyline
+                fill="none"
+                stroke="#0D9488"
+                strokeWidth="2.6"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                points="98,104 224,95 350,78 476,44 604,26"
+              />
+
+              <circle cx="98" cy="104" r="5" fill="#0D9488" />
+              <circle cx="224" cy="95" r="5" fill="#0D9488" />
+              <circle cx="350" cy="78" r="5" fill="#0D9488" />
+              <circle cx="476" cy="44" r="5" fill="#0D9488" />
+              <circle cx="604" cy="26" r="5.5" fill="#0D9488" stroke="#FFFFFF" strokeWidth="2" />
+
+              <text x="98" y="81" textAnchor="middle" fill="#0A2540" fontSize="10" fontWeight="700">04/09 EMS+ED</text>
+              <text x="98" y="93" textAnchor="middle" fill="#0D9488" fontSize="10" fontWeight="600">$4,600</text>
+
+              <text x="224" y="72" textAnchor="middle" fill="#0A2540" fontSize="10" fontWeight="700">04/12 Ortho</text>
+              <text x="224" y="84" textAnchor="middle" fill="#0D9488" fontSize="10" fontWeight="600">$5,595</text>
+
+              <text x="350" y="55" textAnchor="middle" fill="#0A2540" fontSize="10" fontWeight="700">05/03 MRI</text>
+              <text x="350" y="67" textAnchor="middle" fill="#0D9488" fontSize="10" fontWeight="600">$7,435</text>
+
+              <text x="476" y="23" textAnchor="middle" fill="#0A2540" fontSize="10" fontWeight="700">06/12 Facet Inj.</text>
+              <text x="476" y="35" textAnchor="middle" fill="#0D9488" fontSize="10" fontWeight="600">$11,085*</text>
+
+              <text x="604" y="13" textAnchor="middle" fill="#0A2540" fontSize="10" fontWeight="700">07/28 Discharge</text>
+              <text x="604" y="45" textAnchor="middle" fill="#0D9488" fontSize="10" fontWeight="700">$13,060*</text>
+
+              <text x="98" y="164" textAnchor="middle" fill="#425466" fontSize="9.5">Ex. A &amp; E</text>
+              <text x="224" y="164" textAnchor="middle" fill="#425466" fontSize="9.5">Ex. B</text>
+              <text x="350" y="164" textAnchor="middle" fill="#425466" fontSize="9.5">Ex. C</text>
+              <text x="476" y="164" textAnchor="middle" fill="#425466" fontSize="9.5">Ex. B</text>
+              <text x="604" y="164" textAnchor="middle" fill="#425466" fontSize="9.5">Ex. B &amp; D</text>
+            </svg>
+          </div>
+        </div>
+        <p className="timeline-swipe-hint">
+          Swipe chart left for earlier April dates
+        </p>
+        <p className="timeline-chart-note">
+          *Includes intermediate orthopedic follow-ups (May 8 brace/PT referral
+          through July 28 discharge) and 11 supported PT visits. Hospital ED
+          ($3,420) cleared August 27, bringing verified medical expenses to
+          $13,060 across all five providers.
+        </p>
+      </div>
+    );
+  }
 
   return (
     <div

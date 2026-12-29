@@ -89,7 +89,7 @@ test("commercial telemetry registry matches every instrumented commercial and de
 
   const expectedRoutePageVersions = {
     "managed-pre-litigation-services": "v3",
-    "personal-injury-demand-preparation": "v2",
+    "personal-injury-demand-preparation": "v3",
   };
 
   for (const [route, files] of Object.entries(routeSourceMap)) {
@@ -2011,7 +2011,7 @@ test("SEO r3/v3 commercial pages emit offline versioned page_viewed, isolated of
       {
         route: "personal-injury-demand-preparation",
         path: "/personal-injury-demand-preparation",
-        expectedPageVersion: "v2",
+        expectedPageVersion: "v3",
         expectedSections: [
           "demand-prep-hero",
           "demand-prep-deliverables",

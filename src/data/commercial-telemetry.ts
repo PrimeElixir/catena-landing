@@ -217,36 +217,36 @@ export const COMMERCIAL_ROUTES: Readonly<
   "personal-injury-demand-preparation": {
     route: "personal-injury-demand-preparation",
     canonicalPath: "/personal-injury-demand-preparation",
-    pageVersion: "v2",
+    pageVersion: "v3",
     surface: "commercial",
     trackEngagement: true,
     trackScrollDepth: true,
     notes:
-      "Shows a partner what reaches counsel inside Catena's managed service, how Simulated Matter #2048 separates admin exclusions from unsupported visits, attorney approval boundaries, and an isolated non-nested five-matter offer block (demand-prep-offer).",
+      "v3 demand preparation commercial page: hero with August 28 simulated draft excerpt and default-open Ex. D citation, interactive 4-tab August 28 DemandBinder (attributed to demand_preparation), dated August 10 -> August 20 -> August 28 reconciliation dark band, 3-column readiness, concise responsibilities split, and isolated non-nested demand-prep-offer card with reversed closing CTAs.",
     sections: [
       {
         id: "demand-prep-hero",
-        label: "Demand preparation inside the managed service",
+        label: "Demand preparation hero and August 28 simulated draft excerpt",
       },
       {
         id: "demand-prep-deliverables",
-        label: "What reaches your attorney's desk",
+        label: "Interactive August 28 Matter #2048 demand package binder",
       },
       {
         id: "demand-prep-matter-2048-trace",
-        label: "Simulated Matter #2048 bill-to-visit trace",
+        label: "Dated reconciliation: August 10 to August 20 to August 28",
       },
       {
         id: "demand-prep-readiness",
-        label: "When to assign a matter and what stays open",
+        label: "Three-stage readiness progression and Day 7-10 inventory boundary",
       },
       {
         id: "demand-prep-attorney-boundary",
-        label: "Attorney approval boundary",
+        label: "Who approves the demand: Catena vs. your firm",
       },
       {
         id: "demand-prep-offer",
-        label: "Five-matter founding offer inside managed service",
+        label: "Isolated five-matter managed offer and closing CTAs",
       },
     ],
   },
