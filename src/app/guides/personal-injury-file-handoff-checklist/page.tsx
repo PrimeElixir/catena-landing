@@ -1,5 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { GuideFiveFileTimeline } from "@/components/GuideFiveFileTimeline";
+import {
+  GuideStepSequence,
+  type GuideStepItem,
+} from "@/components/GuideStepSequence";
 import {
   GuideMobileToc,
   GuideToc,
@@ -66,6 +71,33 @@ const articleJsonLd = {
   },
 };
 
+const GUIDE_2_STEPS: readonly GuideStepItem[] = [
+  {
+    number: "1",
+    id: "find-the-promises",
+    label: "Find the promises",
+    hint: "Before dividing the work",
+  },
+  {
+    number: "2",
+    id: "handoff-checklist",
+    label: "Check each open item",
+    hint: "Eight fields per item",
+  },
+  {
+    number: "3",
+    id: "five-files-example",
+    label: "Review five files",
+    hint: "One simulated morning",
+  },
+  {
+    number: "4",
+    id: "attorney-update",
+    label: "Update the attorney",
+    hint: "Four-line open summary",
+  },
+];
+
 const GUIDE_2_TOC_ITEMS: readonly GuideTocItem[] = [
   {
     id: "find-the-promises",
@@ -104,29 +136,21 @@ export default function FileHandoffChecklistGuidePage() {
       >
         <header className="guide-article-hero">
           <div className="container">
-            <Link href="/guides" className="guide-back-link no-print">
-              &larr; All Pre-Litigation Guides
-            </Link>
-            <p className="guide-byline">By Catena · Pre-Litigation Guide</p>
-            <h1>{GUIDE_2_META.title}</h1>
-            <p className="guide-subtitle">{GUIDE_2_META.subtitle}</p>
-
-            <div
-              className="guide-jump-bar no-print"
-              aria-label="Guide quick navigation and tools"
-            >
-              <nav className="guide-jump-links" aria-label="Jump to guide tools">
-                <a href="#handoff-checklist" className="guide-jump-chip is-primary">
-                  Per-item checklist
-                </a>
-                <a href="#five-files-example" className="guide-jump-chip">
-                  Five-file example
-                </a>
-              </nav>
-              <div className="guide-jump-print">
+            <div className="guide-hero-top-row">
+              <div>
+                <Link href="/guides" className="guide-back-link no-print">
+                  &larr; All Pre-Litigation Guides
+                </Link>
+                <p className="guide-byline">By Catena · Pre-Litigation Guide</p>
+              </div>
+              <div className="guide-jump-print no-print">
                 <PrintGuideButton label="Print guide & checklist" />
               </div>
             </div>
+            <h1>{GUIDE_2_META.title}</h1>
+            <p className="guide-subtitle">{GUIDE_2_META.subtitle}</p>
+
+            <GuideStepSequence steps={GUIDE_2_STEPS} />
 
             <GuideMobileToc items={GUIDE_2_TOC_ITEMS} />
           </div>
@@ -346,6 +370,8 @@ export default function FileHandoffChecklistGuidePage() {
                     </em>
                   </p>
                 </div>
+
+                <GuideFiveFileTimeline />
 
                 <div className="guide-table-wrap is-stacked">
                   <table className="guide-table guide-table--stacked guide-table--compact-first">

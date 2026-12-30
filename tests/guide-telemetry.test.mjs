@@ -971,6 +971,31 @@ test("Guide 2 r4 metadata, approved copy, source links, no-premature-date guard,
   assert.equal(pageSrc.includes("guide-closing-panel"), false);
   assert.equal(pageSrc.includes("Book a walkthrough"), false);
   assert.equal(pageSrc.includes("\u2014"), false);
+  assert.ok(pageSrc.includes("GuideStepSequence"));
+  assert.ok(pageSrc.includes("GuideFiveFileTimeline"));
+  assert.equal(pageSrc.includes("guide-jump-chip"), false);
+
+  const timelineSrc = readFileSync(
+    path.join(
+      process.cwd(),
+      "src/components/GuideFiveFileTimeline.tsx",
+    ),
+    "utf8",
+  );
+  assert.ok(timelineSrc.includes("Thu, Oct 14, 2027"));
+  assert.ok(timelineSrc.includes("18 days elapsed"));
+  assert.ok(timelineSrc.includes("Start date unknown"));
+  assert.ok(timelineSrc.includes("Report lists Jo"));
+  assert.ok(timelineSrc.includes("Former paralegal") || timelineSrc.includes("former paralegal"));
+  assert.ok(timelineSrc.includes("17d"));
+  assert.equal(timelineSrc.includes("\u2014"), false);
+
+  const stepSeqSrc = readFileSync(
+    path.join(process.cwd(), "src/components/GuideStepSequence.tsx"),
+    "utf8",
+  );
+  assert.ok(stepSeqSrc.includes("useState<string | null>(null)"));
+  assert.equal(stepSeqSrc.includes("\u2014"), false);
 
   // Verify GuideArticleTracker inherits Guide 2 r4 metadata cleanly
   const viewId = createGuideViewId();
