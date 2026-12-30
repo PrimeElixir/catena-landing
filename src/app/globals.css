@@ -2003,6 +2003,7 @@ p {
 
 .rtd-guide-bridge-copy {
   max-width: 62ch;
+  min-width: 0;
 }
 
 .rtd-guide-bridge-kicker {
@@ -2029,7 +2030,13 @@ p {
   flex-wrap: wrap;
   align-items: center;
   gap: 0.75rem 1.1rem;
-  flex-shrink: 0;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.rtd-guide-bridge-links a {
+  max-width: 100%;
+  overflow-wrap: break-word;
 }
 
 /* Responsive Breakpoints (390px mobile verified) */
