@@ -22,6 +22,7 @@ import {
   isUserScrollKeyEvent,
   measureCommercialViewport,
 } from "@/lib/site-telemetry";
+import { classifyWorksheetSource } from "@/lib/worksheet-telemetry";
 
 function isSeparatePlaybackActive(): boolean {
   const players = document.querySelectorAll(
@@ -41,7 +42,19 @@ function isSeparatePlaybackActive(): boolean {
   return false;
 }
 
-export function RouteTelemetry({ route }: { route: string }) {
+export function RouteTelemetry({
+  route,
+  worksheetMeta,
+}: {
+  route: string;
+  worksheetMeta?: {
+    worksheetId: string;
+    worksheetVersion: string;
+  };
+}) {
+  const worksheetId = worksheetMeta?.worksheetId;
+  const worksheetVersion = worksheetMeta?.worksheetVersion;
+
   useEffect(() => {
     const metadata = getCommercialRouteMetadata(route);
     const shouldTrackEngagement = Boolean(metadata?.trackEngagement);
@@ -69,15 +82,36 @@ export function RouteTelemetry({ route }: { route: string }) {
         activeViewId = createSiteViewId();
         const recipientTag =
           metadata.surface === "demo" ? readUrlRecipientTag() : undefined;
+        const worksheetSource =
+          worksheetId && worksheetVersion
+            ? classifyWorksheetSource({
+                search: window.location.search,
+                referrer: document.referrer,
+                currentHost: window.location.hostname,
+              })
+            : null;
+        const worksheetProps =
+          worksheetId && worksheetVersion && worksheetSource
+            ? {
+                worksheet_id: worksheetId,
+                worksheet_version: worksheetVersion,
+                traffic_source_class: worksheetSource.traffic_source_class,
+                source_channel: worksheetSource.source_channel,
+              }
+            : {};
 
         setSiteContext({
           site_view_id: activeViewId,
           page_version: metadata.pageVersion,
           ...(recipientTag ? { recipient_tag: recipientTag } : {}),
+          ...worksheetProps,
         });
         initSitePostHog(
           route,
-          recipientTag ? { recipient_tag: recipientTag } : {},
+          {
+            ...(recipientTag ? { recipient_tag: recipientTag } : {}),
+            ...worksheetProps,
+          },
           {
             preserveSiteContext: true,
             ...(recipientTag ? { recipientTag } : {}),
@@ -386,7 +420,7 @@ export function RouteTelemetry({ route }: { route: string }) {
       tracker?.emitExitSummary(Date.now(), { endReason: "route_change" });
       clearSiteContext(activeViewId);
     };
-  }, [route]);
+  }, [route, worksheetId, worksheetVersion]);
 
   return null;
 }

@@ -10,6 +10,11 @@ const posthogAssetsHost = posthogHost.includes("eu.")
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   skipTrailingSlashRedirect: true,
+  outputFileTracingIncludes: {
+    "/tools/one-charge-worksheet/download": [
+      "./src/assets/worksheets/Catena_One_Charge_Worksheet.pdf",
+    ],
+  },
   async rewrites() {
     return [
       {
