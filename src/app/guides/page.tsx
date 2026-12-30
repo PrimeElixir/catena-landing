@@ -2,7 +2,16 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { GuideIndexTelemetry, GuideSampleLink } from "@/components/GuideTelemetry";
 import { TrackedLink } from "@/components/RouteTelemetry";
-import { PRE_LITIGATION_GUIDES } from "@/data/guide-demand-readiness";
+import {
+  PRE_LITIGATION_GUIDES,
+  type GuideIndexEntry,
+} from "@/data/guide-demand-readiness";
+import { GUIDE_2_META } from "@/data/guide-file-handoff";
+
+const ALL_PRE_LITIGATION_GUIDES: readonly GuideIndexEntry[] = [
+  ...PRE_LITIGATION_GUIDES,
+  GUIDE_2_META,
+];
 import { buildBreadcrumbJsonLd, buildPageMetadata, SITE_ORIGIN } from "@/lib/seo";
 
 export const metadata: Metadata = buildPageMetadata({
@@ -35,7 +44,7 @@ const collectionJsonLd = {
   },
   mainEntity: {
     "@type": "ItemList",
-    itemListElement: PRE_LITIGATION_GUIDES.map((guide, idx) => ({
+    itemListElement: ALL_PRE_LITIGATION_GUIDES.map((guide, idx) => ({
       "@type": "ListItem",
       position: idx + 1,
       name: guide.title,
@@ -75,7 +84,7 @@ export default function GuidesIndexPage() {
             </div>
 
             <div className="guides-featured-wrap">
-              {PRE_LITIGATION_GUIDES.map((guide) => (
+              {ALL_PRE_LITIGATION_GUIDES.map((guide) => (
                 <article key={guide.slug} className="guide-index-card">
                   <span className="guide-index-meta">{guide.stageLabel}</span>
                   <h2>
@@ -94,18 +103,15 @@ export default function GuidesIndexPage() {
                     <Link href={guide.href} className="btn-primary">
                       Read the guide
                     </Link>
-                    <Link
-                      href={`${guide.href}#scorecard`}
-                      className="text-link"
-                    >
-                      Jump to blank scorecard
-                    </Link>
-                    <Link
-                      href={`${guide.href}#staff-checklist`}
-                      className="text-link"
-                    >
-                      Staff handoff checklist
-                    </Link>
+                    {guide.quickLinks.map((quickLink) => (
+                      <Link
+                        key={quickLink.hash}
+                        href={`${guide.href}${quickLink.hash}`}
+                        className="text-link"
+                      >
+                        {quickLink.label}
+                      </Link>
+                    ))}
                   </div>
                 </article>
               ))}

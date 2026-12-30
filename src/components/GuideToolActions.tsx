@@ -4,19 +4,25 @@ import { useRef, useState } from "react";
 import { COPY_TEMPLATES, STAFF_CHECKLIST_ITEMS } from "@/data/guide-demand-readiness";
 import { getActiveGuideContext, trackSiteEvent } from "@/lib/posthog";
 
-type TemplateKey = keyof typeof COPY_TEMPLATES;
+type BuiltInTemplateKey = keyof typeof COPY_TEMPLATES;
 
 export function CopyTemplateButton({
   templateKey,
+  templateText,
   label,
 }: {
-  templateKey: TemplateKey;
+  templateKey: string;
+  templateText?: string;
   label: string;
 }) {
   const [status, setStatus] = useState<"idle" | "copied" | "fallback">("idle");
 
   const handleCopy = async () => {
-    const text = COPY_TEMPLATES[templateKey];
+    const text =
+      templateText ??
+      COPY_TEMPLATES[templateKey as BuiltInTemplateKey] ??
+      "";
+    if (!text) return;
     try {
       if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
         await navigator.clipboard.writeText(text);

@@ -1,11 +1,16 @@
 import type { GuideSectionDefinition } from "@/lib/guide-telemetry";
 
+export interface GuideQuickLink {
+  readonly hash: string;
+  readonly label: string;
+}
+
 export interface GuideIndexEntry {
   slug: string;
   version: string;
   routeTag: string;
-  publishedDate: string;
-  publishedLabel: string;
+  publishedDate?: string;
+  publishedLabel?: string;
   href: string;
   stageLabel: string;
   title: string;
@@ -13,6 +18,7 @@ export interface GuideIndexEntry {
   subtitle: string;
   description: string;
   highlights: readonly string[];
+  quickLinks: readonly GuideQuickLink[];
   sections: readonly GuideSectionDefinition[];
 }
 
@@ -36,6 +42,10 @@ export const PRE_LITIGATION_GUIDES: readonly GuideIndexEntry[] = [
       "Blank five-file scorecard and two-week gap tracking log",
       "Worked simulated examples (Matter #2048 and File B)",
       "Printable 7-item staff checklist and one-line handoff format",
+    ],
+    quickLinks: [
+      { hash: "#scorecard", label: "Jump to blank scorecard" },
+      { hash: "#staff-checklist", label: "Staff handoff checklist" },
     ],
     sections: [
       {

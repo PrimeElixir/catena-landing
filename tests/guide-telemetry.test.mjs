@@ -1,4 +1,6 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import path from "node:path";
 import test from "node:test";
 import {
   createGuideViewId,
@@ -6,6 +8,13 @@ import {
   normalizeGuideSource,
 } from "../src/lib/guide-telemetry.ts";
 import { GUIDE_1_META } from "../src/data/guide-demand-readiness.ts";
+import {
+  ATTORNEY_UPDATE_LINES,
+  FIVE_FILES_MORNING_ROWS,
+  GUIDE_2_COPY_TEMPLATES,
+  GUIDE_2_META,
+  HANDOFF_CHECKLIST_ROWS,
+} from "../src/data/guide-file-handoff.ts";
 import {
   clearGuideContext,
   getActiveGuideContext,
@@ -911,4 +920,129 @@ test("GuideArticleTracker credits Space and PageDown identically when a focused 
   );
   assert.deepEqual(spaceNoMove.depths, []);
   assert.equal(spaceNoMove.summary?.props.max_percent, 0);
+});
+
+test("Guide 2 r4 metadata, approved copy, source links, no-premature-date guard, and telemetry wiring", () => {
+  assert.equal(GUIDE_2_META.slug, "personal-injury-file-handoff-checklist");
+  assert.equal(GUIDE_2_META.version, "r4");
+  assert.equal(GUIDE_2_META.routeTag, "guide-file-handoff-checklist");
+  assert.equal(
+    GUIDE_2_META.href,
+    "/guides/personal-injury-file-handoff-checklist",
+  );
+  assert.equal(
+    GUIDE_2_META.searchTitle,
+    "Personal Injury File Handoff Checklist for Law Firms",
+  );
+  assert.equal(
+    GUIDE_2_META.description,
+    "Use this checklist when a paralegal leaves a personal injury firm. Find promised calls, verify records requests and confirm who owns each reminder.",
+  );
+  assert.equal("publishedDate" in GUIDE_2_META, false);
+  assert.equal(HANDOFF_CHECKLIST_ROWS.length, 8);
+  assert.equal(FIVE_FILES_MORNING_ROWS.length, 5);
+  assert.equal(ATTORNEY_UPDATE_LINES.length, 4);
+  assert.ok(GUIDE_2_COPY_TEMPLATES.handoffChecklist.includes("Who accepted, when and where is the reminder?"));
+  assert.ok(GUIDE_2_COPY_TEMPLATES.attorneyUpdate.includes("Coverage"));
+
+  const pageSrc = readFileSync(
+    path.join(
+      process.cwd(),
+      "src/app/guides/personal-injury-file-handoff-checklist/page.tsx",
+    ),
+    "utf8",
+  );
+  assert.ok(
+    pageSrc.includes(
+      "https://assets.osbplf.org/forms/practice_forms/checklist-for-departing-staff.pdf",
+    ),
+  );
+  assert.ok(
+    pageSrc.includes(
+      "https://lawyersmutualnc.com/article/calendar-and-docket-basics/",
+    ),
+  );
+  assert.ok(
+    pageSrc.includes('href="/guides/personal-injury-demand-letter-checklist"'),
+  );
+  assert.equal(pageSrc.includes("datePublished"), false);
+  assert.equal(pageSrc.includes("2027-01-04"), false);
+  assert.equal(pageSrc.includes("January 4"), false);
+  assert.equal(pageSrc.includes("guide-closing-panel"), false);
+  assert.equal(pageSrc.includes("Book a walkthrough"), false);
+  assert.equal(pageSrc.includes("\u2014"), false);
+
+  // Verify GuideArticleTracker inherits Guide 2 r4 metadata cleanly
+  const viewId = createGuideViewId();
+  const ctx = {
+    guide_surface: "article",
+    guide_id: GUIDE_2_META.slug,
+    guide_version: GUIDE_2_META.version,
+    guide_view_id: viewId,
+  };
+  const { events, emit } = createMockBus(ctx);
+  const t0 = 10_000_000;
+  const tracker = new GuideArticleTracker({
+    sectionIds: GUIDE_2_META.sections.map((s) => s.id),
+    emit,
+    initialNowMs: t0,
+  });
+
+  let now = t0;
+  for (const [idx, sec] of GUIDE_2_META.sections.entries()) {
+    const y = idx * 800;
+    now += 800;
+    tracker.observeViewport(
+      {
+        scrollY: y,
+        viewportHeight: 850,
+        articleTop: 220 - y,
+        articleHeight: 3200,
+        visibleSections: [{ id: sec.id, visiblePx: 520, visibleRatio: 0.7 }],
+      },
+      now,
+      { isScrollEvent: idx > 0 },
+    );
+    now += 2200;
+    tracker.tick(now);
+  }
+  tracker.emitExitSummary(now + 400);
+
+  assert.deepEqual(
+    events
+      .filter((e) => e.event === "guide_section_viewed")
+      .map((e) => e.props.section_id),
+    [
+      "find-the-promises",
+      "handoff-checklist",
+      "five-files-example",
+      "attorney-update",
+    ],
+  );
+  const summary = events.find((e) => e.event === "guide_read_summary");
+  assert.ok(summary);
+  assert.equal(summary.props.guide_id, "personal-injury-file-handoff-checklist");
+  assert.equal(summary.props.guide_version, "r4");
+  assert.equal(summary.props.last_section, "attorney-update");
+});
+
+test("390 px /records-to-demand .rtd-guide-bridge-links allows flex wrapping without fixed flex-shrink: 0 overflow", () => {
+  for (const relPath of ["src/app/globals.css", "src/app/guides/guides.css"]) {
+    const css = readFileSync(path.join(process.cwd(), relPath), "utf8");
+    const blockMatch = css.match(/\.rtd-guide-bridge-links\s*\{[^}]*\}/);
+    assert.ok(blockMatch, `Missing .rtd-guide-bridge-links rule in ${relPath}`);
+    assert.equal(
+      blockMatch[0].includes("flex-shrink: 0"),
+      false,
+      `${relPath} must not set flex-shrink: 0 on .rtd-guide-bridge-links`,
+    );
+    assert.ok(
+      blockMatch[0].includes("min-width: 0"),
+      `${relPath} must set min-width: 0 on .rtd-guide-bridge-links`,
+    );
+    assert.ok(
+      blockMatch[0].includes("max-width: 100%"),
+      `${relPath} must set max-width: 100% on .rtd-guide-bridge-links`,
+    );
+  }
 });

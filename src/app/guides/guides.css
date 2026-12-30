@@ -36,6 +36,8 @@
 
 .guides-featured-wrap {
   margin-top: clamp(2rem, 3.5vw, 2.75rem);
+  display: grid;
+  gap: 1.5rem;
 }
 
 .guide-index-card {
@@ -267,6 +269,42 @@
 .guide-prose {
   min-width: 0;
   max-width: 780px;
+}
+
+.guide-intro {
+  margin-bottom: 0;
+  padding-bottom: 0;
+}
+
+.guide-intro p:last-child {
+  margin-bottom: 0;
+}
+
+.guide-list {
+  margin: 0.75rem 0 1.25rem;
+  padding-left: 1.35rem;
+  display: grid;
+  gap: 0.65rem;
+  color: var(--ink-primary);
+  line-height: 1.66;
+}
+
+.guide-list li::marker {
+  color: var(--accent);
+}
+
+.guide-update-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.55rem;
+}
+
+.guide-entry-blank {
+  color: var(--ink-muted);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.04em;
 }
 
 .guide-section {
@@ -524,6 +562,12 @@
 .guide-table td:first-child {
   font-weight: 600;
   min-width: 148px;
+}
+
+.guide-table--compact-first td:first-child {
+  min-width: 64px;
+  width: 64px;
+  white-space: nowrap;
 }
 
 .guide-table .is-num {
@@ -849,6 +893,11 @@
   gap: 0.45rem;
 }
 
+.guide-toc-actions .guide-action-inline,
+.guide-toc-actions .guide-tool-btn {
+  width: 100%;
+}
+
 /* Contextual backlink banner on /records-to-demand (preview) */
 .rtd-guide-bridge {
   margin-top: 1.75rem;
@@ -865,6 +914,7 @@
 
 .rtd-guide-bridge-copy {
   max-width: 62ch;
+  min-width: 0;
 }
 
 .rtd-guide-bridge-kicker {
@@ -891,7 +941,13 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 0.75rem 1.1rem;
-  flex-shrink: 0;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.rtd-guide-bridge-links a {
+  max-width: 100%;
+  overflow-wrap: break-word;
 }
 
 .guide-print-unit-header,
@@ -1117,6 +1173,14 @@
     font-weight: 700;
     font-size: 0.92rem;
     color: var(--ink-primary);
+    width: auto;
+    white-space: normal;
+  }
+
+  .guide-table--stacked td:first-child[data-mobile-prefix]::before {
+    content: attr(data-mobile-prefix);
+    font-weight: 600;
+    color: var(--ink-muted);
   }
 
   .guide-table--stacked td:not(:first-child)::before {
@@ -1170,9 +1234,44 @@
   }
 }
 
+@page guide-handoff-print {
+  size: letter;
+  margin: 0.65in 0.6in 0.7in;
+  @top-left {
+    content: "CATENA · PRE-LITIGATION GUIDE · FILE HANDOFF CHECKLIST";
+    font-family: sans-serif;
+    font-size: 7.5pt;
+    font-weight: 600;
+    color: #425466;
+  }
+  @top-right {
+    content: "CONTAINS SIMULATED EXAMPLES · NOT LEGAL ADVICE";
+    font-family: sans-serif;
+    font-size: 7.5pt;
+    font-weight: 600;
+    color: #425466;
+  }
+  @bottom-left {
+    content: "Catena · catenaos.com/guides/personal-injury-file-handoff-checklist";
+    font-family: sans-serif;
+    font-size: 7.5pt;
+    color: #425466;
+  }
+  @bottom-right {
+    content: "Page " counter(page) " of " counter(pages);
+    font-family: sans-serif;
+    font-size: 7.5pt;
+    color: #425466;
+  }
+}
+
 @media print {
   .guide-article-main {
     page: guide-print;
+  }
+
+  .guide-article-main.guide-handoff-print {
+    page: guide-handoff-print;
   }
 
   .guide-toc-rail,
