@@ -1,10 +1,134 @@
 "use client";
 
-import posthog from "posthog-js";
+import posthog, { type PostHogConfig } from "posthog-js";
 import type {
   GuideTelemetryContext,
   SiteTelemetryContext,
 } from "@/lib/guide-telemetry";
+
+const WORKSHEET_ROUTE_TAG = "tool-one-charge-worksheet";
+const WORKSHEET_CANONICAL_PATH = "/tools/one-charge-worksheet";
+
+const FORBIDDEN_WORKSHEET_PROP_KEY_RE =
+  /^(?:\$?initial_|\$session_entry_|\$)?(?:referrer|referring_domain|utm_[a-z0-9_]+|gclid|gclsrc|fbclid|msclkid|gad_source|gad_campaignid|wbraid|gbraid|dclid|mc_cid|li_fat_id|ttclid|twclid|epik|qclid|sccid|irclid|rdt_cid|igshid|oppref|bfcid|_kx|qr_batch|qr_firm|recipient_tag|user_id|is_identified|r|ref)$|^\$session_entry_|^\$initial_/i;
+
+const WORKSHEET_URL_KEYS_TO_STRIP_QUERY = new Set([
+  "$current_url",
+  "$initial_current_url",
+  "current_url",
+]);
+
+function stripQueryAndHash(rawUrl: string): string | null {
+  try {
+    const parsed = new URL(rawUrl);
+    return `${parsed.origin}${parsed.pathname}`;
+  } catch {
+    return null;
+  }
+}
+
+export function isWorksheetTelemetryTarget(input: {
+  eventName?: string;
+  routeTag?: string;
+  properties?: Record<string, unknown> | null;
+}): boolean {
+  if (input.routeTag === WORKSHEET_ROUTE_TAG) return true;
+  if (input.eventName?.startsWith("site_worksheet_")) return true;
+  const props = input.properties;
+  if (!props) return false;
+  if (props.route === WORKSHEET_ROUTE_TAG) return true;
+  if (props.path === WORKSHEET_CANONICAL_PATH) return true;
+  if (props.$pathname === WORKSHEET_CANONICAL_PATH) return true;
+  if (props.worksheet_id != null) return true;
+  return false;
+}
+
+/**
+ * Strip raw referrer, query string, saved/fresh campaign attribution, click IDs,
+ * recipient tags, and SDK-injected $set/$set_once person properties from
+ * worksheet events while keeping bounded worksheet classification intact.
+ */
+export function sanitizeWorksheetEventProperties(
+  rawProps: Record<string, unknown>,
+): Record<string, unknown> {
+  const clean: Record<string, unknown> = {};
+  const viewId =
+    typeof rawProps.site_view_id === "string" && rawProps.site_view_id
+      ? rawProps.site_view_id
+      : "anon";
+
+  for (const [key, value] of Object.entries(rawProps)) {
+    if (key === "$set" || key === "$set_once" || key === "$raw_user_agent") {
+      continue;
+    }
+    if (FORBIDDEN_WORKSHEET_PROP_KEY_RE.test(key)) {
+      continue;
+    }
+    if (WORKSHEET_URL_KEYS_TO_STRIP_QUERY.has(key)) {
+      if (typeof value === "string") {
+        const stripped = stripQueryAndHash(value);
+        if (stripped) {
+          clean[key] = stripped;
+        }
+      }
+      continue;
+    }
+    if (
+      key === "distinct_id" &&
+      typeof value === "string" &&
+      value.startsWith("recipient:")
+    ) {
+      clean[key] = `worksheet:${viewId}`;
+      continue;
+    }
+    clean[key] = value;
+  }
+
+  return clean;
+}
+
+export interface SanitizeableCaptureResult {
+  event: string;
+  properties?: Record<string, unknown>;
+  $set?: Record<string, unknown>;
+  $set_once?: Record<string, unknown>;
+}
+
+/**
+ * PostHog `before_send` hook: leaves all non-worksheet routes completely
+ * untouched, and strips raw referrer, query params, saved/fresh campaign
+ * attribution, click IDs, recipient tags, and SDK `$set`/`$set_once` properties
+ * from worksheet events before final SDK serialization.
+ */
+export function sanitizePostHogEventBeforeSend<
+  T extends SanitizeableCaptureResult | null,
+>(captureResult: T): T {
+  if (!captureResult || typeof captureResult !== "object") {
+    return captureResult;
+  }
+  const props =
+    captureResult.properties && typeof captureResult.properties === "object"
+      ? captureResult.properties
+      : {};
+
+  if (
+    !isWorksheetTelemetryTarget({
+      eventName: captureResult.event,
+      properties: props,
+    })
+  ) {
+    return captureResult;
+  }
+
+  const sanitized = {
+    ...captureResult,
+    properties: sanitizeWorksheetEventProperties(props),
+  };
+  delete sanitized.$set;
+  delete sanitized.$set_once;
+
+  return sanitized;
+}
 
 const ENABLE_META_PIXEL = false;
 const STORAGE_KEY = "catena_attribution_v1";
@@ -145,6 +269,34 @@ export function isProductionTelemetryHost(): boolean {
   return PRODUCTION_TELEMETRY_HOSTS.has(window.location.hostname.toLowerCase());
 }
 
+export function buildPostHogInitConfig(uiHost: string): Partial<PostHogConfig> {
+  return {
+    api_host: "/ingest",
+    ui_host: uiHost,
+    person_profiles: "identified_only",
+    capture_pageview: false,
+    capture_pageleave: false,
+    autocapture: false,
+    capture_performance: false,
+    capture_dead_clicks: false,
+    capture_exceptions: false,
+    enable_heatmaps: false,
+    disable_session_recording: true,
+    disable_surveys: true,
+    disable_product_tours: true,
+    disable_conversations: true,
+    disable_external_dependency_loading: true,
+    advanced_disable_flags: true,
+    advanced_disable_feature_flags: true,
+    advanced_disable_feature_flags_on_first_load: true,
+    advanced_disable_toolbar_metrics: true,
+    request_batching: true,
+    request_queue_config: { flush_interval_ms: 10000 },
+    persistence: "localStorage+cookie",
+    before_send: (event) => sanitizePostHogEventBeforeSend(event),
+  };
+}
+
 /**
  * Lazily initialize PostHog on the client through the first-party `/ingest` proxy.
  * Safely returns false when `NEXT_PUBLIC_POSTHOG_KEY` is unset, on preview/local hosts,
@@ -164,30 +316,7 @@ export function initDemoPostHog(recipientTag?: string): boolean {
       ? "https://eu.posthog.com"
       : "https://us.posthog.com";
 
-    posthog.init(key, {
-      api_host: "/ingest",
-      ui_host: uiHost,
-      person_profiles: "identified_only",
-      capture_pageview: false,
-      capture_pageleave: false,
-      autocapture: false,
-      capture_performance: false,
-      capture_dead_clicks: false,
-      capture_exceptions: false,
-      enable_heatmaps: false,
-      disable_session_recording: true,
-      disable_surveys: true,
-      disable_product_tours: true,
-      disable_conversations: true,
-      disable_external_dependency_loading: true,
-      advanced_disable_flags: true,
-      advanced_disable_feature_flags: true,
-      advanced_disable_feature_flags_on_first_load: true,
-      advanced_disable_toolbar_metrics: true,
-      request_batching: true,
-      request_queue_config: { flush_interval_ms: 10000 },
-      persistence: "localStorage+cookie",
-    });
+    posthog.init(key, buildPostHogInitConfig(uiHost));
     initialized = true;
   }
 
@@ -244,11 +373,18 @@ export function trackSiteEvent(
   }
   const routeTag =
     document.body?.dataset?.route || currentRouteTag || window.location.pathname;
-  const attribution = getAttribution();
   const guideProps = activeGuideContext ? { ...activeGuideContext } : {};
   const siteProps =
     !activeGuideContext && activeSiteContext ? { ...activeSiteContext } : {};
-  const payload: Record<string, unknown> = {
+
+  const isWorksheetEvent = isWorksheetTelemetryTarget({
+    eventName,
+    routeTag,
+    properties: { ...siteProps, ...props },
+  });
+
+  const attribution = isWorksheetEvent ? {} : getAttribution();
+  const rawPayload: Record<string, unknown> = {
     event: eventName,
     route: routeTag,
     timestamp: new Date().toISOString(),
@@ -257,6 +393,9 @@ export function trackSiteEvent(
     ...siteProps,
     ...props,
   };
+  const payload = isWorksheetEvent
+    ? sanitizeWorksheetEventProperties(rawPayload)
+    : rawPayload;
 
   if (!Array.isArray(window.__catenaTelemetry)) {
     window.__catenaTelemetry = [];
@@ -296,10 +435,16 @@ export function initSitePostHog(
   if (document.body) {
     document.body.dataset.route = routeTag;
   }
-  initDemoPostHog(options.recipientTag);
-  const attribution = getAttribution();
-  if (Object.keys(attribution).length > 0 && initialized) {
-    posthog.register(attribution);
+  const isWorksheetRoute = isWorksheetTelemetryTarget({
+    routeTag,
+    properties: { path: window.location.pathname, ...extraPageProps },
+  });
+  initDemoPostHog(isWorksheetRoute ? undefined : options.recipientTag);
+  if (!isWorksheetRoute) {
+    const attribution = getAttribution();
+    if (Object.keys(attribution).length > 0 && initialized) {
+      posthog.register(attribution);
+    }
   }
   trackSiteEvent("page_viewed", {
     path: window.location.pathname,

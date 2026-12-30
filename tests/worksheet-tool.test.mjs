@@ -7,7 +7,15 @@ import { fileURLToPath } from "node:url";
 import sitemap from "../src/app/sitemap.ts";
 import { serveOneChargeWorksheetPdf } from "../src/lib/worksheet-download.ts";
 import { getCommercialRouteMetadata } from "../src/data/commercial-telemetry.ts";
-import { isPostHogOnlyEvent } from "../src/lib/posthog.ts";
+import {
+  buildPostHogInitConfig,
+  clearSiteContext,
+  initSitePostHog,
+  isPostHogOnlyEvent,
+  sanitizePostHogEventBeforeSend,
+  setSiteContext,
+  trackSiteEvent,
+} from "../src/lib/posthog.ts";
 import { handleSamePageAnchorClick } from "../src/lib/site-telemetry.ts";
 import {
   buildWorksheetActivationProps,
@@ -320,4 +328,226 @@ test("Worksheet r1 page enforces ungated blank template, zero web inputs, zero w
     "Protected preview route must stay out of sitemap.xml until approved for publication",
   );
   assert.equal(sitemapUrls.length, 14, "Live 14-URL sitemap must stay unchanged");
+});
+
+test("Worksheet r1 excludes saved/fresh attribution and SDK-added referrer/query/campaign/recipient fields from final PostHog SDK payloads while preserving other routes", () => {
+  const originalWindow = globalThis.window;
+  const originalDocument = globalThis.document;
+  const originalSessionStorage = globalThis.sessionStorage;
+
+  try {
+    const storageMap = new Map([
+      [
+        "catena_attribution_v1",
+        JSON.stringify({
+          r: "saved-recipient-firm",
+          ref: "saved-ref-2048",
+          qr_batch: "batch-q1",
+          qr_firm: "MercerThorne",
+          utm_source: "saved_campaign_src",
+          utm_medium: "saved_medium",
+          utm_campaign: "saved_camp",
+          utm_content: "saved_content",
+        }),
+      ],
+    ]);
+
+    globalThis.sessionStorage = {
+      getItem: (k) => (storageMap.has(k) ? storageMap.get(k) : null),
+      setItem: (k, v) => storageMap.set(k, String(v)),
+      removeItem: (k) => storageMap.delete(k),
+      clear: () => storageMap.clear(),
+    };
+    globalThis.window = {
+      location: {
+        hostname: "localhost",
+        pathname: "/tools/one-charge-worksheet",
+        search:
+          "?utm_medium=editorial&utm_source=attorney_at_work&utm_campaign=secret-camp-99&utm_content=inline-cta&ref=matter-404&r=client-abc&gclid=gclid-secret-99",
+        href: "http://localhost:3000/tools/one-charge-worksheet?utm_medium=editorial&utm_source=attorney_at_work&utm_campaign=secret-camp-99&utm_content=inline-cta&ref=matter-404&r=client-abc&gclid=gclid-secret-99",
+      },
+      __catenaTelemetry: [],
+    };
+    globalThis.document = {
+      body: { dataset: {} },
+      referrer: "https://www.attorneyatwork.com/articles/billing-gap?client=JaneDoe&matter=404",
+    };
+
+    const source = classifyWorksheetSource({
+      search: globalThis.window.location.search,
+      referrer: globalThis.document.referrer,
+      currentHost: globalThis.window.location.hostname,
+    });
+
+    setSiteContext({
+      site_view_id: "ws-view-1",
+      page_version: "v1",
+      worksheet_id: ONE_CHARGE_WORKSHEET.id,
+      worksheet_version: ONE_CHARGE_WORKSHEET.version,
+      traffic_source_class: source.traffic_source_class,
+      source_channel: source.source_channel,
+    });
+    initSitePostHog(
+      ONE_CHARGE_WORKSHEET.routeTag,
+      {
+        worksheet_id: ONE_CHARGE_WORKSHEET.id,
+        worksheet_version: ONE_CHARGE_WORKSHEET.version,
+        traffic_source_class: source.traffic_source_class,
+        source_channel: source.source_channel,
+      },
+      { preserveSiteContext: true },
+    );
+
+    trackSiteEvent(
+      "site_worksheet_download_clicked",
+      buildWorksheetActivationProps({
+        worksheetId: ONE_CHARGE_WORKSHEET.id,
+        worksheetVersion: ONE_CHARGE_WORKSHEET.version,
+        filename: ONE_CHARGE_WORKSHEET.filename,
+        ctaLocation: "hero_primary",
+        deliveryMode: "download",
+        inputModality: "keyboard",
+        source,
+      }),
+    );
+
+    trackSiteEvent(
+      "site_worksheet_download_succeeded",
+      buildWorksheetResponseProps({
+        worksheetId: ONE_CHARGE_WORKSHEET.id,
+        worksheetVersion: ONE_CHARGE_WORKSHEET.version,
+        filename: ONE_CHARGE_WORKSHEET.filename,
+        ctaLocation: "hero_primary",
+        deliveryMode: "download",
+        httpStatus: 200,
+        contentType: "application/pdf",
+        byteLength: ONE_CHARGE_WORKSHEET.byteLength,
+        source,
+      }),
+    );
+
+    const emitted = globalThis.window.__catenaTelemetry;
+    assert.equal(emitted.length, 3);
+
+    const initConfig = buildPostHogInitConfig("https://us.posthog.com");
+    assert.equal(typeof initConfig.before_send, "function");
+
+    const forbiddenSnippets = [
+      "saved-recipient-firm",
+      "saved-ref-2048",
+      "batch-q1",
+      "MercerThorne",
+      "saved_campaign_src",
+      "saved_medium",
+      "saved_camp",
+      "saved_content",
+      "attorney_at_work",
+      "attorneyatwork",
+      "secret-camp-99",
+      "inline-cta",
+      "matter-404",
+      "client-abc",
+      "gclid-secret-99",
+      "JaneDoe",
+      "billing-gap",
+    ];
+
+    // Simulate posthog-js enriching each worksheet event with SDK-added super properties,
+    // raw $referrer, $current_url with query params, $set_once, and prior identified recipient.
+    for (const ev of emitted) {
+      const sdkEnriched = {
+        event: ev.event,
+        $set: { recipient_tag: "saved-recipient-firm" },
+        $set_once: {
+          $initial_referrer: "https://www.attorneyatwork.com/articles/billing-gap?client=JaneDoe&matter=404",
+          $initial_referring_domain: "www.attorneyatwork.com",
+          $initial_utm_source: "attorney_at_work",
+          $initial_current_url: "https://www.catenaos.com/tools/one-charge-worksheet?utm_medium=editorial&ref=matter-404",
+        },
+        properties: {
+          ...ev,
+          distinct_id: "recipient:saved-recipient-firm",
+          $user_id: "recipient:saved-recipient-firm",
+          $is_identified: true,
+          $session_entry_url: "https://www.catenaos.com/demo/catenamonday?r=saved-recipient-firm",
+          $session_entry_referrer: "https://www.attorneyatwork.com/articles/billing-gap?client=JaneDoe&matter=404",
+          $session_entry_referring_domain: "www.attorneyatwork.com",
+          gclsrc: "aw.ds",
+          oppref: "secret-oppref",
+          bfcid: "secret-bfcid",
+          recipient_tag: "saved-recipient-firm",
+          r: "saved-recipient-firm",
+          ref: "saved-ref-2048",
+          qr_batch: "batch-q1",
+          qr_firm: "MercerThorne",
+          utm_source: "attorney_at_work",
+          utm_medium: "editorial",
+          utm_campaign: "secret-camp-99",
+          gclid: "gclid-secret-99",
+          $referrer: "https://www.attorneyatwork.com/articles/billing-gap?client=JaneDoe&matter=404",
+          $referring_domain: "www.attorneyatwork.com",
+          $initial_referrer: "https://www.attorneyatwork.com/articles/billing-gap?client=JaneDoe&matter=404",
+          $initial_referring_domain: "www.attorneyatwork.com",
+          $current_url: "https://www.catenaos.com/tools/one-charge-worksheet?utm_medium=editorial&utm_source=attorney_at_work&ref=matter-404&r=client-abc",
+          $pathname: "/tools/one-charge-worksheet",
+          $set_once: {
+            $initial_referrer: "https://www.attorneyatwork.com/articles/billing-gap?client=JaneDoe&matter=404",
+            $initial_utm_source: "attorney_at_work",
+          },
+        },
+      };
+
+      const finalSdkPayload = initConfig.before_send(sdkEnriched);
+      assert.ok(finalSdkPayload);
+      const serialized = JSON.stringify(finalSdkPayload);
+      for (const snippet of forbiddenSnippets) {
+        assert.equal(
+          serialized.includes(snippet),
+          false,
+          `Final SDK payload for ${ev.event} leaked forbidden value: ${snippet}`,
+        );
+      }
+
+      // Bounded fields & clean URL path remain intact
+      assert.equal(finalSdkPayload.properties.worksheet_id, "one-charge-two-documents");
+      assert.equal(finalSdkPayload.properties.worksheet_version, "r1");
+      assert.equal(finalSdkPayload.properties.traffic_source_class, "editorial_referral");
+      assert.equal(finalSdkPayload.properties.source_channel, "known_editorial");
+      assert.equal(
+        finalSdkPayload.properties.$current_url,
+        "https://www.catenaos.com/tools/one-charge-worksheet",
+      );
+      assert.equal(finalSdkPayload.properties.distinct_id, "worksheet:ws-view-1");
+      assert.equal("$set" in finalSdkPayload, false);
+      assert.equal("$set_once" in finalSdkPayload, false);
+      assert.equal("$set_once" in finalSdkPayload.properties, false);
+    }
+
+    // Prior saved sessionStorage attribution must remain untouched for subsequent non-worksheet routes
+    const savedAfterWorksheet = JSON.parse(storageMap.get("catena_attribution_v1"));
+    assert.equal(savedAfterWorksheet.r, "saved-recipient-firm");
+    assert.equal(savedAfterWorksheet.utm_source, "saved_campaign_src");
+
+    // Non-worksheet route event must pass through before_send completely unchanged
+    clearSiteContext("ws-view-1");
+    const commercialSdkEvent = {
+      event: "page_viewed",
+      properties: {
+        route: "records-to-demand",
+        path: "/records-to-demand",
+        r: "saved-recipient-firm",
+        qr_batch: "batch-q1",
+        utm_source: "saved_campaign_src",
+        $referrer: "https://www.google.com/search?q=catena",
+        $current_url: "https://www.catenaos.com/records-to-demand?r=saved-recipient-firm",
+      },
+    };
+    const unchanged = sanitizePostHogEventBeforeSend(commercialSdkEvent);
+    assert.deepEqual(unchanged, commercialSdkEvent);
+  } finally {
+    clearSiteContext();
+    globalThis.window = originalWindow;
+    globalThis.document = originalDocument;
+    globalThis.sessionStorage = originalSessionStorage;
+  }
 });
