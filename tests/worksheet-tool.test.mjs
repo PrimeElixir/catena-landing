@@ -30,19 +30,26 @@ function readRepoFile(relPath) {
   return readFileSync(path.join(ROOT, relPath), "utf8");
 }
 
-test("Worksheet r1 blank PDF asset preserves exact bytes and SHA-256 and is traced for deployment", () => {
+test("Worksheet r2 blank PDF and preview PNG assets preserve exact bytes and SHA-256 and are traced for deployment", () => {
   const assetPath = path.join(
     ROOT,
     "src/assets/worksheets/Catena_One_Charge_Worksheet.pdf",
   );
-  assert.equal(existsSync(assetPath), true, "Blank PDF asset must exist in repo");
+  const pngPath = path.join(
+    ROOT,
+    "src/assets/worksheets/Catena_One_Charge_Worksheet_r2.png",
+  );
+  assert.equal(existsSync(assetPath), true, "Blank r2 PDF asset must exist in repo");
+  assert.equal(existsSync(pngPath), true, "Blank r2 PNG preview must exist in repo");
 
   const buf = readFileSync(assetPath);
   assert.equal(
     buf.byteLength,
     ONE_CHARGE_WORKSHEET.byteLength,
-    "Blank PDF byte length must match verified 89,292 bytes",
+    "Blank r2 PDF byte length must match verified 170,605 bytes",
   );
+  assert.equal(ONE_CHARGE_WORKSHEET.byteLength, 170605);
+  assert.equal(ONE_CHARGE_WORKSHEET.version, "r2");
   assert.equal(
     buf.subarray(0, 5).toString("ascii"),
     "%PDF-",
@@ -53,7 +60,11 @@ test("Worksheet r1 blank PDF asset preserves exact bytes and SHA-256 and is trac
   assert.equal(
     sha256,
     ONE_CHARGE_WORKSHEET.sha256,
-    "Blank PDF SHA-256 must match authorized brief checksum exactly",
+    "Blank r2 PDF SHA-256 must match authorized brief checksum exactly",
+  );
+  assert.equal(
+    sha256,
+    "D9A0AAA2B750CFA86F38D7436FDEFAD743A64AF2CCBE1B7208C56F907DA71612",
   );
 
   const nextConfigSrc = readRepoFile("next.config.ts");
@@ -210,7 +221,7 @@ test("Worksheet r1 telemetry classifies sources into bounded enums without raw r
     source: editorialRef,
   });
   assert.equal(activation.worksheet_id, "one-charge-two-documents");
-  assert.equal(activation.worksheet_version, "r1");
+  assert.equal(activation.worksheet_version, "r2");
   assert.equal(activation.save_inferred, false);
   assert.equal("response_verified" in activation, false);
 
@@ -227,7 +238,7 @@ test("Worksheet r1 telemetry classifies sources into bounded enums without raw r
   });
   assert.equal(responsePayload.response_verified, true);
   assert.equal(responsePayload.save_inferred, false);
-  assert.equal(responsePayload.byte_length, 89292);
+  assert.equal(responsePayload.byte_length, 170605);
 });
 
 test("handleSamePageAnchorClick skips worksheet download links cleanly", () => {
@@ -302,12 +313,24 @@ test("Worksheet r1 page enforces ungated blank template, zero web inputs, zero w
     "Worksheet files must not contain em-dashes",
   );
 
-  // Required copy & structure
+  // Required r2 copy, real sheet preview, site-matched navy/indigo (no teal, no fake form, no web-input jargon)
   assert.ok(pageSrc.includes("One charge, two documents"));
-  assert.ok(pageSrc.includes("Use internal references and omit client identifiers"));
+  assert.ok(pageSrc.includes("Does the second bill add a charge or repeat one?"));
+  assert.ok(pageSrc.includes("Catena_One_Charge_Worksheet_r2.png"));
+  assert.ok(pageSrc.includes("Use internal references only and omit client identifiers"));
   assert.ok(pageSrc.includes("approved system"));
   assert.ok(pageSrc.includes("buildPageMetadata("));
   assert.ok(actionsSrc.includes("Open PDF in browser tab"));
+  assert.equal(
+    /web inputs|upload fields/i.test(pageSrc),
+    false,
+    "Worksheet r2 page must avoid technical language about web inputs",
+  );
+  assert.equal(
+    /--ws-teal|#0f6b63|#0b514b|#e9f4f2/i.test(cssSrc),
+    false,
+    "Worksheet r2 CSS must drop the r1 teal palette in favor of navy ink and restrained indigo",
+  );
 
   // Telemetry registry alignment
   const meta = getCommercialRouteMetadata("tool-one-charge-worksheet");
@@ -510,7 +533,7 @@ test("Worksheet r1 excludes saved/fresh attribution and SDK-added referrer/query
 
       // Bounded fields & clean URL path remain intact
       assert.equal(finalSdkPayload.properties.worksheet_id, "one-charge-two-documents");
-      assert.equal(finalSdkPayload.properties.worksheet_version, "r1");
+      assert.equal(finalSdkPayload.properties.worksheet_version, "r2");
       assert.equal(finalSdkPayload.properties.traffic_source_class, "editorial_referral");
       assert.equal(finalSdkPayload.properties.source_channel, "known_editorial");
       assert.equal(

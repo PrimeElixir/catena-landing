@@ -247,7 +247,7 @@ export function WorksheetDownloadActions({
           className="btn-primary ws-download-btn"
           data-worksheet-cta={primaryLocation}
           aria-busy={busy || undefined}
-          aria-label="Download blank One charge, two documents worksheet PDF (1 page, 87 KB, fillable and printable)"
+          aria-label={`Download blank One charge, two documents worksheet PDF (1 page, ${ONE_CHARGE_WORKSHEET.sizeLabel}, fillable and printable)`}
           onClick={handlePrimaryDownload}
         >
           <svg

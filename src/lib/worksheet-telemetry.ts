@@ -1,14 +1,14 @@
 export const ONE_CHARGE_WORKSHEET = {
   id: "one-charge-two-documents",
-  version: "r1",
+  version: "r2",
   routeTag: "tool-one-charge-worksheet",
   path: "/tools/one-charge-worksheet",
   downloadPath: "/tools/one-charge-worksheet/download",
   inlineViewPath: "/tools/one-charge-worksheet/download?view=inline",
   filename: "Catena_One_Charge_Worksheet.pdf",
-  sha256: "7F5EBC39FE4D5DE827FF5BD2A95ABCC1582B3036F834DD548CA8750EEF8810D7",
-  byteLength: 89292,
-  sizeLabel: "87 KB",
+  sha256: "D9A0AAA2B750CFA86F38D7436FDEFAD743A64AF2CCBE1B7208C56F907DA71612",
+  byteLength: 170605,
+  sizeLabel: "167 KB",
   pageCount: 1,
   fieldCount: 17,
 } as const;

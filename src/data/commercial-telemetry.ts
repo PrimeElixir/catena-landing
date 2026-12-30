@@ -262,15 +262,11 @@ export const COMMERCIAL_ROUTES: Readonly<
     sections: [
       {
         id: "worksheet-hero",
-        label: "One charge, two documents hero and ungated PDF download",
+        label: "One charge, two documents hero, real blank sheet, and PDF download",
       },
       {
-        id: "worksheet-three-steps",
-        label: "Three-step 15-minute source comparison workflow",
-      },
-      {
-        id: "worksheet-privacy-boundary",
-        label: "Firm-system privacy guidance and closing download",
+        id: "worksheet-guidance",
+        label: "15-minute review sequence, firm handling, and closing download",
       },
     ],
   },
