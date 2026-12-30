@@ -77,6 +77,9 @@ test("commercial telemetry registry matches every instrumented commercial and de
     "personal-injury-demand-preparation": [
       "src/app/personal-injury-demand-preparation/page.tsx",
     ],
+    "tool-one-charge-worksheet": [
+      "src/app/tools/one-charge-worksheet/page.tsx",
+    ],
     "demo-shell-make-time": [
       "src/lib/demos.tsx",
       "src/components/BareDemoPlayer.tsx",

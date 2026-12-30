@@ -783,6 +783,10 @@ export interface SiteTelemetryContext {
   site_view_id: string;
   page_version: string;
   recipient_tag?: string;
+  worksheet_id?: string;
+  worksheet_version?: string;
+  traffic_source_class?: string;
+  source_channel?: string;
 }
 
 export interface SitePageTrackerOptions {

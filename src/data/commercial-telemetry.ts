@@ -7,7 +7,7 @@ export interface CommercialRouteMetadata {
   readonly route: string;
   readonly canonicalPath: string;
   readonly pageVersion: string;
-  readonly surface: "commercial" | "demo" | "counsel_draft";
+  readonly surface: "commercial" | "demo" | "tool" | "counsel_draft";
   readonly trackEngagement: boolean;
   readonly trackScrollDepth: boolean;
   readonly playbackSeparated?: boolean;
@@ -247,6 +247,26 @@ export const COMMERCIAL_ROUTES: Readonly<
       {
         id: "demand-prep-offer",
         label: "Isolated five-matter managed offer and closing CTAs",
+      },
+    ],
+  },
+  "tool-one-charge-worksheet": {
+    route: "tool-one-charge-worksheet",
+    canonicalPath: "/tools/one-charge-worksheet",
+    pageVersion: COMMERCIAL_PAGE_VERSION,
+    surface: "tool",
+    trackEngagement: true,
+    trackScrollDepth: true,
+    notes:
+      "Ungated blank 1-page PDF worksheet tool. Tracks eligible page visits, bounded traffic_source_class (no raw referrers), deliberate download activations, and verified HTTP PDF responses separately without ever inferring disk saves.",
+    sections: [
+      {
+        id: "worksheet-hero",
+        label: "One charge, two documents hero, real blank sheet, and PDF download",
+      },
+      {
+        id: "worksheet-guidance",
+        label: "15-minute review sequence, firm handling, and closing download",
       },
     ],
   },

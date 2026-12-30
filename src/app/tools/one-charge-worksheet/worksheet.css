@@ -1,0 +1,411 @@
+/* ==========================================================================
+   /tools/one-charge-worksheet · Catena site-matched worksheet page (r2)
+   Uses site typography (Newsreader + Plus Jakarta Sans), navy ink, and
+   restrained indigo with hairline rules and the real blank sheet preview.
+   ========================================================================== */
+
+.ws-page {
+  --ws-ink: #0f172a;
+  --ws-body: #334155;
+  --ws-muted: #475569;
+  --ws-indigo: #4f46e5;
+  --ws-indigo-deep: #3730a3;
+  --ws-indigo-tint: #f5f6ff;
+  --ws-indigo-border: #d9dcff;
+  --ws-rule: #e2e8f0;
+  --ws-rule-strong: #cbd5e1;
+  --ws-surface: #f8fafc;
+  background: #ffffff;
+  color: var(--ws-ink);
+}
+
+.ws-container {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+/* Band 1 · Hero + real blank worksheet preview */
+.ws-hero {
+  padding: 40px 0 56px;
+  border-bottom: 1px solid var(--ws-rule);
+  background: #ffffff;
+}
+
+.ws-breadcrumb {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--ws-muted);
+  margin: 0 0 24px;
+}
+
+.ws-breadcrumb a {
+  color: var(--ws-muted);
+  text-decoration: none;
+  font-weight: 500;
+}
+
+.ws-breadcrumb a:hover,
+.ws-breadcrumb a:focus-visible {
+  color: var(--ws-ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.ws-hero-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.94fr) minmax(0, 1.06fr);
+  gap: 48px;
+  align-items: start;
+}
+
+.ws-kicker {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ws-indigo);
+  margin: 0 0 12px;
+}
+
+.ws-h1 {
+  font-family: var(--font-serif), Georgia, serif;
+  font-size: clamp(36px, 4.4vw, 52px);
+  line-height: 1.08;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  color: var(--ws-ink);
+  margin: 0 0 16px;
+}
+
+.ws-question {
+  font-family: var(--font-serif), Georgia, serif;
+  font-size: clamp(20px, 2vw, 24px);
+  line-height: 1.32;
+  font-weight: 400;
+  color: var(--ws-ink);
+  margin: 0 0 14px;
+  max-width: 40ch;
+}
+
+.ws-lead {
+  font-size: 16px;
+  line-height: 1.62;
+  color: var(--ws-body);
+  margin: 0 0 26px;
+  max-width: 52ch;
+}
+
+/* Download actions + inline viewer fallback */
+.ws-actions {
+  margin: 0 0 24px;
+}
+
+.ws-actions--compact {
+  margin: 0;
+}
+
+.ws-action-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 20px;
+}
+
+.ws-download-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  min-height: 46px;
+  padding: 12px 22px;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.25;
+  text-decoration: none;
+  border-radius: 10px;
+}
+
+.ws-download-btn:focus-visible,
+.ws-inline-link:focus-visible,
+.ws-reading-links a:focus-visible {
+  outline: 3px solid var(--ws-indigo);
+  outline-offset: 3px;
+}
+
+.ws-btn-icon {
+  flex-shrink: 0;
+}
+
+.ws-inline-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 6px 2px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ws-indigo);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  text-decoration-thickness: 1.5px;
+}
+
+.ws-inline-link:hover {
+  color: var(--ws-ink);
+}
+
+.ws-status-note {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--ws-indigo-deep);
+  min-height: 0;
+}
+
+.ws-status-note--visible {
+  margin-top: 10px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: var(--ws-indigo-tint);
+  border: 1px solid var(--ws-indigo-border);
+}
+
+/* Concise hairline format and privacy facts (no pill badges) */
+.ws-facts {
+  margin: 0;
+  padding: 18px 0 0;
+  border-top: 1px solid var(--ws-rule);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-width: 52ch;
+}
+
+.ws-fact-row {
+  display: grid;
+  grid-template-columns: 76px minmax(0, 1fr);
+  gap: 12px;
+  align-items: baseline;
+}
+
+.ws-fact-row dt {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ws-muted);
+}
+
+.ws-fact-row dd {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--ws-body);
+}
+
+/* Real blank worksheet preview figure */
+.ws-sheet-figure {
+  margin: 0;
+}
+
+.ws-sheet-mat {
+  background: var(--ws-surface);
+  border: 1px solid var(--ws-rule);
+  border-radius: 14px;
+  padding: 18px;
+}
+
+.ws-sheet-image {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 4px;
+  border: 1px solid var(--ws-rule-strong);
+  box-shadow: 0 18px 40px -26px rgba(15, 23, 42, 0.32);
+  background: #ffffff;
+}
+
+.ws-sheet-caption {
+  margin: 12px 2px 0;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--ws-muted);
+}
+
+/* Band 2 · Compact 15-minute sequence, firm handling, and closing download */
+.ws-guidance-band {
+  padding: 52px 0 64px;
+  background: var(--ws-surface);
+}
+
+.ws-guidance-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  gap: 48px;
+  align-items: start;
+}
+
+.ws-h2 {
+  font-family: var(--font-serif), Georgia, serif;
+  font-size: clamp(24px, 2.6vw, 30px);
+  line-height: 1.2;
+  font-weight: 500;
+  letter-spacing: -0.015em;
+  color: var(--ws-ink);
+  margin: 0 0 18px;
+}
+
+.ws-timeline {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--ws-rule-strong);
+}
+
+.ws-timeline li {
+  display: grid;
+  grid-template-columns: 88px minmax(0, 1fr);
+  gap: 16px;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--ws-rule);
+  align-items: baseline;
+}
+
+.ws-time-label {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ws-indigo);
+  white-space: nowrap;
+}
+
+.ws-step-copy {
+  font-size: 15px;
+  line-height: 1.58;
+  color: var(--ws-body);
+  margin: 0;
+}
+
+.ws-step-copy strong {
+  color: var(--ws-ink);
+  font-weight: 600;
+}
+
+.ws-handoff-note {
+  margin: 18px 0 0;
+  font-size: 14px;
+  line-height: 1.58;
+  color: var(--ws-muted);
+  max-width: 58ch;
+}
+
+.ws-aside-block {
+  background: #ffffff;
+  border: 1px solid var(--ws-rule);
+  border-radius: 12px;
+  padding: 24px 24px 22px;
+}
+
+.ws-aside-copy {
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--ws-body);
+  margin: 0 0 18px;
+}
+
+.ws-aside-divider {
+  border: 0;
+  border-top: 1px solid var(--ws-rule);
+  margin: 20px 0 16px;
+}
+
+.ws-reading-label {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ws-muted);
+  margin: 0 0 10px;
+}
+
+.ws-reading-links {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ws-reading-links a {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ws-indigo);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  line-height: 1.45;
+  width: fit-content;
+}
+
+.ws-reading-links a:hover {
+  color: var(--ws-ink);
+}
+
+@media (max-width: 960px) {
+  .ws-hero-grid,
+  .ws-guidance-grid {
+    grid-template-columns: 1fr;
+    gap: 32px;
+  }
+}
+
+@media (max-width: 640px) {
+  .ws-container {
+    padding: 0 18px;
+  }
+
+  .ws-hero {
+    padding: 26px 0 40px;
+  }
+
+  .ws-breadcrumb {
+    margin-bottom: 16px;
+  }
+
+  .ws-action-row {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+  }
+
+  .ws-download-btn {
+    width: 100%;
+  }
+
+  .ws-inline-link {
+    justify-content: center;
+    text-align: center;
+  }
+
+  .ws-fact-row {
+    grid-template-columns: 68px minmax(0, 1fr);
+    gap: 10px;
+  }
+
+  .ws-sheet-mat {
+    padding: 12px;
+  }
+
+  .ws-guidance-band {
+    padding: 40px 0 52px;
+  }
+
+  .ws-timeline li {
+    grid-template-columns: 1fr;
+    gap: 4px;
+    padding: 14px 0;
+  }
+
+  .ws-aside-block {
+    padding: 20px 18px;
+  }
+}
